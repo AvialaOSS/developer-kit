@@ -158,7 +158,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "头像",
         DISPLAY,
         "Identity at a glance — initials, icons and photos on the same type-aware scale.",
-        () => createElement(AvatarPage)
+        () => createElement(AvatarPage),
+        true
       ),
       page(
         "badge",
@@ -433,7 +434,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "分段器",
         INPUT,
         "A tactile segmented control with drag support and two visual modes.",
-        () => createElement(SegmentatorPage)
+        () => createElement(SegmentatorPage),
+        true
       ),
       page(
         "switch",
@@ -487,7 +489,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "进度",
         FEEDBACK,
         "Bar and ring indicators with success/fail tones and an optional numeric label.",
-        () => createElement(ProgressPage)
+        () => createElement(ProgressPage),
+        true
       ),
     ],
   },
@@ -524,7 +527,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "滚动条",
         SYSTEM,
         "Scrollable regions with the Aviala thumb and track chrome, in both orientations.",
-        () => createElement(ScrollPage)
+        () => createElement(ScrollPage),
+        true
       ),
       page(
         "typography",
@@ -602,7 +606,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "分页",
         STRUCTURE,
         "Page controls with a jump field, page-size changer and a collapsed ellipsis menu.",
-        () => createElement(PaginationPage)
+        () => createElement(PaginationPage),
+        true
       ),
       page(
         "steps",
@@ -618,7 +623,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "标签页",
         STRUCTURE,
         "Section switching with an animated default indicator, card ears and a tiled mode.",
-        () => createElement(TabPage)
+        () => createElement(TabPage),
+        true
       ),
     ],
   },

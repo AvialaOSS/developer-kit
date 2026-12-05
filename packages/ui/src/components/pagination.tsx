@@ -3,10 +3,15 @@ import {
   DirectionArrowRightLight,
 } from "@aviala-design/icons";
 import {
+  Pagination as UiPagination,
+  createPaginationController,
+} from "@ui-sdk/react/pagination";
+import {
   forwardRef,
   useState,
   type HTMLAttributes,
   type ReactNode,
+  type Ref,
 } from "react";
 import { useRtl } from "../config";
 import { cn } from "../lib/utils";
@@ -117,22 +122,13 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(
     const resolvedSizeOptionLabel =
       sizeOptionLabel ??
       ((size: number) => interpolate(locale.items, { size }));
-    const [uncontrolledPage, setUncontrolledPage] = useState(defaultPage);
     const [uncontrolledPageSize, setUncontrolledPageSize] =
       useState(defaultPageSize);
     const [jumpValue, setJumpValue] = useState("");
     const [openEllipsis, setOpenEllipsis] = useState<number | null>(null);
-    const page = pageProp ?? uncontrolledPage;
+    const [controller] = useState(() => createPaginationController());
     const pageSize = pageSizeProp ?? uncontrolledPageSize;
     const safePageCount = Math.max(1, pageCount);
-    const currentPage = Math.min(Math.max(page, 1), safePageCount);
-    const pages = buildPageList(currentPage, safePageCount);
-
-    const setPage = (next: number) => {
-      const clamped = Math.min(Math.max(next, 1), safePageCount);
-      if (pageProp == null) setUncontrolledPage(clamped);
-      onPageChange?.(clamped);
-    };
 
     const setPageSize = (next: number) => {
       if (pageSizeProp == null) setUncontrolledPageSize(next);
@@ -142,172 +138,194 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(
     const commitJump = () => {
       const parsed = Number.parseInt(jumpValue, 10);
       if (!Number.isFinite(parsed)) return;
-      setPage(parsed);
+      controller.setPage(parsed);
       setJumpValue("");
     };
 
     return (
-      <div
-        ref={ref}
-        className={cn("aviala-pagination", className)}
-        role="navigation"
+      <UiPagination
+        ref={ref as unknown as Ref<HTMLElement>}
+        page={pageProp}
+        defaultPage={defaultPage}
+        pageCount={safePageCount}
+        onPageChange={(next) => onPageChange?.(next)}
+        controller={controller}
         aria-label={props["aria-label"] ?? locale.pagination}
+        className={cn("aviala-pagination", className)}
+        render={<div />}
         {...props}
       >
-        <div className="aviala-pagination__controls">
-          <Button
-            mode="noBackgroundCustom"
-            size="regular"
-            iconOnly
-            aria-label={locale.previous}
-            disabled={currentPage <= 1}
-            leftIcon={<PrevIcon aria-hidden />}
-            onClick={() => setPage(currentPage - 1)}
-          />
-          <div
-            className="aviala-pagination__pages aviala-segmentator-group"
-            data-mode="tiled"
-          >
-            {pages.map((item, index) =>
-              item === "ellipsis" ? (
-                <Popover
-                  key={`ellipsis-${index}`}
-                  open={openEllipsis === index}
-                  onOpenChange={(open) => setOpenEllipsis(open ? index : null)}
-                >
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      data-mode="tiled"
-                      data-selected="false"
-                      className={cn(
-                        "aviala-segmentator-item aviala-focus-ring"
-                      )}
-                      aria-label={locale.morePages}
-                      aria-haspopup="menu"
-                    >
-                      <span className="aviala-segmentator-item__content">
-                        <Typography level="text" as="span">
-                          …
-                        </Typography>
-                      </span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent showArrow flush>
-                    <div className="aviala-pagination__ellipsis-menu">
-                      {ellipsisRange(pages, index).map((p) => (
-                        <button
-                          key={p}
-                          type="button"
-                          data-mode="tiled"
-                          data-selected="false"
-                          className={cn(
-                            "aviala-segmentator-item aviala-focus-ring"
-                          )}
-                          onClick={() => {
-                            setPage(p);
-                            setOpenEllipsis(null);
-                          }}
-                        >
-                          <span className="aviala-segmentator-item__content">
-                            <Typography level="text" as="span">
-                              {p}
-                            </Typography>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              ) : (
-                <button
-                  key={item}
-                  type="button"
+        {(state) => {
+          const currentPage = state.page;
+          const pages = buildPageList(currentPage, state.pageCount);
+
+          return (
+            <>
+              <div className="aviala-pagination__controls">
+                <Button
+                  mode="noBackgroundCustom"
+                  size="regular"
+                  iconOnly
+                  aria-label={locale.previous}
+                  disabled={currentPage <= 1}
+                  leftIcon={<PrevIcon aria-hidden />}
+                  onClick={() => controller.previous()}
+                />
+                <div
+                  className="aviala-pagination__pages aviala-segmentator-group"
                   data-mode="tiled"
-                  className={cn(
-                    "aviala-segmentator-item aviala-focus-ring",
-                    "aviala-pagination__page"
-                  )}
-                  data-active={item === currentPage ? "true" : undefined}
-                  data-selected={item === currentPage ? "true" : "false"}
-                  aria-current={item === currentPage ? "page" : undefined}
-                  onClick={() => setPage(item)}
                 >
-                  <span className="aviala-segmentator-item__content">
-                    <Typography level="text" as="span">
-                      {item}
-                    </Typography>
-                  </span>
-                </button>
-              )
-            )}
-          </div>
-          <Button
-            mode="noBackgroundCustom"
-            size="regular"
-            iconOnly
-            aria-label={locale.next}
-            disabled={currentPage >= safePageCount}
-            leftIcon={<NextIcon aria-hidden />}
-            onClick={() => setPage(currentPage + 1)}
-          />
-        </div>
+                  {pages.map((item, index) =>
+                    item === "ellipsis" ? (
+                      <Popover
+                        key={`ellipsis-${index}`}
+                        open={openEllipsis === index}
+                        onOpenChange={(open) =>
+                          setOpenEllipsis(open ? index : null)
+                        }
+                      >
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            data-mode="tiled"
+                            data-selected="false"
+                            className={cn(
+                              "aviala-segmentator-item aviala-focus-ring"
+                            )}
+                            aria-label={locale.morePages}
+                            aria-haspopup="menu"
+                          >
+                            <span className="aviala-segmentator-item__content">
+                              <Typography level="text" as="span">
+                                …
+                              </Typography>
+                            </span>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent showArrow flush>
+                          <div className="aviala-pagination__ellipsis-menu">
+                            {ellipsisRange(pages, index).map((p) => (
+                              <button
+                                key={p}
+                                type="button"
+                                data-mode="tiled"
+                                data-selected="false"
+                                className={cn(
+                                  "aviala-segmentator-item aviala-focus-ring"
+                                )}
+                                onClick={() => {
+                                  controller.setPage(p);
+                                  setOpenEllipsis(null);
+                                }}
+                              >
+                                <span className="aviala-segmentator-item__content">
+                                  <Typography level="text" as="span">
+                                    {p}
+                                  </Typography>
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        data-mode="tiled"
+                        className={cn(
+                          "aviala-segmentator-item aviala-focus-ring",
+                          "aviala-pagination__page"
+                        )}
+                        data-active={
+                          item === currentPage ? "true" : undefined
+                        }
+                        data-selected={
+                          item === currentPage ? "true" : "false"
+                        }
+                        aria-current={
+                          item === currentPage ? "page" : undefined
+                        }
+                        onClick={() => controller.setPage(item)}
+                      >
+                        <span className="aviala-segmentator-item__content">
+                          <Typography level="text" as="span">
+                            {item}
+                          </Typography>
+                        </span>
+                      </button>
+                    )
+                  )}
+                </div>
+                <Button
+                  mode="noBackgroundCustom"
+                  size="regular"
+                  iconOnly
+                  aria-label={locale.next}
+                  disabled={currentPage >= state.pageCount}
+                  leftIcon={<NextIcon aria-hidden />}
+                  onClick={() => controller.next()}
+                />
+              </div>
 
-        {showJump ? (
-          <div className="aviala-pagination__jump">
-            <Typography level="text" as="span">
-              {resolvedJumpLabel}
-            </Typography>
-            <Input
-              className="aviala-pagination__jump-input"
-              size="regular"
-              fullWidth={false}
-              value={jumpValue}
-              placeholder={locale.pagePlaceholder}
-              inputMode="numeric"
-              onChange={(event) => setJumpValue(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  commitJump();
-                }
-              }}
-              onBlur={commitJump}
-            />
-          </div>
-        ) : null}
+              {showJump ? (
+                <div className="aviala-pagination__jump">
+                  <Typography level="text" as="span">
+                    {resolvedJumpLabel}
+                  </Typography>
+                  <Input
+                    className="aviala-pagination__jump-input"
+                    size="regular"
+                    fullWidth={false}
+                    value={jumpValue}
+                    placeholder={locale.pagePlaceholder}
+                    inputMode="numeric"
+                    onChange={(event) => setJumpValue(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        commitJump();
+                      }
+                    }}
+                    onBlur={commitJump}
+                  />
+                </div>
+              ) : null}
 
-        {showSizeChanger ? (
-          <div className="aviala-pagination__size">
-            <Typography level="text" as="span">
-              {resolvedSizeLabel}
-            </Typography>
-            <Select
-              value={String(pageSize)}
-              onValueChange={(value) => setPageSize(Number(value))}
-            >
-              <SelectTrigger
-                size="regular"
-                className="aviala-pagination__size-select"
-                aria-label={locale.pageSizeAria}
-              />
-              <SelectContent>
-                <SelectItemGroup>
-                  {pageSizeOptions.map((option) => (
-                    <SelectItem
-                      key={option}
-                      value={String(option)}
-                      itemFunction="checkbox"
-                    >
-                      {resolvedSizeOptionLabel(option)}
-                    </SelectItem>
-                  ))}
-                </SelectItemGroup>
-              </SelectContent>
-            </Select>
-          </div>
-        ) : null}
-      </div>
+              {showSizeChanger ? (
+                <div className="aviala-pagination__size">
+                  <Typography level="text" as="span">
+                    {resolvedSizeLabel}
+                  </Typography>
+                  <Select
+                    value={String(pageSize)}
+                    onValueChange={(value) => setPageSize(Number(value))}
+                  >
+                    <SelectTrigger
+                      size="regular"
+                      className="aviala-pagination__size-select"
+                      aria-label={locale.pageSizeAria}
+                    />
+                    <SelectContent>
+                      <SelectItemGroup>
+                        {pageSizeOptions.map((option) => (
+                          <SelectItem
+                            key={option}
+                            value={String(option)}
+                            itemFunction="checkbox"
+                          >
+                            {resolvedSizeOptionLabel(option)}
+                          </SelectItem>
+                        ))}
+                      </SelectItemGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : null}
+            </>
+          );
+        }}
+      </UiPagination>
     );
   }
 );

@@ -1,3 +1,8 @@
+import {
+  Progress as UiProgress,
+  ProgressIndicator,
+  ProgressTrack,
+} from "@ui-sdk/react/progress";
 import { cva, type VariantProps } from "class-variance-authority";
 import { forwardRef, type HTMLAttributes } from "react";
 import { cn } from "../lib/utils";
@@ -55,6 +60,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       value = 0,
       showLabel = true,
       label,
+      children: _children,
       ...props
     },
     ref
@@ -74,9 +80,11 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
     const tokenRing = resolvedType !== "success";
 
     return (
-      <div
+      <UiProgress
         ref={ref}
-        role="progressbar"
+        value={percent}
+        min={0}
+        max={100}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(percent)}
@@ -96,12 +104,9 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       >
         {resolvedShape === "bar" ? (
           <>
-            <div className="aviala-progress__track">
-              <div
-                className="aviala-progress__fill"
-                style={{ width: `${percent}%` }}
-              />
-            </div>
+            <ProgressTrack className="aviala-progress__track">
+              <ProgressIndicator className="aviala-progress__fill" />
+            </ProgressTrack>
             {showLabel ? (
               <Typography
                 level="caption"
@@ -154,7 +159,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
             />
           </svg>
         )}
-      </div>
+      </UiProgress>
     );
   }
 );

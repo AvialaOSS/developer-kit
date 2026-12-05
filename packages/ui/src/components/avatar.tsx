@@ -1,3 +1,7 @@
+import {
+  Avatar as UiAvatar,
+  AvatarImage,
+} from "@ui-sdk/react/avatar";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   cloneElement,
@@ -106,9 +110,10 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
   ) => {
     const resolvedLevel = level ?? "text";
     const resolvedContent = content ?? "text";
+    const { className: imageClassName, ...restImageProps } = imgProps ?? {};
 
     return (
-      <span
+      <UiAvatar
         ref={ref}
         className={cn(
           avatarVariants({
@@ -125,9 +130,9 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
       >
         <span className="aviala-avatar__surface">
           {resolvedContent === "picture" && src ? (
-            <img
-              {...imgProps}
-              className={cn("aviala-avatar__image", imgProps?.className)}
+            <AvatarImage
+              {...restImageProps}
+              className={cn("aviala-avatar__image", imageClassName)}
               src={src}
               alt={alt}
             />
@@ -147,7 +152,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
             </Typography>
           ) : null}
         </span>
-      </span>
+      </UiAvatar>
     );
   }
 );

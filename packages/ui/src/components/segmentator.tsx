@@ -1,4 +1,8 @@
 import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
+import {
   createContext,
   forwardRef,
   useCallback,
@@ -10,12 +14,14 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
+  type HTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react";
-import { useRtl } from "../config";
 import { cloneAvialaIconElement } from "../lib/clone-aviala-icon";
-import { resolveRovingIndex, resolveRovingMove } from "../lib/roving-focus";
 import { cn } from "../lib/utils";
 import { useThemeLayoutKey } from "../theme/theme-provider";
 import { typographyVariants } from "./typography";
@@ -25,12 +31,8 @@ export type SegmentatorMode = "nested" | "tiled";
 export type SegmentatorDirection = "horizontal" | "vertical";
 
 type SegmentatorContextValue = {
-  value?: string;
-  onValueChange?: (value: string) => void;
   mode: SegmentatorMode;
-  direction: SegmentatorDirection;
   allRound: boolean;
-  disabled?: boolean;
   consumeClickRef: RefObject<boolean>;
 };
 
@@ -541,7 +543,7 @@ function useSegmentatorThumb(
     }
 
     if (metricsApproxEqual(startMetrics, next)) {
-      // Already targeting this geometry (e.g. press started the slide). Do not
+      // Already targeting this geometry (e.g., press started the slide). Do not
       // re-apply with data-instant — that forced the in-flight transition to finish
       // the moment the finger lifted.
       metricsRef.current = next;
@@ -624,7 +626,7 @@ function useSegmentatorThumb(
 }
 
 export type SegmentatorGroupProps = Omit<
-  React.HTMLAttributes<HTMLDivElement>,
+  HTMLAttributes<HTMLDivElement>,
   "defaultValue" | "onChange"
 > & {
   value?: string;
@@ -638,6 +640,320 @@ export type SegmentatorGroupProps = Omit<
   equalWidth?: boolean;
   disabled?: boolean;
 };
+
+type SegmentatorGroupRootProps = {
+  value?: string;
+  disabled?: boolean;
+  direction: SegmentatorDirection;
+  setValue: (value: string) => void;
+  children?: ReactNode;
+} & Record<string, any>;
+
+/**
+ * The SDK segmented-control owns selection, roving focus and form semantics.
+ * Spiral keeps its own DOM contract and drag-to-select gesture on this root.
+ */
+function SegmentatorGroupRoot({
+  value,
+  disabled,
+  direction,
+  setValue,
+  children,
+  ...elementProps
+}: SegmentatorGroupRootProps) {
+  const { consumeClickRef } = useSegmentatorContext();
+  const groupRef = useRef<HTMLDivElement>(null);
+  const layoutKey = useThemeLayoutKey();
+  const pointerDragRef = useRef<SegmentatorPointerDrag | null>(null);
+  const [dragState, setDragState] = useState<SegmentatorDragState>({
+    pressing: false,
+    active: false,
+  });
+  const { thumb, onThumbRef, writeThumbMetrics, writeThumbMetricsLive } =
+    useSegmentatorThumb(groupRef, value, layoutKey, dragState);
+
+  const elementRef = elementProps.ref as Ref<HTMLDivElement> | undefined;
+  const mergedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      groupRef.current = node;
+      if (typeof elementRef === "function") elementRef(node);
+      else if (elementRef) {
+        (elementRef as { current: HTMLDivElement | null }).current = node;
+      }
+    },
+    [elementRef]
+  );
+
+  const resetPointerInteraction = useCallback(() => {
+    pointerDragRef.current?.cleanupWindowListeners?.();
+    pointerDragRef.current = null;
+    setDragState({ pressing: false, active: false });
+    const group = groupRef.current;
+    if (group) {
+      applyDragPreview(group, null);
+    }
+    const thumbEl = group?.querySelector<HTMLSpanElement>(
+      ".aviala-segmentator-thumb"
+    );
+    if (thumbEl) {
+      thumbEl.removeAttribute("data-pressing");
+      // Leave data-instant cleared so the settle animation can run.
+      thumbEl.removeAttribute("data-instant");
+    }
+  }, []);
+
+  const finishPointerInteraction = useCallback(
+    (pointerId: number) => {
+      const drag = pointerDragRef.current;
+      const group = groupRef.current;
+      if (!drag || drag.pointerId !== pointerId || !group) return;
+
+      drag.cleanupWindowListeners?.();
+      drag.cleanupWindowListeners = undefined;
+
+      if (group.hasPointerCapture(pointerId)) {
+        group.releasePointerCapture(pointerId);
+      }
+
+      if (drag.moved) {
+        consumeClickRef.current = true;
+        const nextValue = drag.previewValue ?? value;
+        if (nextValue) {
+          setValue(nextValue);
+        }
+      } else if (drag.previewValue && drag.previewValue !== value) {
+        consumeClickRef.current = true;
+        setValue(drag.previewValue);
+      }
+
+      resetPointerInteraction();
+    },
+    [resetPointerInteraction, setValue, value, consumeClickRef]
+  );
+
+  const updateDragThumb = useCallback(
+    (clientX: number, clientY: number) => {
+      const group = groupRef.current;
+      const drag = pointerDragRef.current;
+      if (!group || !drag) return null;
+
+      const items = getEnabledSegmentatorItems(group);
+      if (items.length === 0) return null;
+
+      const fallback =
+        drag.fallback ??
+        (() => {
+          const selected = group.querySelector<HTMLButtonElement>(
+            '.aviala-segmentator-item[data-selected="true"]'
+          );
+          if (selected) return measureItemThumbMetrics(selected, group);
+          return measureItemThumbMetrics(items[0], group);
+        })();
+
+      const { metrics, item } = computeDragThumbMetrics(
+        group,
+        items,
+        clientX,
+        clientY,
+        fallback,
+        direction
+      );
+      const nextPreviewValue = item?.dataset.value ?? drag.previewValue;
+      const itemChanged =
+        !!nextPreviewValue && nextPreviewValue !== drag.previewValue;
+
+      if (itemChanged) {
+        triggerSegmentatorHaptic("select");
+        // Hold animated writes long enough for the cross-item settle to play.
+        drag.snapUntil = performance.now() + 540;
+        if (item) {
+          applyDragPreview(group, item);
+        }
+      }
+      drag.previewValue = nextPreviewValue;
+
+      const prev = drag.lastMetrics;
+      const jumpDistance = prev
+        ? Math.abs(metrics.x - prev.x) +
+          Math.abs(metrics.y - prev.y) +
+          Math.abs(metrics.width - prev.width) +
+          Math.abs(metrics.height - prev.height)
+        : Number.POSITIVE_INFINITY;
+      const settling = performance.now() < (drag.snapUntil ?? 0);
+      const shouldAnimate =
+        itemChanged ||
+        settling ||
+        jumpDistance >= SEGMENTATOR_DRAG_ANIMATE_JUMP_PX;
+
+      drag.lastMetrics = metrics;
+
+      if (shouldAnimate) {
+        writeThumbMetrics(metrics, false);
+      } else {
+        writeThumbMetricsLive(metrics);
+      }
+      return item;
+    },
+    [direction, writeThumbMetrics, writeThumbMetricsLive]
+  );
+
+  const attachWindowDragListeners = useCallback(
+    (pointerId: number) => {
+      const onPointerMove = (event: PointerEvent) => {
+        const drag = pointerDragRef.current;
+        if (!drag || drag.pointerId !== pointerId) return;
+
+        const delta =
+          direction === "vertical"
+            ? Math.abs(event.clientY - drag.startY)
+            : Math.abs(event.clientX - drag.startX);
+        if (delta < SEGMENTATOR_DRAG_THRESHOLD_PX) {
+          return;
+        }
+
+        if (!drag.moved) {
+          drag.moved = true;
+          setDragState({ pressing: true, active: true });
+        }
+        event.preventDefault();
+        updateDragThumb(event.clientX, event.clientY);
+      };
+
+      const onPointerEnd = (event: PointerEvent) => {
+        if (event.pointerId !== pointerId) return;
+        finishPointerInteraction(event.pointerId);
+      };
+
+      window.addEventListener("pointermove", onPointerMove, {
+        capture: true,
+        passive: false,
+      });
+      window.addEventListener("pointerup", onPointerEnd, { capture: true });
+      window.addEventListener("pointercancel", onPointerEnd, {
+        capture: true,
+      });
+
+      return () => {
+        window.removeEventListener("pointermove", onPointerMove, {
+          capture: true,
+        });
+        window.removeEventListener("pointerup", onPointerEnd, {
+          capture: true,
+        });
+        window.removeEventListener("pointercancel", onPointerEnd, {
+          capture: true,
+        });
+      };
+    },
+    [direction, finishPointerInteraction, updateDragThumb]
+  );
+
+  const finishPointerDrag = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      finishPointerInteraction(event.pointerId);
+    },
+    [finishPointerInteraction]
+  );
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled || !isSegmentatorDragPointer(event.pointerType)) return;
+    // When overflowing on the main axis, pan owns the gesture — keep tap-to-select only.
+    if (isSegmentatorOverflowing(groupRef.current)) return;
+
+    const pressedItem = getPressedItemFromTarget(event.target);
+    if (!pressedItem) return;
+
+    const group = groupRef.current;
+    if (!group) return;
+
+    const metrics = measureItemThumbMetrics(pressedItem, group);
+    const pressedValue = pressedItem.dataset.value ?? value ?? null;
+
+    triggerSegmentatorHaptic("press");
+    event.preventDefault();
+
+    const drag: SegmentatorPointerDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+      fallback: metrics,
+      previewValue: pressedValue,
+      lastMetrics: metrics,
+    };
+    pointerDragRef.current = drag;
+    drag.cleanupWindowListeners = attachWindowDragListeners(event.pointerId);
+
+    // Animate onto the pressed item (including when it wasn't selected), and
+    // let press-scale transition run — do not use live/instant writes here.
+    writeThumbMetrics(metrics, false);
+    applyDragPreview(group, pressedItem);
+    setDragState({ pressing: true, active: false });
+    group.setPointerCapture(event.pointerId);
+  };
+
+  const {
+    ref: elementRefProp,
+    children: _children,
+    onKeyDown: userOnKeyDown,
+    ...domProps
+  } = elementProps;
+  const groupMode = domProps["data-mode"] as SegmentatorMode;
+  const groupAllRound = domProps["data-all-round"] as string;
+  const thumbStyle: CSSProperties | undefined = thumb
+    ? buildThumbStyle()
+    : undefined;
+
+  /**
+   * The SDK radio group answers arrow keys on both axes; Spiral also offers the
+   * first/last shortcut that its roving-focus model had.
+   */
+  const handleGroupKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    userOnKeyDown?.(event);
+    if (disabled || event.defaultPrevented) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key !== "Home" && event.key !== "End") return;
+
+    const group = groupRef.current;
+    if (!group) return;
+    const items = getEnabledSegmentatorItems(group);
+    if (items.length === 0) return;
+
+    event.preventDefault();
+    const nextItem =
+      event.key === "Home" ? items[0] : items[items.length - 1];
+    nextItem.focus();
+    const nextValue = nextItem.dataset.value;
+    if (nextValue) setValue(nextValue);
+  };
+
+  return (
+    <div
+      {...domProps}
+      ref={mergedRef}
+      data-dragging={dragState.active ? "true" : undefined}
+      data-pressing={dragState.pressing ? "true" : undefined}
+      onKeyDown={handleGroupKeyDown}
+      onPointerDown={handlePointerDown}
+      onPointerUp={finishPointerDrag}
+      onPointerCancel={finishPointerDrag}
+      onLostPointerCapture={finishPointerDrag}
+    >
+      {children}
+      {thumb && (
+        <span
+          ref={onThumbRef}
+          aria-hidden
+          className="aviala-segmentator-thumb"
+          data-mode={groupMode}
+          data-all-round={groupAllRound}
+          data-pressing={dragState.pressing ? "true" : undefined}
+          style={thumbStyle}
+        />
+      )}
+    </div>
+  );
+}
 
 export const SegmentatorGroup = forwardRef<
   HTMLDivElement,
@@ -664,330 +980,41 @@ export const SegmentatorGroup = forwardRef<
       defaultValue,
       onValueChange
     );
-    const groupRef = useRef<HTMLDivElement>(null);
-    const rtl = useRtl();
-    const layoutKey = useThemeLayoutKey();
     const consumeClickRef = useRef(false);
-    const pointerDragRef = useRef<SegmentatorPointerDrag | null>(null);
-    const [dragState, setDragState] = useState<SegmentatorDragState>({
-      pressing: false,
-      active: false,
-    });
-    const { thumb, onThumbRef, writeThumbMetrics, writeThumbMetricsLive } =
-      useSegmentatorThumb(groupRef, currentValue, layoutKey, dragState);
-
-    const resetPointerInteraction = useCallback(() => {
-      pointerDragRef.current?.cleanupWindowListeners?.();
-      pointerDragRef.current = null;
-      setDragState({ pressing: false, active: false });
-      const group = groupRef.current;
-      if (group) {
-        applyDragPreview(group, null);
-      }
-      const thumbEl = group?.querySelector<HTMLSpanElement>(
-        ".aviala-segmentator-thumb"
-      );
-      if (thumbEl) {
-        thumbEl.removeAttribute("data-pressing");
-        // Leave data-instant cleared so the settle animation can run.
-        thumbEl.removeAttribute("data-instant");
-      }
-    }, []);
-
-    const finishPointerInteraction = useCallback(
-      (pointerId: number) => {
-        const drag = pointerDragRef.current;
-        const group = groupRef.current;
-        if (!drag || drag.pointerId !== pointerId || !group) return;
-
-        drag.cleanupWindowListeners?.();
-        drag.cleanupWindowListeners = undefined;
-
-        if (group.hasPointerCapture(pointerId)) {
-          group.releasePointerCapture(pointerId);
-        }
-
-        if (drag.moved) {
-          consumeClickRef.current = true;
-          const nextValue = drag.previewValue ?? currentValue;
-          if (nextValue) {
-            setValue(nextValue);
-          }
-        } else if (drag.previewValue && drag.previewValue !== currentValue) {
-          consumeClickRef.current = true;
-          setValue(drag.previewValue);
-        }
-
-        resetPointerInteraction();
-      },
-      [currentValue, resetPointerInteraction, setValue]
+    const ctx = useMemo<SegmentatorContextValue>(
+      () => ({ mode, allRound, consumeClickRef }),
+      [mode, allRound]
     );
-
-    const updateDragThumb = useCallback(
-      (clientX: number, clientY: number) => {
-        const group = groupRef.current;
-        const drag = pointerDragRef.current;
-        if (!group || !drag) return null;
-
-        const items = getEnabledSegmentatorItems(group);
-        if (items.length === 0) return null;
-
-        const fallback =
-          drag.fallback ??
-          (() => {
-            const selected = group.querySelector<HTMLButtonElement>(
-              '.aviala-segmentator-item[data-selected="true"]'
-            );
-            if (selected) return measureItemThumbMetrics(selected, group);
-            return measureItemThumbMetrics(items[0], group);
-          })();
-
-        const { metrics, item } = computeDragThumbMetrics(
-          group,
-          items,
-          clientX,
-          clientY,
-          fallback,
-          direction
-        );
-        const nextPreviewValue = item?.dataset.value ?? drag.previewValue;
-        const itemChanged =
-          !!nextPreviewValue && nextPreviewValue !== drag.previewValue;
-
-        if (itemChanged) {
-          triggerSegmentatorHaptic("select");
-          // Hold animated writes long enough for the cross-item settle to play.
-          drag.snapUntil = performance.now() + 540;
-          if (item) {
-            applyDragPreview(group, item);
-          }
-        }
-        drag.previewValue = nextPreviewValue;
-
-        const prev = drag.lastMetrics;
-        const jumpDistance = prev
-          ? Math.abs(metrics.x - prev.x) +
-            Math.abs(metrics.y - prev.y) +
-            Math.abs(metrics.width - prev.width) +
-            Math.abs(metrics.height - prev.height)
-          : Number.POSITIVE_INFINITY;
-        const settling = performance.now() < (drag.snapUntil ?? 0);
-        const shouldAnimate =
-          itemChanged ||
-          settling ||
-          jumpDistance >= SEGMENTATOR_DRAG_ANIMATE_JUMP_PX;
-
-        drag.lastMetrics = metrics;
-
-        if (shouldAnimate) {
-          writeThumbMetrics(metrics, false);
-        } else {
-          writeThumbMetricsLive(metrics);
-        }
-        return item;
-      },
-      [direction, writeThumbMetrics, writeThumbMetricsLive]
-    );
-
-    const attachWindowDragListeners = useCallback(
-      (pointerId: number) => {
-        const onPointerMove = (event: PointerEvent) => {
-          const drag = pointerDragRef.current;
-          if (!drag || drag.pointerId !== pointerId) return;
-
-          const delta =
-            direction === "vertical"
-              ? Math.abs(event.clientY - drag.startY)
-              : Math.abs(event.clientX - drag.startX);
-          if (delta < SEGMENTATOR_DRAG_THRESHOLD_PX) {
-            return;
-          }
-
-          if (!drag.moved) {
-            drag.moved = true;
-            setDragState({ pressing: true, active: true });
-          }
-          event.preventDefault();
-          updateDragThumb(event.clientX, event.clientY);
-        };
-
-        const onPointerEnd = (event: PointerEvent) => {
-          if (event.pointerId !== pointerId) return;
-          finishPointerInteraction(event.pointerId);
-        };
-
-        window.addEventListener("pointermove", onPointerMove, {
-          capture: true,
-          passive: false,
-        });
-        window.addEventListener("pointerup", onPointerEnd, { capture: true });
-        window.addEventListener("pointercancel", onPointerEnd, {
-          capture: true,
-        });
-
-        return () => {
-          window.removeEventListener("pointermove", onPointerMove, {
-            capture: true,
-          });
-          window.removeEventListener("pointerup", onPointerEnd, {
-            capture: true,
-          });
-          window.removeEventListener("pointercancel", onPointerEnd, {
-            capture: true,
-          });
-        };
-      },
-      [direction, finishPointerInteraction, updateDragThumb]
-    );
-
-    const finishPointerDrag = useCallback(
-      (event: React.PointerEvent<HTMLDivElement>) => {
-        finishPointerInteraction(event.pointerId);
-      },
-      [finishPointerInteraction]
-    );
-
-    const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-      if (disabled || !isSegmentatorDragPointer(event.pointerType)) return;
-      // When overflowing on the main axis, pan owns the gesture — keep tap-to-select only.
-      if (isSegmentatorOverflowing(groupRef.current)) return;
-
-      const pressedItem = getPressedItemFromTarget(event.target);
-      if (!pressedItem) return;
-
-      const group = groupRef.current;
-      if (!group) return;
-
-      const metrics = measureItemThumbMetrics(pressedItem, group);
-      const pressedValue = pressedItem.dataset.value ?? currentValue;
-
-      triggerSegmentatorHaptic("press");
-      event.preventDefault();
-
-      pointerDragRef.current = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        moved: false,
-        fallback: metrics,
-        previewValue: pressedValue,
-        lastMetrics: metrics,
-      };
-      pointerDragRef.current.cleanupWindowListeners = attachWindowDragListeners(
-        event.pointerId
-      );
-
-      // Animate onto the pressed item (including when it wasn't selected), and
-      // let press-scale transition run — do not use live/instant writes here.
-      writeThumbMetrics(metrics, false);
-      applyDragPreview(group, pressedItem);
-      setDragState({ pressing: true, active: false });
-      group.setPointerCapture(event.pointerId);
-    };
-
-    // Roving tab stop: the checked radio owns it. With nothing checked yet the
-    // group would drop out of the tab order entirely, so the first item takes over.
-    useLayoutEffect(() => {
-      const group = groupRef.current;
-      if (!group) return;
-
-      const items = getEnabledSegmentatorItems(group);
-      if (items.length === 0) return;
-      if (items.some((item) => item.getAttribute("tabindex") === "0")) return;
-
-      items[0].setAttribute("tabindex", "0");
-    });
-
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (disabled || event.defaultPrevented) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-
-      const group = groupRef.current;
-      if (!group) return;
-
-      const move = resolveRovingMove(
-        event.key,
-        direction === "vertical" ? "vertical" : "horizontal",
-        rtl
-      );
-      if (!move) return;
-
-      const items = getEnabledSegmentatorItems(group);
-      if (items.length === 0) return;
-
-      const active =
-        event.target instanceof Element
-          ? event.target.closest<HTMLButtonElement>(".aviala-segmentator-item")
-          : null;
-      const currentIndex = active ? items.indexOf(active) : -1;
-      const nextItem =
-        items[resolveRovingIndex(currentIndex, items.length, move)];
-      if (!nextItem) return;
-
-      event.preventDefault();
-      nextItem.focus();
-      // Radio groups select on arrow, so the thumb follows the focused item.
-      const nextValue = nextItem.dataset.value;
-      if (nextValue && nextValue !== currentValue) setValue(nextValue);
-    };
-
-    const thumbStyle: CSSProperties | undefined = thumb
-      ? buildThumbStyle()
-      : undefined;
 
     return (
-      <SegmentatorContext.Provider
-        value={useMemo(
-          () => ({
-            value: currentValue,
-            onValueChange: setValue,
-            mode,
-            direction,
-            allRound,
-            disabled,
-            consumeClickRef,
-          }),
-          [currentValue, setValue, mode, direction, allRound, disabled]
+      <SegmentedControl
+        ref={ref}
+        {...props}
+        value={currentValue === "" ? null : currentValue}
+        onValueChange={(next) => {
+          if (next != null) setValue(next);
+        }}
+        disabled={disabled}
+        orientation={direction}
+        className={cn("aviala-segmentator-group", className)}
+        data-mode={mode}
+        data-direction={direction}
+        data-all-round={allRound ? "true" : "false"}
+        data-equal-width={equalWidth ? "true" : undefined}
+        render={(elementProps) => (
+          <SegmentatorContext.Provider value={ctx}>
+            <SegmentatorGroupRoot
+              {...elementProps}
+              value={currentValue}
+              disabled={disabled}
+              direction={direction}
+              setValue={setValue}
+            />
+          </SegmentatorContext.Provider>
         )}
       >
-        <div
-          ref={(node) => {
-            groupRef.current = node;
-            if (typeof ref === "function") ref(node);
-            else if (ref) ref.current = node;
-          }}
-          role="radiogroup"
-          {...props}
-          className={cn("aviala-segmentator-group", className)}
-          data-all-round={allRound ? "true" : "false"}
-          data-equal-width={equalWidth ? "true" : undefined}
-          data-mode={mode}
-          data-direction={direction}
-          data-dragging={dragState.active ? "true" : undefined}
-          data-pressing={dragState.pressing ? "true" : undefined}
-          onKeyDown={(event) => {
-            props.onKeyDown?.(event);
-            handleKeyDown(event);
-          }}
-          onPointerDown={handlePointerDown}
-          onPointerUp={finishPointerDrag}
-          onPointerCancel={finishPointerDrag}
-          onLostPointerCapture={finishPointerDrag}
-        >
-          {children}
-          {thumb && (
-            <span
-              ref={onThumbRef}
-              aria-hidden
-              className="aviala-segmentator-thumb"
-              data-mode={mode}
-              data-all-round={allRound ? "true" : "false"}
-              data-pressing={dragState.pressing ? "true" : undefined}
-              style={thumbStyle}
-            />
-          )}
-        </div>
-      </SegmentatorContext.Provider>
+        {children}
+      </SegmentedControl>
     );
   }
 );
@@ -1022,54 +1049,59 @@ export const SegmentatorItem = forwardRef<
     ref
   ) => {
     const ctx = useSegmentatorContext();
-    const selected = ctx.value === value;
     const iconOnly = iconOnlyProp ?? (!!(leftIcon ?? rightIcon) && !children);
-    const isDisabled = disabled || ctx.disabled;
     const icon = iconOnly ? (leftIcon ?? rightIcon) : leftIcon;
 
     return (
-      <button
+      <SegmentedControlItem
         ref={ref}
-        type="button"
-        role="radio"
-        aria-checked={selected}
-        tabIndex={selected ? 0 : -1}
-        data-selected={selected ? "true" : "false"}
-        data-value={value}
-        data-icon-only={iconOnly ? "true" : undefined}
-        data-mode={ctx.mode}
-        data-all-round={ctx.allRound ? "true" : "false"}
-        disabled={isDisabled}
+        value={value}
+        disabled={disabled}
         className={cn(
           "aviala-segmentator-item aviala-focus-ring",
           iconOnly && "min-w-0",
           className
         )}
-        onClick={(e) => {
+        data-value={value}
+        data-icon-only={iconOnly ? "true" : undefined}
+        data-mode={ctx.mode}
+        data-all-round={ctx.allRound ? "true" : "false"}
+        onClick={(event) => {
           if (ctx.consumeClickRef.current) {
             ctx.consumeClickRef.current = false;
+            event.preventDefault();
             return;
           }
-          ctx.onValueChange?.(value);
-          onClick?.(e);
+          onClick?.(event);
         }}
         {...props}
-      >
-        <span className="aviala-segmentator-item__content">
-          {renderIcon(icon)}
-          {!iconOnly && (
-            <span
-              className={cn(
-                "relative z-[1] shrink-0 [word-break:break-word]",
-                typographyVariants({ level: "text" })
-              )}
+        render={(elementProps, state) => {
+          const { children: _children, ...domProps } = elementProps;
+          return (
+            <button
+              {...domProps}
+              type="button"
+              disabled={state.disabled || undefined}
+              data-selected={state.checked ? "true" : "false"}
             >
-              {children}
-            </span>
-          )}
-          {!iconOnly && renderIcon(rightIcon)}
-        </span>
-      </button>
+              <span className="aviala-segmentator-item__content">
+                {renderIcon(icon)}
+                {!iconOnly && (
+                  <span
+                    className={cn(
+                      "relative z-[1] shrink-0 [word-break:break-word]",
+                      typographyVariants({ level: "text" })
+                    )}
+                  >
+                    {children}
+                  </span>
+                )}
+                {!iconOnly && renderIcon(rightIcon)}
+              </span>
+            </button>
+          );
+        }}
+      />
     );
   }
 );

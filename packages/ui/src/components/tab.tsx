@@ -1,3 +1,4 @@
+import { Tabs, TabsList, TabsTab } from "@ui-sdk/react/tabs";
 import {
   createContext,
   forwardRef,
@@ -10,14 +11,12 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
-  type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 import { cloneAvialaIconElement } from "../lib/clone-aviala-icon";
 import { cn } from "../lib/utils";
 import { spiralDebugId } from "../lib/spiral-debug";
-import { useDirection } from "../config/use-direction";
 import { useThemeLayoutKey } from "../theme/theme-provider";
 import { buttonVariants, type ButtonMode } from "./button";
 import { Typography } from "./typography";
@@ -29,11 +28,8 @@ export type TabStyle = "default" | "card" | "tiled";
 export type TabBackground = "none" | "default";
 
 type TabContextValue = {
-  value: string;
-  onValueChange: (value: string) => void;
   style: TabStyle;
   disabled?: boolean;
-  registerItem: (value: string, el: HTMLButtonElement | null) => void;
 };
 
 const TabContext = createContext<TabContextValue | null>(null);
@@ -234,6 +230,33 @@ function TabCardEar({ side }: { side: "start" | "end" }) {
   );
 }
 
+/**
+ * The animated underline for the default style. Rendered inside the tab list so
+ * it can be measured against the selected item.
+ */
+function TabIndicatorLayer({
+  listRef,
+  enabled,
+  layoutKey,
+  value,
+}: {
+  listRef: RefObject<HTMLDivElement | null>;
+  enabled: boolean;
+  layoutKey: string | null;
+  value: string;
+}) {
+  const indicatorRef = useTabIndicator(listRef, enabled, layoutKey, value);
+  if (!enabled) return null;
+  return (
+    <span
+      ref={indicatorRef}
+      className="aviala-tab-indicator"
+      aria-hidden
+      data-visible="false"
+    />
+  );
+}
+
 export type TabProps = Omit<
   HTMLAttributes<HTMLDivElement>,
   "onChange" | "style"
@@ -277,95 +300,24 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>(
       onValueChange
     );
     const layoutKey = useThemeLayoutKey();
-    const direction = useDirection();
     const listRef = useRef<HTMLDivElement | null>(null);
-    const itemsRef = useRef(new Map<string, HTMLButtonElement>());
     const showIndicator = tabStyle === "default";
-    const indicatorRef = useTabIndicator(
-      listRef,
-      showIndicator,
-      layoutKey,
-      value
-    );
-
-    const registerItem = useCallback(
-      (itemValue: string, el: HTMLButtonElement | null) => {
-        if (el) itemsRef.current.set(itemValue, el);
-        else itemsRef.current.delete(itemValue);
-      },
-      []
-    );
-
     const ctx = useMemo<TabContextValue>(
-      () => ({
-        value,
-        onValueChange: setValue,
-        style: tabStyle,
-        disabled,
-        registerItem,
-      }),
-      [value, setValue, tabStyle, disabled, registerItem]
+      () => ({ style: tabStyle, disabled }),
+      [tabStyle, disabled]
     );
-
-    const focusAdjacent = useCallback(
-      (current: string, delta: number) => {
-        const entries = Array.from(itemsRef.current.entries()).filter(
-          ([, el]) => !el.disabled
-        );
-        if (!entries.length) return;
-        const idx = entries.findIndex(([v]) => v === current);
-        const nextIdx =
-          idx < 0 ? 0 : (idx + delta + entries.length) % entries.length;
-        const [nextValue, el] = entries[nextIdx]!;
-        setValue(nextValue);
-        el.focus();
-      },
-      [setValue]
-    );
-
-    const handleListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-      onKeyDown?.(event);
-      if (event.defaultPrevented || disabled) return;
-
-      const rtl = direction === "rtl";
-      const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
-      const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
-
-      if (event.key === prevKey) {
-        event.preventDefault();
-        focusAdjacent(value, -1);
-      } else if (event.key === nextKey) {
-        event.preventDefault();
-        focusAdjacent(value, 1);
-      } else if (event.key === "Home") {
-        event.preventDefault();
-        const first = Array.from(itemsRef.current.entries()).find(
-          ([, el]) => !el.disabled
-        );
-        if (first) {
-          setValue(first[0]);
-          first[1].focus();
-        }
-      } else if (event.key === "End") {
-        event.preventDefault();
-        const enabled = Array.from(itemsRef.current.entries()).filter(
-          ([, el]) => !el.disabled
-        );
-        const last = enabled[enabled.length - 1];
-        if (last) {
-          setValue(last[0]);
-          last[1].focus();
-        }
-      }
-    };
 
     return (
       <TabContext.Provider value={ctx}>
-        <div
+        <Tabs
           ref={ref}
           className={cn("aviala-tab", className)}
           data-style={tabStyle}
           data-background={background}
+          value={value === "" ? null : value}
+          onValueChange={(next) => {
+            if (next != null) setValue(next);
+          }}
           {...spiralDebugId("tab")}
           {...props}
         >
@@ -374,30 +326,26 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>(
               {startSlot}
             </div>
           ) : null}
-          <div
+          <TabsList
             ref={listRef}
             className="aviala-tab__list"
-            role="tablist"
-            aria-orientation="horizontal"
-            onKeyDown={handleListKeyDown}
+            onKeyDown={onKeyDown}
             {...spiralDebugId("tab.list")}
           >
-            {showIndicator ? (
-              <span
-                ref={indicatorRef}
-                className="aviala-tab-indicator"
-                aria-hidden
-                data-visible="false"
-              />
-            ) : null}
+            <TabIndicatorLayer
+              listRef={listRef}
+              enabled={showIndicator}
+              layoutKey={layoutKey}
+              value={value}
+            />
             {children}
-          </div>
+          </TabsList>
           {endSlot != null && endSlot !== false ? (
             <div className="aviala-tab__slot" data-slot="end">
               {endSlot}
             </div>
           ) : null}
-        </div>
+        </Tabs>
       </TabContext.Provider>
     );
   }
@@ -428,60 +376,61 @@ export const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
     ref
   ) => {
     const ctx = useTabContext();
-    const active = ctx.value === value;
     const disabled = Boolean(ctx.disabled || disabledProp);
-    const mode = tabItemButtonMode(ctx.style, active);
-
-    const setRefs = useCallback(
-      (node: HTMLButtonElement | null) => {
-        ctx.registerItem(value, node);
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
-      },
-      [ctx, ref, value]
-    );
-
-    const showCardEars = ctx.style === "card" && active;
 
     return (
-      <span
-        className={cn("aviala-tab-item", className)}
-        data-active={active ? "true" : "false"}
-        data-style={ctx.style}
-        data-disabled={disabled ? "true" : undefined}
-        {...spiralDebugId("tab.item")}
-      >
-        {showCardEars ? <TabCardEar side="start" /> : null}
-        <button
-          ref={setRefs}
-          type="button"
-          role="tab"
-          data-size="regular"
-          className={cn(buttonVariants({ mode }), "aviala-tab-item__control")}
-          aria-selected={active}
-          tabIndex={active ? 0 : -1}
-          disabled={disabled}
-          onClick={(event) => {
-            onClick?.(event);
-            if (event.defaultPrevented || disabled) return;
-            ctx.onValueChange(value);
-          }}
-          {...spiralDebugId("tab.item.control")}
-          {...props}
-        >
-          {renderTabIcon(leftIcon)}
-          {children != null && children !== false ? (
-            <Typography
-              level="text"
-              as="span"
-              className="aviala-tab-item__label"
+      <TabsTab
+        ref={ref}
+        value={value}
+        disabled={disabled}
+        onClick={onClick}
+        {...props}
+        render={(elementProps, state) => {
+          const {
+            children: _children,
+            ref: controlRef,
+            ...controlProps
+          } = elementProps;
+          const mode = tabItemButtonMode(ctx.style, state.selected);
+          const showCardEars = ctx.style === "card" && state.selected;
+
+          return (
+            <span
+              className={cn("aviala-tab-item", className)}
+              data-active={state.selected ? "true" : "false"}
+              data-style={ctx.style}
+              data-disabled={state.disabled ? "true" : undefined}
+              {...spiralDebugId("tab.item")}
             >
-              {children}
-            </Typography>
-          ) : null}
-        </button>
-        {showCardEars ? <TabCardEar side="end" /> : null}
-      </span>
+              {showCardEars ? <TabCardEar side="start" /> : null}
+              <button
+                {...controlProps}
+                ref={controlRef}
+                type="button"
+                role="tab"
+                data-size="regular"
+                className={cn(
+                  buttonVariants({ mode }),
+                  "aviala-tab-item__control"
+                )}
+                {...spiralDebugId("tab.item.control")}
+              >
+                {renderTabIcon(leftIcon)}
+                {children != null && children !== false ? (
+                  <Typography
+                    level="text"
+                    as="span"
+                    className="aviala-tab-item__label"
+                  >
+                    {children}
+                  </Typography>
+                ) : null}
+              </button>
+              {showCardEars ? <TabCardEar side="end" /> : null}
+            </span>
+          );
+        }}
+      />
     );
   }
 );
