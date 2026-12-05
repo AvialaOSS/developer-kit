@@ -1,5 +1,13 @@
 # SegmentatorGroup
 
+## [Unreleased]
+
+### Added
+
+- 新增 `appearance` 属性（`themed` / `normal`）对齐 Figma `Style`：默认 `themed` 保持原有高亮外观，`normal` 使用中性描边与浅色选中样式。
+- `nested` 与 `tiled` 均支持 `normal`，消费 `--segmentator-button-*-normal-*` 组件 Token，并保留 `--segmentator-fg`、`--segmentator-selected-fg` 等 `--segmentator-*` 自定义覆盖入口。
+- `tiled` 模式在未溢出时允许外层阴影完整显示，避免容器裁切；溢出滚动行为保持不变。
+
 ## 3.1.0
 
 ### Fixed

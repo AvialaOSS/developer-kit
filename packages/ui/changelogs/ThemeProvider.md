@@ -1,5 +1,15 @@
 # ThemeProvider
 
+## [Unreleased]
+
+### Added
+
+- 新增 defineTheme 帮助函数，支持主题包对象或 JSON 字符串，以及直接导入的基础发布 JSON。同步校验主题包与基础发布（ProjectRelease）的 projectId、version 和 contentHash，返回冻结的 DefinedTheme 对象。
+- ThemeProvider 支持 theme 单主题与 themes + defaultThemeId 多主题注册表两种接入方式，theme/themes 与 project 互斥，重复 id、缺失 defaultThemeId 等错误在渲染期抛出。
+- useTheme 新增 themeId、themes 与 setTheme；setTheme 切换注册表主题，未知 id 抛错，相同 id 不触发重渲染，活跃主题 id 通过 localStorage（`${storageKey}:theme`）持久化。
+- 主题模式下复用现有 project 管线：materializeTheme 物化后的项目走 applyProjectTheme、projectTarget 与弹层容器继承机制，亮暗、密度、效果切换行为与 project 模式一致。
+- 切换主题或更新相同 id 的主题包时，保留上一主题的 CSS，物化完成后同步更新 CSS 和 data-theme。配合 projectTarget 可将主题 CSS 作用域限定在局部容器。
+
 ## 3.1.0
 
 ### Added

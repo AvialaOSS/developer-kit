@@ -44,52 +44,65 @@ function Cases() {
         </Button>
       </div>
       <div className="flex flex-col gap-6">
-        {(["nested", "tiled"] as const).map((variant) => (
-          <div key={variant} className="flex flex-wrap gap-4">
-            {(["baseline", "canonical", "legacy", "both"] as const).map(
-              (kind) => {
-                const custom: Record<string, string> = {};
-                if (overrides && (kind === "canonical" || kind === "both")) {
-                  custom[`--segmentator-group-size-${variant}-gap`] = "13px";
-                  custom[
-                    `--segmentator-button-color-${variant}-selected-text-default`
-                  ] = "rgb(10, 80, 160)";
-                }
-                if (overrides && (kind === "legacy" || kind === "both")) {
-                  custom["--segmentator-group-gap"] = "17px";
-                  custom["--segmentator-selected-fg"] = "rgb(120, 30, 90)";
-                }
-                return (
-                  <div key={kind}>
-                    <p>
-                      {variant} / {kind}
-                    </p>
-                    <SegmentatorGroup
-                      aria-label={`${variant}-${kind}`}
-                      mode={variant}
-                      defaultValue="a"
-                      style={custom as CSSProperties}
-                    >
-                      <SegmentatorItem
-                        value="a"
-                        leftIcon={<GeneralSetting aria-hidden />}
-                      >
-                        选中
-                      </SegmentatorItem>
-                      <SegmentatorItem
-                        value="b"
-                        leftIcon={<GeneralSetting aria-hidden />}
-                        iconOnly
-                        aria-label="设置"
-                      />
-                      <SegmentatorItem value="c" disabled>
-                        禁用
-                      </SegmentatorItem>
-                    </SegmentatorGroup>
-                  </div>
-                );
-              }
-            )}
+        {(["themed", "normal"] as const).map((appearance) => (
+          <div key={appearance} className="flex flex-col gap-4">
+            <p className="font-mono text-xs text-muted-foreground">
+              appearance: {appearance}
+            </p>
+            {(["nested", "tiled"] as const).map((variant) => (
+              <div key={variant} className="flex flex-wrap gap-4">
+                {(["baseline", "canonical", "legacy", "both"] as const).map(
+                  (kind) => {
+                    const custom: Record<string, string> = {};
+                    const selectedTextToken =
+                      appearance === "normal"
+                        ? `--segmentator-button-color-${variant}-normal-selected-text-default`
+                        : `--segmentator-button-color-${variant}-selected-text-default`;
+                    if (
+                      overrides &&
+                      (kind === "canonical" || kind === "both")
+                    ) {
+                      custom[`--segmentator-group-size-${variant}-gap`] = "13px";
+                      custom[selectedTextToken] = "rgb(10, 80, 160)";
+                    }
+                    if (overrides && (kind === "legacy" || kind === "both")) {
+                      custom["--segmentator-group-gap"] = "17px";
+                      custom["--segmentator-selected-fg"] = "rgb(120, 30, 90)";
+                    }
+                    return (
+                      <div key={kind}>
+                        <p>
+                          {variant} / {appearance} / {kind}
+                        </p>
+                        <SegmentatorGroup
+                          aria-label={`${variant}-${appearance}-${kind}`}
+                          mode={variant}
+                          appearance={appearance}
+                          defaultValue="a"
+                          style={custom as CSSProperties}
+                        >
+                          <SegmentatorItem
+                            value="a"
+                            leftIcon={<GeneralSetting aria-hidden />}
+                          >
+                            选中
+                          </SegmentatorItem>
+                          <SegmentatorItem
+                            value="b"
+                            leftIcon={<GeneralSetting aria-hidden />}
+                            iconOnly
+                            aria-label="设置"
+                          />
+                          <SegmentatorItem value="c" disabled>
+                            禁用
+                          </SegmentatorItem>
+                        </SegmentatorGroup>
+                      </div>
+                    );
+                  }
+                )}
+              </div>
+            ))}
           </div>
         ))}
       </div>

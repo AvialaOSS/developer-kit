@@ -29,6 +29,8 @@ export interface ProjectToken {
   type: TokenType;
   unit?: NumberUnit;
   cssName?: string;
+  /** Author-facing explanation shown by the ThemeCat variable editor. */
+  description?: string;
   valuesByMode: Record<string, TokenValue>;
 }
 export interface TokenProject {
@@ -165,13 +167,14 @@ export function parseProject(
         "type",
         "unit",
         "cssName",
+        "description",
         "valuesByMode",
       ],
       path
     );
     for (const key of ["id", "collectionId", "layer", "type"])
       string(token[key], `${path}.${key}`);
-    for (const key of ["unit", "cssName"])
+    for (const key of ["unit", "cssName", "description"])
       if (Object.hasOwn(token, key)) string(token[key], `${path}.${key}`);
     for (const part of array(token.path, `${path}.path`))
       string(part, `${path}.path`);

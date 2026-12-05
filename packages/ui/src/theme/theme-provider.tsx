@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -24,12 +25,22 @@ import {
   type ThemePreset,
 } from "@aviala-design/tokens";
 import {
+  materializeTheme,
   projectCssVariables,
+  sha256ContentHasher,
   type TokenProject,
   type ProjectCssOptions,
 } from "@aviala-design/tokens/project";
 import { initKeyboardFocus } from "../lib/keyboard-focus";
 import { ThemeOverlayContainerProvider } from "../overlay/overlay-container";
+import type { DefinedTheme } from "./define-theme";
+import {
+  findThemeById,
+  resolveInitialThemeId,
+  resolveStoredThemeId,
+  validateThemeProviderThemeProps,
+  validateThemeRegistry,
+} from "./theme-registry";
 
 /** Last-resort brand color when no prop, stored value, or preset supplies one. */
 const DEFAULT_PRIMARY_COLOR: string = DEFAULT_PRIMARY;
@@ -48,6 +59,12 @@ export type ThemeProviderProps = {
   projectCssOptions?: ProjectCssOptions;
   /** Explicit container for a local project theme. Defaults to the document root. */
   projectTarget?: HTMLElement;
+  /** Single npm-theme entry; mutually exclusive with project and themes. */
+  theme?: DefinedTheme;
+  /** npm-theme registry; mutually exclusive with project and theme. */
+  themes?: DefinedTheme[];
+  /** Active registry id at mount; defaults to the first theme. */
+  defaultThemeId?: string;
   defaultEffects?: boolean;
 };
 
@@ -70,6 +87,12 @@ type ThemeContextValue = {
   effects: boolean;
   setEffects: (enabled: boolean) => void;
   isProjectTheme: boolean;
+  /** Active npm-theme id, or null outside theme mode. */
+  themeId: string | null;
+  /** Theme registry exposed to consumers; empty outside theme mode. */
+  themes: DefinedTheme[];
+  /** Switches the active registry theme; throws on an unknown id. */
+  setTheme: (id: string) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -86,8 +109,27 @@ export function ThemeProvider({
   project,
   projectCssOptions,
   projectTarget,
+  theme,
+  themes,
+  defaultThemeId,
   defaultEffects = true,
 }: ThemeProviderProps) {
+  const themeMode = validateThemeProviderThemeProps({ theme, themes, project });
+  if (themeMode === "registry") {
+    validateThemeRegistry(themes!, defaultThemeId);
+  }
+
+  const [registryThemeId, setRegistryThemeId] = useState<string>(() => {
+    if (themeMode !== "registry") return "";
+    const initialThemeId = resolveInitialThemeId(themes!, defaultThemeId);
+    if (typeof window === "undefined") return initialThemeId;
+    return resolveStoredThemeId(
+      themes!,
+      localStorage.getItem(`${storageKey}:theme`),
+      initialThemeId
+    );
+  });
+
   const [effects, setEffects] = useState(defaultEffects);
   const [mode, setModeState] = useState<ThemeMode>(() => {
     if (typeof window === "undefined") return defaultMode;
@@ -137,8 +179,77 @@ export function ThemeProvider({
     return stored === "mobile-friendly" ? "mobile-friendly" : defaultDensity;
   });
 
+  const contextThemes = useMemo<DefinedTheme[]>(
+    () =>
+      themeMode === "single"
+        ? theme
+          ? [theme]
+          : []
+        : themeMode === "registry"
+          ? themes!
+          : [],
+    [themeMode, theme, themes]
+  );
+  const activeTheme =
+    themeMode === "single"
+      ? theme
+      : themeMode === "registry"
+        ? (findThemeById(themes!, registryThemeId) ?? themes![0]!)
+        : undefined;
+  const activeThemeId = activeTheme?.id;
+
+  const [materializedTheme, setMaterializedTheme] = useState<{
+    themeId: string;
+    project: TokenProject;
+  } | null>(null);
+  const [materializeThemeError, setMaterializeThemeError] =
+    useState<unknown>(null);
+
+  /**
+   * Materializes the active theme off the critical render path. The previous
+   * theme's project stays applied until the next one resolves, so the CSS
+   * swaps atomically instead of flashing unstyled output.
+   */
+  useEffect(() => {
+    if (!activeTheme) {
+      setMaterializedTheme(null);
+      return;
+    }
+    setMaterializeThemeError(null);
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const nextProject = await materializeTheme(
+          activeTheme.package.overlay,
+          activeTheme.base,
+          sha256ContentHasher,
+          activeTheme.package.extensions
+        );
+        if (!cancelled) {
+          setMaterializedTheme({
+            themeId: activeTheme.id,
+            project: nextProject,
+          });
+        }
+      } catch (error) {
+        if (!cancelled) setMaterializeThemeError(error);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTheme]);
+
+  /** Theme mode reuses the project pipeline once the theme is materialized. */
+  const appliedTheme = activeTheme ? materializedTheme : null;
+  const canonicalProject = appliedTheme?.project ?? project;
+  const appliedThemeId = appliedTheme?.themeId;
+
   const isStaticTheme =
-    !project && (presetId ? getPreset(presetId)?.static === true : false);
+    themeMode === "none" &&
+    !project &&
+    (presetId ? getPreset(presetId)?.static === true : false);
   const projectModes = useMemo(
     () => ({
       color: mode === "dark" ? "Dark" : "Light",
@@ -150,20 +261,23 @@ export function ThemeProvider({
 
   const themeVars = useMemo(
     () =>
-      project
-        ? projectCssVariables(project, projectModes, projectCssOptions)
-        : isStaticTheme
-          ? {}
-          : generateTheme({
-              mode,
-              primary: primaryColor,
-              presetId,
-              palette: paletteConfig,
-              density,
-              effects,
-            }),
+      canonicalProject
+        ? projectCssVariables(canonicalProject, projectModes, projectCssOptions)
+        : themeMode === "none"
+          ? isStaticTheme
+            ? {}
+            : generateTheme({
+                mode,
+                primary: primaryColor,
+                presetId,
+                palette: paletteConfig,
+                density,
+                effects,
+              })
+          : {},
     [
-      project,
+      canonicalProject,
+      themeMode,
       projectModes,
       projectCssOptions,
       isStaticTheme,
@@ -181,10 +295,10 @@ export function ThemeProvider({
   }, []);
 
   useLayoutEffect(() => {
-    if (project) {
+    if (canonicalProject) {
       const target = projectTarget ?? document.documentElement;
       const attributes = {
-        "data-theme": "ald",
+        "data-theme": appliedThemeId ?? "ald",
         "data-mode": mode,
         "data-density": density,
         "data-effects": effects ? "on" : "off",
@@ -192,7 +306,12 @@ export function ThemeProvider({
       const previous = Object.fromEntries(
         Object.keys(attributes).map((name) => [name, target.getAttribute(name)])
       );
-      applyProjectTheme(target, project, projectModes, projectCssOptions);
+      applyProjectTheme(
+        target,
+        canonicalProject,
+        projectModes,
+        projectCssOptions
+      );
       for (const [name, value] of Object.entries(attributes))
         target.setAttribute(name, value);
       onThemeChange?.(themeVars);
@@ -206,6 +325,7 @@ export function ThemeProvider({
         }
       };
     }
+    if (themeMode !== "none") return;
     applyBaseNumbersDensity(document.documentElement, density);
 
     if (isStaticTheme) {
@@ -223,7 +343,9 @@ export function ThemeProvider({
     applyTheme(themeVars, { mode, themeId: presetId, density });
     onThemeChange?.(themeVars);
   }, [
-    project,
+    appliedThemeId,
+    canonicalProject,
+    themeMode,
     projectTarget,
     projectModes,
     projectCssOptions,
@@ -298,6 +420,18 @@ export function ThemeProvider({
     [storageKey]
   );
 
+  const setTheme = useCallback(
+    (id: string) => {
+      if (id === activeThemeId) return;
+      if (findThemeById(contextThemes, id) === undefined) {
+        throw new Error(`Unknown theme id: ${id}`);
+      }
+      setRegistryThemeId(id);
+      localStorage.setItem(`${storageKey}:theme`, id);
+    },
+    [activeThemeId, contextThemes, storageKey]
+  );
+
   const value = useMemo(
     () => ({
       mode,
@@ -316,7 +450,10 @@ export function ThemeProvider({
       themeVars,
       effects,
       setEffects,
-      isProjectTheme: Boolean(project),
+      isProjectTheme: themeMode !== "none" || Boolean(project),
+      themeId: activeThemeId ?? null,
+      themes: contextThemes,
+      setTheme,
     }),
     [
       mode,
@@ -334,14 +471,24 @@ export function ThemeProvider({
       themeVars,
       effects,
       project,
+      themeMode,
+      activeThemeId,
+      contextThemes,
+      setTheme,
     ]
   );
+
+  if (materializeThemeError) {
+    throw materializeThemeError instanceof Error
+      ? materializeThemeError
+      : new Error(String(materializeThemeError));
+  }
 
   return (
     <ThemeContext.Provider value={value}>
       <ThemeOverlayContainerProvider
         value={
-          project && projectTarget?.tagName !== "HTML"
+          (project || activeTheme) && projectTarget?.tagName !== "HTML"
             ? (projectTarget ?? null)
             : null
         }

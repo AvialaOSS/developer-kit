@@ -704,6 +704,11 @@
   background-color: var(--segmentator-group-color-tiled-background-default);
 }
 
+/* Normal Style selected thumb uses outer shadows; do not clip them when the track is not scrolling. */
+.aviala-segmentator-group[data-mode="tiled"]:not([data-overflowing="true"]) {
+  overflow: visible;
+}
+
 .aviala-segmentator-group[data-mode="nested"]:active {
   background-color: var(
     --segmentator-bg-active,
@@ -895,6 +900,26 @@
   );
 }
 
+.aviala-segmentator-thumb[data-mode="tiled"][data-appearance="normal"] {
+  background-color: var(
+    --segmentator-tiled-bg,
+    var(--segmentator-button-color-tiled-normal-selected-background-default)
+  );
+  box-shadow: var(
+    --segmentator-shadow-tiled,
+    var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-border),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-drop)
+  );
+}
+
 .aviala-segmentator-thumb[data-mode="nested"][data-all-round="true"] {
   border-radius: var(--segmentator-button-size-nested-rounded-radius);
 }
@@ -1047,6 +1072,33 @@
   border-radius: var(
     --segmentator-item-tiled-radius,
     var(--segmentator-button-size-tiled-unselected-radius)
+  );
+}
+
+.aviala-segmentator-item[data-mode="nested"][data-appearance="normal"] {
+  --_segmentator-text: var(
+    --segmentator-button-color-nested-normal-unselected-text-default
+  );
+  --_segmentator-selected-text: var(
+    --segmentator-button-color-nested-normal-selected-text-default
+  );
+}
+
+.aviala-segmentator-item[data-mode="tiled"][data-appearance="normal"] {
+  --_segmentator-default-bg: var(
+    --segmentator-button-color-tiled-normal-unselected-background-default
+  );
+  --_segmentator-hover-bg: var(
+    --segmentator-button-color-tiled-normal-unselected-background-hover
+  );
+  --_segmentator-active-bg: var(
+    --segmentator-button-color-tiled-normal-unselected-background-active
+  );
+  --_segmentator-text: var(
+    --segmentator-button-color-tiled-normal-unselected-text-default
+  );
+  --_segmentator-selected-text: var(
+    --segmentator-button-color-tiled-normal-selected-text-default
   );
 }
 

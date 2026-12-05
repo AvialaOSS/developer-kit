@@ -378,16 +378,11 @@
 }
 
 .aviala-video--appearance-light .aviala-video__bar-bg {
-  /* Retain the existing Web glass treatment pending material alignment.
-     Figma currently uses a NORMAL paint inside a PASS_THROUGH node;
-     the translucency and backdrop filter below are not verified equivalents. */
+  /* Light floating bar fill comes from --video-color-controls-background-light
+     (whiteOnly @ 72%); backdrop-filter remains a Web glass treatment. */
   background-color: var(
     --video-bar-light-bg,
-    color-mix(
-      in srgb,
-      var(--video-bar-bg, var(--video-color-controls-background)) 72%,
-      transparent
-    )
+    var(--video-bar-bg, var(--video-color-controls-background-light))
   );
   border-radius: var(
     --video-bar-light-radius,

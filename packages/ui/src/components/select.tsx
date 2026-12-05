@@ -870,6 +870,11 @@ export type SelectTriggerProps = Omit<
   /** Override chevron expand icon (defaults to DirectionArrowDownLight). */
   expandIcon?: ReactNode;
   placeholder?: string;
+  /**
+   * Text shown in the trigger when a value is selected. Use when the menu
+   * content stays unmounted, so the item text is unavailable.
+   */
+  valueText?: ReactNode;
   error?: boolean;
   /** Kept for API compatibility with the former Radix trigger. */
   asChild?: boolean;
@@ -888,6 +893,7 @@ export const SelectTrigger = forwardRef<
       rightIcon,
       expandIcon,
       placeholder,
+      valueText,
       error,
       asChild: _asChild,
       ...props
@@ -928,7 +934,9 @@ export const SelectTrigger = forwardRef<
                   typographyVariants({ level: "text" })
                 )}
                 {...spiralDebugId("select.trigger.value")}
-              />
+              >
+                {valueText}
+              </UiSelectValue>
             </span>
             {renderSlotIcon(
               rightIcon,

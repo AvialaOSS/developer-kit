@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   SegmentatorGroup,
   SegmentatorItem,
+  type SegmentatorAppearance,
   type SegmentatorDirection,
   type SegmentatorMode,
 } from "./segmentator";
@@ -12,6 +13,23 @@ const meta: Meta<typeof SegmentatorGroup> = {
   title: "Basic Input/Segmentator",
   component: SegmentatorGroup,
   tags: ["autodocs"],
+  argTypes: {
+    appearance: {
+      control: "select",
+      options: ["themed", "normal"],
+    },
+    mode: {
+      control: "select",
+      options: ["nested", "tiled"],
+    },
+    direction: {
+      control: "select",
+      options: ["horizontal", "vertical"],
+    },
+    allRound: { control: "boolean" },
+    equalWidth: { control: "boolean" },
+    disabled: { control: "boolean" },
+  },
 };
 
 export default meta;
@@ -238,46 +256,117 @@ export const IconOnly: Story = {
 
 const modes: SegmentatorMode[] = ["nested", "tiled"];
 const directions: SegmentatorDirection[] = ["horizontal", "vertical"];
+const appearances: SegmentatorAppearance[] = ["themed", "normal"];
 
 export const ModeMatrix: Story = {
   render: () => (
     <div className="flex flex-col gap-6">
       {directions.map((direction) =>
-        modes.map((mode) => (
-          <div key={`${direction}-${mode}`} className="flex flex-col gap-2">
+        appearances.map((appearance) =>
+          modes.map((mode) => (
+            <div
+              key={`${direction}-${appearance}-${mode}`}
+              className="flex flex-col gap-2"
+            >
+              <span className="font-mono text-xs text-muted-foreground">
+                {direction} / {appearance} / {mode}
+              </span>
+              <SegmentatorGroup
+                direction={direction}
+                mode={mode}
+                appearance={appearance}
+                defaultValue="a"
+              >
+                <SegmentatorItem
+                  value="a"
+                  leftIcon={<GeneralSetting aria-hidden />}
+                  rightIcon={<GeneralSetting aria-hidden />}
+                >
+                  Text
+                </SegmentatorItem>
+                <SegmentatorItem
+                  value="b"
+                  leftIcon={<GeneralSetting aria-hidden />}
+                  rightIcon={<GeneralSetting aria-hidden />}
+                >
+                  Text
+                </SegmentatorItem>
+                <SegmentatorItem
+                  value="c"
+                  leftIcon={<GeneralSetting aria-hidden />}
+                  rightIcon={<GeneralSetting aria-hidden />}
+                >
+                  Text
+                </SegmentatorItem>
+              </SegmentatorGroup>
+            </div>
+          ))
+        )
+      )}
+    </div>
+  ),
+};
+
+export const Appearance: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      {modes.map((mode) =>
+        appearances.map((appearance) => (
+          <div key={`${mode}-${appearance}`} className="flex flex-col gap-2">
             <span className="font-mono text-xs text-muted-foreground">
-              {direction} / {mode}
+              {mode} / {appearance}
             </span>
             <SegmentatorGroup
-              direction={direction}
               mode={mode}
+              appearance={appearance}
               defaultValue="a"
             >
               <SegmentatorItem
                 value="a"
                 leftIcon={<GeneralSetting aria-hidden />}
-                rightIcon={<GeneralSetting aria-hidden />}
               >
-                Text
+                选中
               </SegmentatorItem>
               <SegmentatorItem
                 value="b"
                 leftIcon={<GeneralSetting aria-hidden />}
-                rightIcon={<GeneralSetting aria-hidden />}
               >
-                Text
+                可用
               </SegmentatorItem>
               <SegmentatorItem
                 value="c"
+                disabled
                 leftIcon={<GeneralSetting aria-hidden />}
-                rightIcon={<GeneralSetting aria-hidden />}
               >
-                Text
+                禁用
               </SegmentatorItem>
             </SegmentatorGroup>
           </div>
         ))
       )}
+      <div className="flex flex-wrap items-start gap-4">
+        {appearances.map((appearance) => (
+          <div key={`icon-${appearance}`} className="flex flex-col gap-2">
+            <span className="font-mono text-xs text-muted-foreground">
+              iconOnly / {appearance}
+            </span>
+            <SegmentatorGroup appearance={appearance} defaultValue="a">
+              <SegmentatorItem
+                value="a"
+                iconOnly
+                leftIcon={<GeneralSetting aria-hidden />}
+                aria-label="A"
+              />
+              <SegmentatorItem
+                value="b"
+                iconOnly
+                leftIcon={<GeneralSetting aria-hidden />}
+                aria-label="B"
+              />
+            </SegmentatorGroup>
+          </div>
+        ))}
+      </div>
     </div>
   ),
 };
@@ -322,6 +411,16 @@ export const SlidingIndicator: Story = {
           <SegmentatorItem value="a">Tiled A</SegmentatorItem>
           <SegmentatorItem value="b">Tiled B</SegmentatorItem>
           <SegmentatorItem value="c">Tiled C</SegmentatorItem>
+        </SegmentatorGroup>
+        <SegmentatorGroup
+          mode="tiled"
+          appearance="normal"
+          value={value}
+          onValueChange={setValue}
+        >
+          <SegmentatorItem value="a">Normal A</SegmentatorItem>
+          <SegmentatorItem value="b">Normal B</SegmentatorItem>
+          <SegmentatorItem value="c">Normal C</SegmentatorItem>
         </SegmentatorGroup>
         <SegmentatorGroup allRound value={value} onValueChange={setValue}>
           <SegmentatorItem

@@ -6,6 +6,11 @@ export {
   type ThemeProviderProps,
 } from "./theme/theme-provider";
 export {
+  defineTheme,
+  type DefineThemeOptions,
+  type DefinedTheme,
+} from "./theme/define-theme";
+export {
   DEFAULT_PALETTE_CONFIG,
   PALETTE_HUE_FAMILIES,
   type BaseNumbersDensity,
@@ -181,6 +186,7 @@ export {
   type SegmentatorItemProps,
   type SegmentatorMode,
   type SegmentatorDirection,
+  type SegmentatorAppearance,
 } from "./components/segmentator";
 // Form / FormField moved to `@aviala-design/spiral/form` — they depend on the
 // `react-hook-form` peer. `useResolvedControlError` stays here because the

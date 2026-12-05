@@ -30,17 +30,21 @@ export type PresetColorInput = Partial<Record<PresetColorFamily, string>>;
 export function generatePresetColorRamp(
   family: PresetColorFamily,
   mode: "light" | "dark",
-  seed: string = PRESET_COLOR_SEEDS[family]
+  seed: string = PRESET_COLOR_SEEDS[family],
+  options: { curveGamma?: number } = {}
 ): string[] {
   if (!/^#[\da-f]{6}$/i.test(seed))
     throw new Error(`Invalid preset color seed: ${family}`);
+  const curveGamma = options.curveGamma ?? DEFAULT_PALETTE_CONFIG.curveGamma;
+  if (!Number.isFinite(curveGamma) || curveGamma < 0.1 || curveGamma > 5)
+    throw new Error(`Invalid preset curve gamma: ${family}`);
   const colors = palette.generate(seed, {
     list: true,
     steps: PRESET_COLOR_STEPS,
     anchorIndex: PRESET_COLOR_ANCHOR,
     dark: mode === "dark",
     format: "hex",
-    curveGamma: DEFAULT_PALETTE_CONFIG.curveGamma,
+    curveGamma,
     protectHueFamilies: [...DEFAULT_PALETTE_CONFIG.protectHueFamilies],
     protectHueStrength: DEFAULT_PALETTE_CONFIG.protectHueStrength,
   }) as string[];

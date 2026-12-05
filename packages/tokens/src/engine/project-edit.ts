@@ -1,6 +1,7 @@
 import {
   parseProjectDraft,
   tokenCssName,
+  type ProjectToken,
   type TokenProject,
   type TokenTombstone,
   type TokenValue,
@@ -130,6 +131,94 @@ export function adoptRetiredTokenIdentity(
       names.add(name);
     }
   next.tombstones = next.tombstones!.filter((item) => item.id !== retiredId);
+  next.draftRevision++;
+  return parseProjectDraft(JSON.stringify(next));
+}
+
+export interface ProjectTokenValueEdit {
+  tokenId: string;
+  modeId: string;
+  value: TokenValue;
+}
+
+function canonical(value: unknown): string {
+  if (value === undefined) return "undefined";
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object")
+    return `{${Object.entries(value)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, item]) => `${JSON.stringify(key)}:${canonical(item)}`)
+      .join(",")}}`;
+  return JSON.stringify(value);
+}
+
+/** Atomic mode-scoped value edits; missing aliases stay draft-permitted. */
+export function setProjectTokenValues(
+  project: TokenProject,
+  edits: readonly ProjectTokenValueEdit[]
+): TokenProject {
+  if (!Array.isArray(edits)) throw new Error("Edits must be an array");
+  const seen = new Set<string>();
+  for (const [index, edit] of edits.entries()) {
+    if (!edit || typeof edit !== "object")
+      throw new Error(`Invalid edit at index ${index}`);
+    if (typeof edit.tokenId !== "string" || !edit.tokenId)
+      throw new Error(`Invalid token ID at index ${index}`);
+    if (typeof edit.modeId !== "string" || !edit.modeId)
+      throw new Error(`Invalid mode ID at index ${index}`);
+    if (!edit.value || typeof edit.value !== "object")
+      throw new Error(`Invalid value at index ${index}`);
+    const key = JSON.stringify([edit.tokenId, edit.modeId]);
+    if (seen.has(key))
+      throw new Error(`Duplicate edit: ${edit.tokenId}/${edit.modeId}`);
+    seen.add(key);
+  }
+  const next = parseProjectDraft(JSON.stringify(project));
+  let changed = false;
+  for (const edit of edits) {
+    const token = next.tokens.find((item) => item.id === edit.tokenId);
+    if (!token) throw new Error(`Token not found: ${edit.tokenId}`);
+    const collection = next.collections.find(
+      (item) => item.id === token.collectionId
+    );
+    if (!collection?.modes.some((mode) => mode.id === edit.modeId))
+      throw new Error(`Mode not found: ${edit.tokenId}/${edit.modeId}`);
+    const value = JSON.parse(JSON.stringify(edit.value)) as TokenValue;
+    if (canonical(token.valuesByMode[edit.modeId]) === canonical(value))
+      continue;
+    token.valuesByMode[edit.modeId] = value;
+    changed = true;
+  }
+  if (changed) next.draftRevision++;
+  return parseProjectDraft(JSON.stringify(next));
+}
+
+/** Adds a caller-identified token; identity succession must use explicit adoption. */
+export function addProjectToken(
+  project: TokenProject,
+  token: ProjectToken
+): TokenProject {
+  if (!token || typeof token !== "object")
+    throw new Error("Token must be an object");
+  if (typeof token.id !== "string" || !token.id)
+    throw new Error("Token ID is required");
+  const next = parseProjectDraft(JSON.stringify(project));
+  if (next.tokens.some((item) => item.id === token.id))
+    throw new Error(`Token already exists: ${token.id}`);
+  if (next.tombstones?.some((item) => item.id === token.id))
+    throw new Error(
+      `Token ID is retired: ${token.id}; adopt the retired identity explicitly`
+    );
+  const candidate = JSON.parse(JSON.stringify(token)) as ProjectToken;
+  if (Array.isArray(candidate.path)) {
+    const css = tokenCssName(candidate);
+    if (
+      next.tokens.some((item) => tokenCssName(item) === css) ||
+      next.cssCompatibility.some((alias) => alias.name === css)
+    )
+      throw new Error(`Token CSS name collision: ${css}`);
+  }
+  next.tokens.push(candidate);
   next.draftRevision++;
   return parseProjectDraft(JSON.stringify(next));
 }

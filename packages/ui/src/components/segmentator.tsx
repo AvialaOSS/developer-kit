@@ -29,9 +29,12 @@ import { typographyVariants } from "./typography";
 /** Figma Components → Basic Input → Segmentator */
 export type SegmentatorMode = "nested" | "tiled";
 export type SegmentatorDirection = "horizontal" | "vertical";
+/** Figma `Style` — themed highlight vs neutral normal style */
+export type SegmentatorAppearance = "themed" | "normal";
 
 type SegmentatorContextValue = {
   mode: SegmentatorMode;
+  appearance: SegmentatorAppearance;
   allRound: boolean;
   consumeClickRef: RefObject<boolean>;
 };
@@ -635,6 +638,8 @@ export type SegmentatorGroupProps = Omit<
   mode?: SegmentatorMode;
   /** Figma `direction` — horizontal (default) or vertical stack. */
   direction?: SegmentatorDirection;
+  /** Figma `Style` — themed highlight (default) or neutral normal style. */
+  appearance?: SegmentatorAppearance;
   allRound?: boolean;
   /** When true, the group fills its container and items split the main axis equally. */
   equalWidth?: boolean;
@@ -661,7 +666,7 @@ function SegmentatorGroupRoot({
   children,
   ...elementProps
 }: SegmentatorGroupRootProps) {
-  const { consumeClickRef } = useSegmentatorContext();
+  const { appearance, consumeClickRef } = useSegmentatorContext();
   const groupRef = useRef<HTMLDivElement>(null);
   const layoutKey = useThemeLayoutKey();
   const pointerDragRef = useRef<SegmentatorPointerDrag | null>(null);
@@ -946,6 +951,7 @@ function SegmentatorGroupRoot({
           aria-hidden
           className="aviala-segmentator-thumb"
           data-mode={groupMode}
+          data-appearance={appearance}
           data-all-round={groupAllRound}
           data-pressing={dragState.pressing ? "true" : undefined}
           style={thumbStyle}
@@ -967,6 +973,7 @@ export const SegmentatorGroup = forwardRef<
       onValueChange,
       mode = "nested",
       direction = "horizontal",
+      appearance = "themed",
       allRound = false,
       equalWidth = false,
       disabled,
@@ -982,8 +989,8 @@ export const SegmentatorGroup = forwardRef<
     );
     const consumeClickRef = useRef(false);
     const ctx = useMemo<SegmentatorContextValue>(
-      () => ({ mode, allRound, consumeClickRef }),
-      [mode, allRound]
+      () => ({ mode, appearance, allRound, consumeClickRef }),
+      [mode, appearance, allRound]
     );
 
     return (
@@ -999,6 +1006,7 @@ export const SegmentatorGroup = forwardRef<
         className={cn("aviala-segmentator-group", className)}
         data-mode={mode}
         data-direction={direction}
+        data-appearance={appearance}
         data-all-round={allRound ? "true" : "false"}
         data-equal-width={equalWidth ? "true" : undefined}
         render={(elementProps) => (
@@ -1065,6 +1073,7 @@ export const SegmentatorItem = forwardRef<
         data-value={value}
         data-icon-only={iconOnly ? "true" : undefined}
         data-mode={ctx.mode}
+        data-appearance={ctx.appearance}
         data-all-round={ctx.allRound ? "true" : "false"}
         onClick={(event) => {
           if (ctx.consumeClickRef.current) {

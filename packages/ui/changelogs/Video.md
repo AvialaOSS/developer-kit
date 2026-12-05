@@ -1,5 +1,10 @@
 # Video
 
+## [Unreleased]
+
+### Changed
+- `Light` 外观浮动控制栏背景接入 `--video-color-controls-background-light`（`whiteOnly @ 72%`），替换此前基于 `--video-color-controls-background` 的 72% 混色回退；保留 `--video-bar-light-bg` 与 `--video-bar-bg` 覆盖入口，Default 外观继续使用 `--video-color-controls-background`。
+
 ## 3.1.0
 
 ### Changed

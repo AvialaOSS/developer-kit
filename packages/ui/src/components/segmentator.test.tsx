@@ -1,0 +1,124 @@
+import { readFileSync } from "node:fs";
+import type { CSSProperties } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import {
+  SegmentatorGroup,
+  SegmentatorItem,
+  type SegmentatorAppearance,
+  type SegmentatorMode,
+} from "./segmentator";
+
+const tokensCss = readFileSync(
+  new URL("../../../tokens/src/semantic/basic-input-effects.css", import.meta.url),
+  "utf8"
+);
+
+function renderGroup(
+  mode: SegmentatorMode,
+  appearance?: SegmentatorAppearance,
+  style?: CSSProperties
+) {
+  return renderToStaticMarkup(
+    <SegmentatorGroup
+      mode={mode}
+      appearance={appearance}
+      defaultValue="a"
+      aria-label="segmentator"
+      style={style}
+    >
+      <SegmentatorItem value="a">A</SegmentatorItem>
+      <SegmentatorItem value="b">B</SegmentatorItem>
+    </SegmentatorGroup>
+  );
+}
+
+const modeCases: SegmentatorMode[] = ["nested", "tiled"];
+
+describe("Segmentator appearance", () => {
+  it("defaults appearance to themed on the group and items", () => {
+    const html = renderGroup("nested");
+    expect(html.match(/data-appearance="themed"/g)).toHaveLength(3);
+    expect(html).not.toContain('data-appearance="normal"');
+  });
+
+  it.each(modeCases)(
+    "propagates appearance=normal to the group and items in %s mode",
+    (mode) => {
+      const html = renderGroup(mode, "normal");
+      expect(html.match(/data-appearance="normal"/g)).toHaveLength(3);
+      expect(html).not.toContain('data-appearance="themed"');
+    }
+  );
+
+  it("keeps HTMLAttributes style working with CSS custom properties", () => {
+    const style = {
+      "--segmentator-selected-fg": "var(--text-text-normal-text-black)",
+    } as CSSProperties;
+    const html = renderGroup("tiled", "normal", style);
+    expect(html).toContain('data-appearance="normal"');
+    expect(html).toContain("--segmentator-selected-fg");
+    expect(html).toContain("var(--text-text-normal-text-black)");
+  });
+});
+
+describe("Segmentator normal appearance CSS", () => {
+  const css: string = tokensCss;
+
+  it("defines the normal thumb background and outer shadows for tiled mode", () => {
+    expect(css).toContain(
+      '.aviala-segmentator-thumb[data-mode="tiled"][data-appearance="normal"]'
+    );
+    expect(css).toContain(
+      "--segmentator-button-color-tiled-normal-selected-background-default"
+    );
+    expect(css).toContain(
+      "--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x"
+    );
+    expect(css).toContain(
+      "--segmentator-button-color-tiled-normal-selected-shadow-border"
+    );
+    expect(css).toContain(
+      "--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-x"
+    );
+    expect(css).toContain(
+      "--segmentator-button-color-tiled-normal-selected-shadow-drop"
+    );
+  });
+
+  it("defines the nested normal item text tokens", () => {
+    expect(css).toContain(
+      '.aviala-segmentator-item[data-mode="nested"][data-appearance="normal"]'
+    );
+    expect(css).toContain(
+      "--segmentator-button-color-nested-normal-unselected-text-default"
+    );
+    expect(css).toContain(
+      "--segmentator-button-color-nested-normal-selected-text-default"
+    );
+  });
+
+  it("defines the tiled normal item background and text tokens", () => {
+    expect(css).toContain(
+      '.aviala-segmentator-item[data-mode="tiled"][data-appearance="normal"]'
+    );
+    for (const token of [
+      "--segmentator-button-color-tiled-normal-unselected-background-default",
+      "--segmentator-button-color-tiled-normal-unselected-background-hover",
+      "--segmentator-button-color-tiled-normal-unselected-background-active",
+      "--segmentator-button-color-tiled-normal-unselected-text-default",
+      "--segmentator-button-color-tiled-normal-selected-text-default",
+    ]) {
+      expect(css).toContain(token);
+    }
+  });
+
+  it("lets non-overflowing tiled groups render outer shadows", () => {
+    expect(css).toContain(
+      '.aviala-segmentator-group[data-mode="tiled"]:not([data-overflowing="true"])'
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-group\[data-mode="tiled"\]:not\(\[data-overflowing="true"\]\)\s*\{\s*overflow:\s*visible;/
+    );
+  });
+});

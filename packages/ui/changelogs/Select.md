@@ -1,5 +1,11 @@
 # Select
 
+## 3.2.0
+
+### Added
+
+- `SelectTrigger` 新增 `valueText`，菜单内容未挂载时也能在触发器上展示当前值文本；未传入时保持原有行为。
+
 ## 3.1.0
 
 ### Fixed
