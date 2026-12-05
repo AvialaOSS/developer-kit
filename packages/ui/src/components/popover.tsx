@@ -30,6 +30,7 @@ import { OverlayArrowHost } from "./overlay-arrow";
 import { POPOVER_POINTER, TOOLTIP_POINTER } from "./overlay-pointer";
 import {
   closeOverlaySynchronously,
+  openOverlaySynchronously,
   OverlayStateContext,
   type OverlayStateHandle,
 } from "./overlay-state";
@@ -99,11 +100,18 @@ export function Popover({
       }
       onOpenChange?.(nextOpen, details);
       // A handler that refused the change (a suppressed blur close) leaves
-      // the popup open, so the exit state must not be flipped.
+      // the popup open, so the state must not be flipped.
       if (details.canceled) return;
-      // Flip the imperative exit state before @ui-sdk/core measures the
-      // animation. Controlled exits are committed by React first.
-      if (!nextOpen && !isControlled) closeOverlaySynchronously(overlayState);
+      // Mirror the new state onto the content before @ui-sdk/core measures the
+      // exit animation or reveals kept-mounted content. Controlled changes are
+      // committed by React first.
+      if (!isControlled) {
+        if (nextOpen) {
+          openOverlaySynchronously(overlayState, "open");
+        } else {
+          closeOverlaySynchronously(overlayState);
+        }
+      }
     },
     [isControlled, modal, onOpenChange]
   );

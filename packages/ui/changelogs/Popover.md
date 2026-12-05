@@ -1,5 +1,11 @@
 # Popover
 
+## [Unreleased]
+
+### Fixed
+
+- 修复 `keepMounted` / `forceMount` 的浮层内容在打开首帧先播放退场动画导致的闪动：打开时同步写入 `data-state`。
+
 ## 3.1.0
 
 ### Changed

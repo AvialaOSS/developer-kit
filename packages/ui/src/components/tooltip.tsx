@@ -26,6 +26,7 @@ import { OverlayArrowHost } from "./overlay-arrow";
 import { TOOLTIP_POINTER } from "./overlay-pointer";
 import {
   closeOverlaySynchronously,
+  openOverlaySynchronously,
   OverlayStateContext,
   type OverlayStateHandle,
 } from "./overlay-state";
@@ -115,10 +116,19 @@ export function Tooltip({
   const handleOpenChange = useCallback(
     (nextOpen: boolean, details: TooltipChangeDetails) => {
       onOpenChange?.(nextOpen, details);
-      // Flip the imperative exit state before @ui-sdk/core measures the
-      // animation. Controlled exits are committed by React first.
-      if (!nextOpen && !isControlled && !details.canceled) {
-        closeOverlaySynchronously(overlayState);
+      // A handler that refused the change leaves the popup as it is.
+      if (details.canceled) return;
+      // Mirror the new state onto the content before @ui-sdk/core measures the
+      // exit animation or reveals the kept-mounted content. Controlled changes
+      // are committed by React first.
+      if (!isControlled) {
+        if (nextOpen) {
+          // Any open state keys the same enter animation; React refines it to
+          // `instant-open` for warm re-opens.
+          openOverlaySynchronously(overlayState, "delayed-open");
+        } else {
+          closeOverlaySynchronously(overlayState);
+        }
       }
     },
     [isControlled, onOpenChange]
