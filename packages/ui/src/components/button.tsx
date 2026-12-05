@@ -1,6 +1,7 @@
+import { Button as UiButton } from "@ui-sdk/react/button";
 import { Loading, loadingLevelForButtonSize } from "./loading";
 import { typographyVariants } from "./typography";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "../lib/slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   cloneElement,
@@ -8,7 +9,7 @@ import {
   isValidElement,
   type ButtonHTMLAttributes,
   type CSSProperties,
-  type ReactElement,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import type { AvialaIconProps, IconLevel } from "@aviala-design/icons";
@@ -319,8 +320,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       );
     }
 
+    const { onClick, type, ...uiProps } = props;
+
     return (
-      <button
+      <UiButton
         className={classes}
         ref={ref}
         data-size={size}
@@ -328,10 +331,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-busy={loading || undefined}
         {...spiralDebugId("button")}
-        {...props}
+        {...uiProps}
+        // A native <button> with no type submits; @ui-sdk/react defaults to
+        // "button", so keep the browser default Spiral shipped with.
+        type={type ?? "submit"}
+        onClick={
+          onClick
+            ? (event: MouseEvent<HTMLElement>) =>
+                onClick(event as unknown as MouseEvent<HTMLButtonElement>)
+            : undefined
+        }
       >
         {inner}
-      </button>
+      </UiButton>
     );
   }
 );

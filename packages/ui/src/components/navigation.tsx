@@ -1,5 +1,5 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "../lib/slot";
 import {
   createContext,
   createElement,

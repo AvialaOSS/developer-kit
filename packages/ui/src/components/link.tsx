@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "../lib/slot";
 import type { AvialaIconProps, IconLevel } from "@aviala-design/icons";
 import {
   cloneElement,
