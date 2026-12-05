@@ -67,11 +67,11 @@ export interface ResponsiveTooltipProps {
 /**
  * Tooltip with a mobile-friendly trigger.
  *
- * Radix Tooltip is hover/focus only and deliberately ignores touch, so it has
- * no trigger on phones. `ResponsiveTooltip` renders the SAME content through the
- * right primitive for the device:
- * - Desktop (`pointer: fine`): Radix Tooltip — opens on hover and keyboard focus.
- * - Touch (`pointer: coarse`): Radix Popover with `appearance="tooltip"` — opens on
+ * The `@ui-sdk/react` Tooltip is hover/focus only and deliberately ignores
+ * touch, so it has no trigger on phones. `ResponsiveTooltip` renders the SAME
+ * content through the right primitive for the device:
+ * - Desktop (`pointer: fine`): Tooltip — opens on hover and keyboard focus.
+ * - Touch (`pointer: coarse`): Popover with `appearance="tooltip"` — opens on
  *   **long-press** (short tap still reaches the trigger’s own `onClick`), dismisses
  *   on outside tap / Escape, and keeps the tooltip visual skin (dark surface,
  *   Text typography, solid caret) so it looks identical to desktop.
@@ -82,7 +82,7 @@ export interface ResponsiveTooltipProps {
  * both branches.
  *
  * @example
- * <TooltipProvider> // needed for the desktop hover-delay; Popover needs none
+ * <TooltipProvider> // shared desktop hover-delay; Popover needs none
  *   <ResponsiveTooltip content="Save changes">
  *     <Button>Save</Button>
  *   </ResponsiveTooltip>

@@ -1,64 +1,211 @@
-import * as PopoverPrimitive from "@radix-ui/react-popover";
 import {
+  Popover as UiPopover,
+  PopoverArrow as UiPopoverArrow,
+  PopoverContent as UiPopoverContent,
+  PopoverTrigger as UiPopoverTrigger,
+  type PopoverContentState,
+  type PopoverController,
+  type PopoverOptions,
+} from "@ui-sdk/react/popover";
+import {
+  createContext,
   forwardRef,
+  isValidElement,
   useCallback,
+  useContext,
+  useMemo,
+  useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
 } from "react";
+import { Slot } from "../lib/slot";
 import { typographyVariants } from "./typography";
 import { cn } from "../lib/utils";
 import { useOverlayPortalContainer } from "../overlay/overlay-container";
+import { OverlayArrowHost } from "./overlay-arrow";
+import { POPOVER_POINTER, TOOLTIP_POINTER } from "./overlay-pointer";
 import {
-  OverlayPointerSvg,
-  POPOVER_POINTER,
-  TOOLTIP_POINTER,
-} from "./overlay-pointer";
-
-export type PopoverProps = ComponentPropsWithoutRef<
-  typeof PopoverPrimitive.Root
->;
+  closeOverlaySynchronously,
+  OverlayStateContext,
+  type OverlayStateHandle,
+} from "./overlay-state";
 
 /**
- * Thin controlled/uncontrolled wrapper around Radix `Popover.Root`. We don't add
- * any custom close-suppression: a non-modal Popover already prevents focus-outside
- * from dismissing (`onFocusOutside` is default-prevented by Radix), so a window
- * blur never closes it — no extra bookkeeping needed, and it keeps Escape a
- * single, predictable dismiss.
+ * `@ui-sdk/react` has no Anchor part, so `PopoverAnchor` registers its element
+ * here and `PopoverContent` positions against it.
  */
+type PopoverAnchorContextValue = {
+  anchor: { getBoundingClientRect: () => DOMRect } | null;
+  setAnchor: (element: HTMLElement | null) => void;
+};
+
+const PopoverAnchorContext = createContext<PopoverAnchorContextValue | null>(
+  null
+);
+
+export type PopoverProps = Omit<PopoverOptions, "onOpenChange"> & {
+  children?: ReactNode;
+  /** Radix-compatible callback: `@ui-sdk/react` also passes change details. */
+  onOpenChange?: (open: boolean) => void;
+};
+
+/**
+ * Controlled/uncontrolled wrapper around `@ui-sdk/react` Popover, plus the
+ * Spiral `PopoverAnchor` registration that the SDK expresses as `anchor`.
+ */
+type PopoverChangeDetails = Parameters<
+  NonNullable<PopoverOptions["onOpenChange"]>
+>[1];
+
 export function Popover({
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
   modal = false,
+  open,
+  onOpenChange,
+  children,
   ...props
 }: PopoverProps) {
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const isControlled = openProp !== undefined;
-  const open = isControlled ? openProp : internalOpen;
+  const isControlled = open !== undefined;
+  const anchorElement = useRef<HTMLElement | null>(null);
+  const [hasAnchor, setHasAnchor] = useState(false);
+  const overlayState = useRef<OverlayStateHandle>({
+    content: null,
+    backdrop: null,
+  });
 
   const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      if (!isControlled) setInternalOpen(nextOpen);
+    (nextOpen: boolean, details: PopoverChangeDetails) => {
+      // Radix's non-modal Popover kept itself open when focus left; Spiral
+      // consumers relied on that. The SDK closes on focus-out by default.
+      if (!nextOpen && modal === false && details.reason === "focus-out") {
+        details.cancel();
+        return;
+      }
       onOpenChange?.(nextOpen);
+      // Flip the imperative exit state before @ui-sdk/core measures the
+      // animation. Controlled exits are committed by React first.
+      if (!nextOpen && !isControlled) closeOverlaySynchronously(overlayState);
     },
-    [isControlled, onOpenChange]
+    [isControlled, modal, onOpenChange]
+  );
+
+  const setAnchor = useCallback((element: HTMLElement | null) => {
+    anchorElement.current = element;
+    setHasAnchor((previous) => {
+      const next = element !== null;
+      return previous === next ? previous : next;
+    });
+  }, []);
+
+  const anchor = useMemo(
+    () => ({
+      getBoundingClientRect: () =>
+        anchorElement.current?.getBoundingClientRect() ??
+        ({ x: 0, y: 0, width: 0, height: 0 } as DOMRect),
+    }),
+    []
+  );
+
+  const anchorContext = useMemo<PopoverAnchorContextValue>(
+    () => ({ anchor: hasAnchor ? anchor : null, setAnchor }),
+    [anchor, hasAnchor, setAnchor]
   );
 
   return (
-    <PopoverPrimitive.Root
-      open={open}
-      onOpenChange={handleOpenChange}
-      modal={modal}
-      {...props}
-    />
+    <PopoverAnchorContext.Provider value={anchorContext}>
+      <OverlayStateContext.Provider value={overlayState}>
+        <UiPopover
+          open={open}
+          modal={modal}
+          onOpenChange={handleOpenChange}
+          {...props}
+        >
+          {children}
+        </UiPopover>
+      </OverlayStateContext.Provider>
+    </PopoverAnchorContext.Provider>
   );
 }
 
-export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverAnchor = PopoverPrimitive.Anchor;
+export type PopoverTriggerProps = Omit<
+  ComponentPropsWithoutRef<"button">,
+  "value"
+> & {
+  asChild?: boolean;
+  controller?: PopoverController<any>;
+  disabled?: boolean;
+  focusableWhenDisabled?: boolean;
+  payload?: unknown;
+  shortcut?: string;
+};
+
+export const PopoverTrigger = forwardRef<
+  HTMLButtonElement,
+  PopoverTriggerProps
+>(({ asChild = false, children, ...props }, ref) => {
+  const renderedChild =
+    asChild && isValidElement(children)
+      ? (children as ReactElement<Record<string, unknown>>)
+      : undefined;
+
+  return (
+    <UiPopoverTrigger
+      ref={ref}
+      {...props}
+      {...(renderedChild ? { render: renderedChild } : undefined)}
+    >
+      {renderedChild ? undefined : children}
+    </UiPopoverTrigger>
+  );
+});
+PopoverTrigger.displayName = "PopoverTrigger";
+
+export type PopoverAnchorProps = ComponentPropsWithoutRef<"div"> & {
+  asChild?: boolean;
+  children?: ReactNode;
+};
+
+export const PopoverAnchor = forwardRef<HTMLElement, PopoverAnchorProps>(
+  ({ asChild = false, children, ...props }, ref) => {
+    const context = useContext(PopoverAnchorContext);
+    const setAnchor = context?.setAnchor;
+
+    const setRef = useCallback(
+      (node: HTMLElement | null) => {
+        setAnchor?.(node);
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          (ref as { current: HTMLElement | null }).current = node;
+        }
+      },
+      [ref, setAnchor]
+    );
+
+    if (asChild) {
+      return (
+        <Slot ref={setRef} {...(props as Record<string, any>)}>
+          {children}
+        </Slot>
+      );
+    }
+
+    return (
+      <div ref={setRef} {...props}>
+        {children}
+      </div>
+    );
+  }
+);
+PopoverAnchor.displayName = "PopoverAnchor";
 
 export type PopoverAppearance = "default" | "tooltip" | "primary";
 export type PopoverContentLevel = "caption" | "text";
+export type PopoverSide = "top" | "right" | "bottom" | "left";
+export type PopoverAlign = "start" | "center" | "end";
 
 export type PopoverIconProps = ComponentPropsWithoutRef<"span">;
 
@@ -75,8 +222,9 @@ export const PopoverIcon = forwardRef<HTMLSpanElement, PopoverIconProps>(
 );
 PopoverIcon.displayName = "PopoverIcon";
 
-export type PopoverContentProps = ComponentPropsWithoutRef<
-  typeof PopoverPrimitive.Content
+export type PopoverContentProps = Omit<
+  ComponentPropsWithoutRef<"div">,
+  "children"
 > & {
   /** Render without Portal — use inside nested overlays. */
   portalled?: boolean;
@@ -96,42 +244,152 @@ export type PopoverContentProps = ComponentPropsWithoutRef<
    * Defaults to `text`, matching the shared Tooltip surface.
    */
   level?: PopoverContentLevel;
+  side?: PopoverSide;
+  align?: PopoverAlign;
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+  arrowPadding?: number;
+  anchor?: HTMLElement | string | null;
+  container?: Element | DocumentFragment | null;
+  initialFocus?:
+    | "auto"
+    | "content"
+    | "none"
+    | (string & {})
+    | HTMLElement
+    | (() => HTMLElement | null | undefined);
+  finalFocus?:
+    | "trigger"
+    | "none"
+    | (string & {})
+    | HTMLElement
+    | (() => HTMLElement | null | undefined);
+  keepMounted?: boolean;
+  inline?: boolean;
+  children?: ReactNode;
+
+  /* Radix Popover.Content compatibility surface. */
+  asChild?: boolean;
+  forceMount?: boolean;
+  avoidCollisions?: boolean;
+  collisionBoundary?: Element | null | Array<Element | null>;
+  sticky?: "partial" | "always";
+  hideWhenDetached?: boolean;
+  updatePositionStrategy?: "optimized" | "always";
+  onPlaced?: (element: HTMLElement) => void;
+  prioritizePosition?: boolean;
+  reference?: unknown;
+  onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  onPointerDownOutside?: (event: Event) => void;
+  onFocusOutside?: (event: Event) => void;
+  onInteractOutside?: (event: Event) => void;
 };
 
+const popoverContentState = (state: PopoverContentState) =>
+  state.open ? "open" : "closed";
+
 export const PopoverContent = forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
+  HTMLDivElement,
   PopoverContentProps
 >(
   (
     {
       className,
       children,
+      side,
       align = "center",
       sideOffset = 8,
+      alignOffset,
       collisionPadding = 8,
+      arrowPadding,
+      anchor,
+      container,
       portalled = true,
       showArrow = false,
       flush = false,
       appearance = "default",
       level,
+      initialFocus,
+      finalFocus,
+      keepMounted,
+      inline,
+      asChild: _asChild,
+      forceMount,
+      avoidCollisions: _avoidCollisions,
+      collisionBoundary: _collisionBoundary,
+      sticky: _sticky,
+      hideWhenDetached: _hideWhenDetached,
+      updatePositionStrategy: _updatePositionStrategy,
+      onPlaced: _onPlaced,
+      prioritizePosition: _prioritizePosition,
+      reference: _reference,
+      onOpenAutoFocus,
+      onCloseAutoFocus: _onCloseAutoFocus,
+      onEscapeKeyDown: _onEscapeKeyDown,
+      onPointerDownOutside: _onPointerDownOutside,
+      onFocusOutside: _onFocusOutside,
+      onInteractOutside: _onInteractOutside,
+      style,
       ...props
     },
     ref
   ) => {
     const overlayContainer = useOverlayPortalContainer();
+    const overlayState = useContext(OverlayStateContext);
+    const anchorContext = useContext(PopoverAnchorContext);
+    const setContentRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        if (overlayState) overlayState.current.content = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [overlayState, ref]
+    );
     const isDefaultAppearance = appearance === "default";
     const surfaceLevel = level ?? "text";
     const pointer =
       appearance === "tooltip" ? TOOLTIP_POINTER : POPOVER_POINTER;
+    // Radix consumers used `onOpenAutoFocus` to cancel the focus move.
+    const resolvedInitialFocus =
+      initialFocus ?? (onOpenAutoFocus ? "none" : undefined);
+    const contentStyle = {
+      // Bridge Radix Popper's custom properties to the ones @ui-sdk/core sets.
+      "--radix-popover-content-transform-origin": "var(--transform-origin)",
+      "--radix-popover-content-available-width": "var(--available-width)",
+      "--radix-popover-content-available-height": "var(--available-height)",
+      ...style,
+    } as CSSProperties;
 
-    const content = (
-      <PopoverPrimitive.Content
-        ref={ref}
+    return (
+      <UiPopoverContent
+        ref={setContentRef}
+        side={side}
         align={align}
         sideOffset={sideOffset}
+        alignOffset={alignOffset}
         collisionPadding={collisionPadding}
-        data-appearance={appearance}
+        arrowPadding={arrowPadding}
+        anchor={anchor ?? anchorContext?.anchor ?? undefined}
+        initialFocus={resolvedInitialFocus}
+        finalFocus={finalFocus}
+        keepMounted={keepMounted ?? forceMount}
+        inline={inline}
+        container={portalled ? (container ?? overlayContainer) : undefined}
         className={cn("aviala-popover-content", className)}
+        style={contentStyle}
+        render={(elementProps: Record<string, any>, state: PopoverContentState) => (
+          <div
+            {...elementProps}
+            data-appearance={appearance}
+            data-state={popoverContentState(state)}
+          />
+        )}
         {...props}
       >
         <div
@@ -148,41 +406,30 @@ export const PopoverContent = forwardRef<
           )}
         </div>
         {showArrow ? (
-          <PopoverPrimitive.Arrow
-            asChild
-            width={pointer.width}
-            height={pointer.height}
-          >
-            <OverlayPointerSvg
-              variant={isDefaultAppearance ? "popover" : "default"}
-              className="aviala-popover-content__arrow"
-              width={pointer.width}
-              height={pointer.height}
-              path={pointer.path}
-              style={
-                appearance === "tooltip"
-                  ? {
-                      width: "var(--tooltip-size-pointer-width)",
-                      height: "var(--tooltip-size-pointer-height)",
-                    }
-                  : {
-                      width: "var(--popover-size-pointer-width)",
-                      height: "var(--popover-size-pointer-height)",
-                    }
-              }
-            />
-          </PopoverPrimitive.Arrow>
+          <UiPopoverArrow
+            render={(arrowProps: Record<string, any>) => (
+              <OverlayArrowHost
+                {...arrowProps}
+                pointer={pointer}
+                svgVariant={isDefaultAppearance ? "popover" : "default"}
+                svgClassName="aviala-popover-content__arrow"
+                svgStyle={
+                  appearance === "tooltip"
+                    ? {
+                        width: "var(--tooltip-size-pointer-width)",
+                        height: "var(--tooltip-size-pointer-height)",
+                      }
+                    : {
+                        width: "var(--popover-size-pointer-width)",
+                        height: "var(--popover-size-pointer-height)",
+                      }
+                }
+              />
+            )}
+          />
         ) : null}
-      </PopoverPrimitive.Content>
-    );
-
-    if (!portalled) return content;
-
-    return (
-      <PopoverPrimitive.Portal container={overlayContainer}>
-        {content}
-      </PopoverPrimitive.Portal>
+      </UiPopoverContent>
     );
   }
 );
-PopoverContent.displayName = PopoverPrimitive.Content.displayName;
+PopoverContent.displayName = "PopoverContent";

@@ -1,4 +1,7 @@
-import * as PopoverPrimitive from "@radix-ui/react-popover";
+import {
+  PopoverContent as UiPopoverContent,
+  type PopoverContentState,
+} from "@ui-sdk/react/popover";
 import { Slot } from "../lib/slot";
 import {
   createContext,
@@ -13,6 +16,7 @@ import {
   useState,
   type AnchorHTMLAttributes,
   type ComponentPropsWithoutRef,
+  type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
   type RefObject,
@@ -20,10 +24,11 @@ import {
 import { cloneAvialaIconElement } from "../lib/clone-aviala-icon";
 import { cn } from "../lib/utils";
 import { useOverlayPortalContainer } from "../overlay/overlay-container";
+import { OverlayStateContext } from "./overlay-state";
 import { useThemeLayoutKey } from "../theme/theme-provider";
 import { forwardChevronSide, useDirection } from "../config";
 import { buttonVariants, type ButtonMode } from "./button";
-import { Popover } from "./popover";
+import { Popover, PopoverTrigger } from "./popover";
 import { Typography } from "./typography";
 
 export function navigationItemButtonMode(active: boolean): ButtonMode {
@@ -1082,7 +1087,7 @@ export const NavigationItemMenuTrigger = forwardRef<
       onMouseEnter={() => menu.openMenu(true)}
       onMouseLeave={menu.scheduleClose}
     >
-      <PopoverPrimitive.Trigger asChild>
+      <PopoverTrigger asChild>
         <button
           ref={ref}
           type="button"
@@ -1107,19 +1112,28 @@ export const NavigationItemMenuTrigger = forwardRef<
             </span>
           ) : null}
         </button>
-      </PopoverPrimitive.Trigger>
+      </PopoverTrigger>
     </span>
   );
 });
 NavigationItemMenuTrigger.displayName = "NavigationItemMenuTrigger";
 
-export type NavigationItemMenuContentProps = ComponentPropsWithoutRef<
-  typeof PopoverPrimitive.Content
->;
+export type NavigationItemMenuContentProps = Omit<
+  ComponentPropsWithoutRef<"div">,
+  "children"
+> & {
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  collisionPadding?: number;
+  /** Radix-compatible focus hook. Providing it cancels the automatic focus. */
+  onOpenAutoFocus?: (event: Event) => void;
+  children?: ReactNode;
+};
 
 /** Flyout surface — forward of the item in vertical (LTR right / RTL left), below it in horizontal. */
 export const NavigationItemMenuContent = forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
+  HTMLDivElement,
   NavigationItemMenuContentProps
 >(
   (
@@ -1130,40 +1144,66 @@ export const NavigationItemMenuContent = forwardRef<
       sideOffset = 6,
       collisionPadding = 8,
       onOpenAutoFocus,
+      style,
       ...props
     },
     ref
   ) => {
     const overlayContainer = useOverlayPortalContainer();
+    const overlayState = useContext(OverlayStateContext);
     const direction = useNavigationDirection();
     const writingDirection = useDirection();
     const menu = useNavigationItemMenuContext("NavigationItemMenuContent");
+    const setContentRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        if (overlayState) overlayState.current.content = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [overlayState, ref]
+    );
+    const contentStyle = {
+      // Bridge Radix Popper's custom properties to the ones @ui-sdk/core sets.
+      "--radix-popover-content-available-width": "var(--available-width)",
+      "--radix-popover-content-available-height": "var(--available-height)",
+      ...style,
+    } as CSSProperties;
 
     return (
-      <PopoverPrimitive.Portal container={overlayContainer}>
-        <PopoverPrimitive.Content
-          ref={ref}
-          side={
-            side ??
-            (direction === "vertical"
-              ? forwardChevronSide(writingDirection)
-              : "bottom")
-          }
-          align={align}
-          sideOffset={sideOffset}
-          collisionPadding={collisionPadding}
-          className={cn("aviala-navigation-menu", className)}
-          onMouseEnter={menu.cancelClose}
-          onMouseLeave={menu.scheduleClose}
-          onOpenAutoFocus={(event) => {
-            // Hover-open must not steal focus; keyboard/click open should.
-            if (menu.openedByHoverRef.current) event.preventDefault();
-
-            onOpenAutoFocus?.(event);
-          }}
-          {...props}
-        />
-      </PopoverPrimitive.Portal>
+      <UiPopoverContent
+        ref={setContentRef}
+        side={
+          side ??
+          (direction === "vertical"
+            ? forwardChevronSide(writingDirection)
+            : "bottom")
+        }
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
+        container={overlayContainer}
+        // Hover-open must not steal focus; keyboard/click open should.
+        initialFocus={
+          menu.openedByHoverRef.current || onOpenAutoFocus ? "none" : undefined
+        }
+        className={cn("aviala-navigation-menu", className)}
+        style={contentStyle}
+        render={(
+          elementProps: Record<string, any>,
+          state: PopoverContentState
+        ) => (
+          <div
+            {...elementProps}
+            data-state={state.open ? "open" : "closed"}
+          />
+        )}
+        onMouseEnter={menu.cancelClose}
+        onMouseLeave={menu.scheduleClose}
+        {...props}
+      />
     );
   }
 );

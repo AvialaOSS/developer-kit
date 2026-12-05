@@ -1,16 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import {
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
-  PopoverTrigger,
-} from "./popover";
+import type { ReactNode } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { useCoarsePointer } from "./use-coarse-pointer";
 
 export interface HoverPopoverProps {
@@ -43,20 +32,12 @@ export interface HoverPopoverProps {
 }
 
 /**
- * Popover that opens on hover (desktop) / tap (touch).
+ * Popover that opens on hover (desktop) / press (touch).
  *
- * Radix Popover is click-only, so this wraps it in a controlled shell:
- * - Desktop (`pointer: fine`): opens on `mouseenter` (after `openDelay`) via the
- *   trigger's hover handlers. Keyboard uses Radix `PopoverTrigger`'s native
- *   semantics — Tab *selects* the trigger (does not open), Enter/Space reveals
- *   the popover, and Escape closes it on the *first* press with focus returned
- *   to the trigger. Hover/click opens keep focus on the trigger; keyboard opens
- *   move focus into the content. Closes on `mouseleave`/`blur` after
- *   `closeDelay`. The delay keeps the surface open while the cursor travels the
- *   gap into the content, and cancels the close when the cursor/focus
- *   re-enters the content.
- * - Touch (`pointer: coarse`): degrades to a normal Popover — `PopoverTrigger`
- *   tap to toggle, outside tap / Escape to dismiss. No hover exists on touch.
+ * `@ui-sdk/react` Popover handles hover opening itself (`openOnHover`, `delay`,
+ * `closeDelay`), including crossing the gap into the content, keyboard focus
+ * semantics, and first-press Escape. Touch keeps the normal press-to-toggle
+ * behavior because hover does not exist there.
  *
  * Use this for rich / interactive previews. For a non-essential text hint,
  * prefer `Tooltip` / `ResponsiveTooltip`.
@@ -76,123 +57,30 @@ export function HoverPopover({
   showArrow = true,
   openDelay = 150,
   closeDelay = 150,
-  open: openProp,
+  open,
   defaultOpen = false,
   onOpenChange,
   contentClassName,
 }: HoverPopoverProps) {
   const coarse = useCoarsePointer();
-  const isControlled = openProp !== undefined;
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const open = isControlled ? openProp : internalOpen;
-
-  const openTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  );
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  );
-
-  const clearTimers = useCallback(() => {
-    if (openTimer.current) clearTimeout(openTimer.current);
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-  }, []);
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (!isControlled) setInternalOpen(next);
-      onOpenChange?.(next);
-    },
-    [isControlled, onOpenChange]
-  );
-
-  useEffect(() => () => clearTimers(), [clearTimers]);
-
-  // Radix Popover's content *forces* focus trapping (trapFocus is hard-coded to
-  // `open` and cannot be turned off), and on close it returns focus to its
-  // Trigger. That is exactly why we must use `PopoverTrigger` (not `PopoverAnchor`)
-  // for the desktop branch: with a real trigger, the first Escape dismisses and
-  // focus lands back on the trigger. Without one, the FocusScope swallows the
-  // first Escape trying to return focus to a non-existent trigger.
-  //
-  // `keyboardOpenRef` only decides whether we *steal* focus into the content on
-  // open: hover/click opens must keep focus on the trigger, keyboard opens may
-  // move it into the content. Radix's Trigger handles Tab-select / Enter-Space
-  // open / single-Escape-close natively.
-  const keyboardOpenRef = useRef(false);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  const openNow = useCallback(() => {
-    keyboardOpenRef.current = false;
-    clearTimers();
-    openTimer.current = setTimeout(() => setOpen(true), openDelay);
-  }, [clearTimers, openDelay, setOpen]);
-
-  const closeSoon = useCallback(() => {
-    clearTimers();
-    closeTimer.current = setTimeout(() => setOpen(false), closeDelay);
-  }, [clearTimers, closeDelay, setOpen]);
-
-  if (coarse) {
-    return (
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>{children}</PopoverTrigger>
-        <PopoverContent
-          side={side}
-          align={align}
-          sideOffset={sideOffset}
-          collisionPadding={collisionPadding}
-          showArrow={showArrow}
-          className={contentClassName}
-        >
-          {content}
-        </PopoverContent>
-      </Popover>
-    );
-  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        asChild
-        onMouseEnter={openNow}
-        onMouseLeave={closeSoon}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ")
-            keyboardOpenRef.current = true;
-        }}
-      >
-        {children}
-      </PopoverTrigger>
+    <Popover
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      openOnHover={!coarse}
+      delay={openDelay}
+      closeDelay={closeDelay}
+    >
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
-        ref={contentRef}
         side={side}
         align={align}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         showArrow={showArrow}
         className={contentClassName}
-        // Hover/click opens keep focus on the trigger; only keyboard opens move
-        // focus into the content (Radix returns focus to the trigger on close).
-        onOpenAutoFocus={(e) => {
-          if (!keyboardOpenRef.current) e.preventDefault();
-        }}
-        // Escape must close on the first press. We handle it explicitly and
-        // preventDefault so Radix's DismissableLayer doesn't also run its own
-        // dismiss path (which, combined with focus-return bookkeeping, could
-        // otherwise swallow the first press). Focus return to the trigger is
-        // still handled by Radix's default onCloseAutoFocus.
-        onEscapeKeyDown={(e) => {
-          e.preventDefault();
-          setOpen(false);
-        }}
-        onMouseEnter={clearTimers}
-        onMouseLeave={closeSoon}
-        onBlur={(e) => {
-          const next = e.relatedTarget as Node | null;
-          if (next && contentRef.current?.contains(next)) return;
-          closeSoon();
-        }}
       >
         {content}
       </PopoverContent>
