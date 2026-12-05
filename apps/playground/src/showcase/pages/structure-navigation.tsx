@@ -1,11 +1,9 @@
 import {
   DirectionArrowLeftLight,
-  DirectionArrowRightLight,
   GeneralNotification,
   GeneralSetting,
   GeneralTodoList,
   SymbolAdd,
-  SymbolApps,
   UsersUser,
   type AvialaIconProps,
 } from "@aviala-design/icons";
@@ -22,7 +20,6 @@ import {
   CardBody,
   CardBottom,
   CardHead,
-  Input,
   List,
   ListItem,
   Navigation,
@@ -32,10 +29,6 @@ import {
   NavigationGroup,
   NavigationItem,
   NavigationItemGroup,
-  NavigationItemMenu,
-  NavigationItemMenuContent,
-  NavigationItemMenuItem,
-  NavigationItemMenuTrigger,
   Pagehead,
   Pagination,
   Select,
@@ -49,8 +42,11 @@ import {
   TabItem,
   Typography,
   type StepsState,
+  type TabBackground,
+  type TabStyle,
 } from "@aviala-design/spiral";
 import { useState, type ComponentType } from "react";
+import { VariantMatrix } from "../VariantMatrix";
 import { ShowcaseCard } from "../ShowcaseCard";
 import { PageShell } from "./PageShell";
 
@@ -78,6 +74,284 @@ const ANCHOR_SECTIONS = [
 
 const STEP_LABELS = ["Connect", "Configure", "Review"];
 
+const STEP_STATES: StepsState[] = [
+  "default",
+  "inProgress",
+  "waiting",
+  "done",
+  "warning",
+  "fail",
+];
+
+const TAB_STYLES: TabStyle[] = ["default", "card", "tiled"];
+const TAB_BACKGROUNDS: TabBackground[] = ["none", "default"];
+
+function TabSample({
+  style,
+  background,
+  icons,
+  disabled,
+}: {
+  style: TabStyle;
+  background: TabBackground;
+  icons?: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <Tab
+      style={style}
+      background={background}
+      defaultValue="overview"
+      disabled={disabled}
+    >
+      <TabItem
+        value="overview"
+        leftIcon={icons ? <GeneralTodoList aria-hidden /> : undefined}
+      >
+        Overview
+      </TabItem>
+      <TabItem
+        value="activity"
+        leftIcon={icons ? <GeneralNotification aria-hidden /> : undefined}
+      >
+        Activity
+      </TabItem>
+      <TabItem
+        value="settings"
+        leftIcon={icons ? <GeneralSetting aria-hidden /> : undefined}
+      >
+        Settings
+      </TabItem>
+    </Tab>
+  );
+}
+
+function NavSample({
+  direction,
+  background,
+  dividingLine,
+}: {
+  direction: "vertical" | "horizontal";
+  background: "none" | "default";
+  dividingLine?: boolean;
+}) {
+  return (
+    <Navigation
+      direction={direction}
+      background={background}
+      dividingLine={dividingLine}
+      className={
+        direction === "horizontal"
+          ? "studio-nav-demo studio-nav-demo--horizontal"
+          : "studio-nav-demo"
+      }
+    >
+      <NavigationGroup>
+        {NAV_ITEMS.slice(0, 3).map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <NavigationItem
+              key={item.id}
+              active={index === 0}
+              leftIcon={<Icon aria-hidden />}
+              href="#navigation-demo"
+              onClick={(event) => event.preventDefault()}
+            >
+              {item.label}
+            </NavigationItem>
+          );
+        })}
+      </NavigationGroup>
+    </Navigation>
+  );
+}
+
+function ListSample({
+  itemType,
+  leading,
+}: {
+  itemType: "action" | "switch" | "select";
+  leading: "shaped" | "default" | "none";
+}) {
+  return (
+    <List title="Settings" className="studio-list-shell">
+      <ListItem
+        itemType={itemType}
+        leading={leading}
+        title="Display mode"
+        subtitle="Choose how content appears"
+        icon={<GeneralSetting aria-hidden />}
+        switchProps={{ defaultChecked: true }}
+        select={
+          itemType === "select" ? (
+            <Select defaultValue="comfortable">
+              <SelectTrigger
+                size="regular"
+                placeholder="Display mode"
+                valueText="Comfortable"
+                className="studio-fill"
+              />
+              <SelectContent portalled={false}>
+                <SelectItemGroup>
+                  <SelectItem value="comfortable">Comfortable</SelectItem>
+                  <SelectItem value="compact">Compact</SelectItem>
+                </SelectItemGroup>
+              </SelectContent>
+            </Select>
+          ) : undefined
+        }
+      />
+    </List>
+  );
+}
+
+function CardSample({ slotType }: { slotType: "action" | "switch" | "select" }) {
+  return (
+    <Card className="studio-card-demo">
+      <CardHead
+        slotType={slotType}
+        icon={<GeneralSetting aria-hidden />}
+        title="Auto save"
+        description="Persist changes every 30 seconds"
+        actionLabel={slotType === "action" ? "Manage" : undefined}
+        switchProps={
+          slotType === "switch" ? { defaultChecked: true } : undefined
+        }
+        select={
+          slotType === "select" ? (
+            <Select defaultValue="weekly">
+              <SelectTrigger
+                size="regular"
+                className="studio-card-demo__select"
+                aria-label="Digest frequency"
+                valueText="Weekly"
+              />
+              <SelectContent portalled={false}>
+                <SelectItemGroup>
+                  <SelectItem value="daily">Daily</SelectItem>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                </SelectItemGroup>
+              </SelectContent>
+            </Select>
+          ) : undefined
+        }
+      />
+      <CardBody>
+        Auto save keeps the workspace current without an explicit save step.
+      </CardBody>
+      <CardBottom
+        slotType="action"
+        actionLabel="Manage"
+        description="Applies to every project in this workspace"
+      />
+    </Card>
+  );
+}
+
+function BreadcrumbSample({
+  size,
+  variant,
+}: {
+  size: "default" | "small";
+  variant: "current" | "icon" | "description" | "ellipsis";
+}) {
+  if (variant === "ellipsis") {
+    return (
+      <Breadcrumb size={size}>
+        <BreadcrumbItem href="#breadcrumb-demo">Home</BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbEllipsis
+          menu={
+            <>
+              <BreadcrumbEllipsisItem onClick={() => undefined}>
+                Design system
+              </BreadcrumbEllipsisItem>
+              <BreadcrumbEllipsisItem onClick={() => undefined}>
+                Components
+              </BreadcrumbEllipsisItem>
+              <BreadcrumbEllipsisItem onClick={() => undefined}>
+                Navigation
+              </BreadcrumbEllipsisItem>
+            </>
+          }
+        />
+        <BreadcrumbSeparator />
+        <BreadcrumbItem current>Breadcrumb</BreadcrumbItem>
+      </Breadcrumb>
+    );
+  }
+
+  return (
+    <Breadcrumb size={size}>
+      <BreadcrumbItem
+        href="#breadcrumb-demo"
+        icon={
+          variant === "icon" ? (
+            <GeneralTodoList width={14} height={14} aria-hidden />
+          ) : undefined
+        }
+        description={
+          variant === "description" ? "Everything in this space" : undefined
+        }
+      >
+        Workspace
+      </BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem href="#breadcrumb-demo">Projects</BreadcrumbItem>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem current>Spiral v4</BreadcrumbItem>
+    </Breadcrumb>
+  );
+}
+
+function PageheadSample({
+  titleLevel,
+  compact,
+}: {
+  titleLevel: "title" | "headline2" | "caption";
+  compact?: boolean;
+}) {
+  return (
+    <Pagehead
+      className="studio-pagehead-demo"
+      back={
+        compact ? undefined : (
+          <Button
+            mode="noBackground"
+            size="small"
+            iconOnly
+            aria-label="Go back"
+            leftIcon={<DirectionArrowLeftLight aria-hidden />}
+          />
+        )
+      }
+      breadcrumb={
+        compact ? undefined : (
+          <Breadcrumb size="small">
+            <BreadcrumbItem href="#pagehead-demo">Projects</BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem current>Spiral v4</BreadcrumbItem>
+          </Breadcrumb>
+        )
+      }
+      title="Spiral v4"
+      titleLevel={titleLevel}
+      description="Design system workspace for the Aviala component library."
+      actions={
+        compact ? undefined : (
+          <div className="studio-row">
+            <Button mode="second">Share</Button>
+            <Button mode="primary" leftIcon={<SymbolAdd aria-hidden />}>
+              New release
+            </Button>
+          </div>
+        )
+      }
+    />
+  );
+}
+
 function AnchorPage() {
   const [active, setActive] = useState("install");
 
@@ -89,8 +363,78 @@ function AnchorPage() {
       description="A rail-led table of contents with indent levels and an activated state."
     >
       <ShowcaseCard
+        title="Indent × state"
+        description="All four indent levels, with activation and description rows."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Anchor — indent level against item state."
+          columns={["indent 0", "indent 1", "indent 2", "indent 3"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "activated",
+              cells: [0, 1, 2, 3].map((indentLevel) => (
+                <Anchor key={indentLevel} className="studio-anchor-demo">
+                  <AnchorItem
+                    href="#anchor-demo"
+                    activated
+                    indentLevel={indentLevel as 0 | 1 | 2 | 3}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setActive("anchor-demo");
+                    }}
+                  >
+                    Section title
+                  </AnchorItem>
+                </Anchor>
+              )),
+            },
+            {
+              label: "inactive",
+              cells: [0, 1, 2, 3].map((indentLevel) => (
+                <Anchor key={indentLevel} className="studio-anchor-demo">
+                  <AnchorItem
+                    href="#anchor-demo"
+                    indentLevel={indentLevel as 0 | 1 | 2 | 3}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setActive("anchor-demo");
+                    }}
+                  >
+                    Section title
+                  </AnchorItem>
+                </Anchor>
+              )),
+            },
+            {
+              label: "with description",
+              cells: [0, 1, 2, 3].map((indentLevel) => (
+                <Anchor key={indentLevel} className="studio-anchor-demo">
+                  <AnchorItem
+                    href="#anchor-demo"
+                    activated={active === "install" && indentLevel === 1}
+                    indentLevel={indentLevel as 0 | 1 | 2 | 3}
+                    description="Supporting line"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setActive("install");
+                    }}
+                  >
+                    Section title
+                  </AnchorItem>
+                </Anchor>
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
         title="Nested sections"
         description="Click an item to move the activated rail."
+        span="full"
         align="start"
       >
         <Anchor className="studio-anchor-demo">
@@ -111,30 +455,6 @@ function AnchorPage() {
           ))}
         </Anchor>
       </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Flat list"
-        description="Indent level 0 keeps the rail flush."
-        align="start"
-      >
-        <Anchor className="studio-anchor-demo">
-          {["Getting started", "Components", "Tokens", "Releases"].map(
-            (label, index) => (
-              <AnchorItem
-                key={label}
-                href={`#flat-${index}`}
-                activated={active === `flat-${index}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  setActive(`flat-${index}`);
-                }}
-              >
-                {label}
-              </AnchorItem>
-            )
-          )}
-        </Anchor>
-      </ShowcaseCard>
     </PageShell>
   );
 }
@@ -148,58 +468,54 @@ function BreadcrumbPage() {
       description="Hierarchy at a glance, with a collapsed middle path that opens into a menu."
     >
       <ShowcaseCard
-        title="Default & small"
-        description="Links, separators and the current page."
-      >
-        <div className="studio-stack studio-fill">
-          <Breadcrumb>
-            <BreadcrumbItem
-              href="#breadcrumb-demo"
-              icon={<GeneralTodoList width={14} height={14} aria-hidden />}
-            >
-              Workspace
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem href="#breadcrumb-demo">Projects</BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem current>Spiral v4</BreadcrumbItem>
-          </Breadcrumb>
-          <Breadcrumb size="small">
-            <BreadcrumbItem href="#breadcrumb-demo">Workspace</BreadcrumbItem>
-            <BreadcrumbSeparator>/</BreadcrumbSeparator>
-            <BreadcrumbItem href="#breadcrumb-demo">Projects</BreadcrumbItem>
-            <BreadcrumbSeparator>/</BreadcrumbSeparator>
-            <BreadcrumbItem current>Spiral v4</BreadcrumbItem>
-          </Breadcrumb>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Collapsed path"
-        description="The ellipsis opens the hidden middle items."
+        title="Sizes × composition"
+        description="Default and small crumbs with icons, descriptions and a collapsed path."
+        span="full"
         align="start"
       >
-        <Breadcrumb>
-          <BreadcrumbItem href="#breadcrumb-demo">Home</BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbEllipsis
-            menu={
-              <>
-                <BreadcrumbEllipsisItem onClick={() => undefined}>
-                  Design system
-                </BreadcrumbEllipsisItem>
-                <BreadcrumbEllipsisItem onClick={() => undefined}>
-                  Components
-                </BreadcrumbEllipsisItem>
-                <BreadcrumbEllipsisItem onClick={() => undefined}>
-                  Navigation
-                </BreadcrumbEllipsisItem>
-              </>
-            }
-          />
-          <BreadcrumbSeparator />
-          <BreadcrumbItem current>Breadcrumb</BreadcrumbItem>
-        </Breadcrumb>
+        <VariantMatrix
+          caption="Breadcrumb — size against item composition."
+          columns={["default", "small"]}
+          minWidth={560}
+          rows={[
+            {
+              label: "current page",
+              cells: [
+                <BreadcrumbSample key="default" size="default" variant="current" />,
+                <BreadcrumbSample key="small" size="small" variant="current" />,
+              ],
+            },
+            {
+              label: "with icon",
+              cells: [
+                <BreadcrumbSample key="default" size="default" variant="icon" />,
+                <BreadcrumbSample key="small" size="small" variant="icon" />,
+              ],
+            },
+            {
+              label: "with description",
+              cells: [
+                <BreadcrumbSample
+                  key="default"
+                  size="default"
+                  variant="description"
+                />,
+                <BreadcrumbSample key="small" size="small" variant="description" />,
+              ],
+            },
+            {
+              label: "collapsed path",
+              cells: [
+                <BreadcrumbSample
+                  key="default"
+                  size="default"
+                  variant="ellipsis"
+                />,
+                <BreadcrumbSample key="small" size="small" variant="ellipsis" />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -214,69 +530,26 @@ function CardPage() {
       description="A composed surface with head, body and bottom slots for settings and summaries."
     >
       <ShowcaseCard
-        title="Switch card"
-        description="A head switch, body copy and an action footer."
+        title="Head slot types"
+        description="Action, switch and select heads over the same body and footer."
+        span="full"
         align="start"
       >
-        <Card className="studio-card-demo">
-          <CardHead
-            slotType="switch"
-            icon={<GeneralSetting aria-hidden />}
-            title="Auto save"
-            description="Persist changes every 30 seconds"
-            switchProps={{ defaultChecked: true }}
-          />
-          <CardBody>
-            Auto save keeps the workspace current without an explicit save step.
-          </CardBody>
-          <CardBottom
-            slotType="action"
-            actionLabel="Manage"
-            description="Applies to every project in this workspace"
-          />
-        </Card>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Select card"
-        description="A select-driven head with a quiet footer."
-        align="start"
-      >
-        <Card className="studio-card-demo">
-          <CardHead
-            slotType="select"
-            heading="Delivery"
-            icon={<GeneralNotification aria-hidden />}
-            title="Weekly digest"
-            description="Sent every Monday at 09:00"
-            select={
-              <Select defaultValue="weekly">
-                <SelectTrigger
-                  size="regular"
-                  className="studio-card-demo__select"
-                  aria-label="Digest frequency"
-                />
-                <SelectContent portalled={false}>
-                  <SelectItemGroup>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                  </SelectItemGroup>
-                </SelectContent>
-              </Select>
-            }
-          />
-          <CardBody>
-            The digest collects activity, mentions and completed reviews into one
-            message.
-          </CardBody>
-          <CardBottom
-            slotType="switch"
-            title="Pause delivery"
-            description="Keep the card, stop the email"
-            switchProps={{ defaultChecked: false }}
-          />
-        </Card>
+        <VariantMatrix
+          caption="Card — head slot type."
+          columns={["action", "switch", "select"]}
+          minWidth={760}
+          rows={[
+            {
+              label: "composed card",
+              cells: [
+                <CardSample key="action" slotType="action" />,
+                <CardSample key="switch" slotType="switch" />,
+                <CardSample key="select" slotType="select" />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -291,87 +564,28 @@ function ListPage() {
       description="Select, action and switch rows with shaped leading icons."
     >
       <ShowcaseCard
-        title="Settings rows"
-        description="A select row, an action row and a switch row."
+        title="Item type × leading"
+        description="Every row type across the shaped, default and none leading modes."
+        span="full"
         align="start"
       >
-        <List title="Workspace settings" className="studio-list-shell">
-          <ListItem
-            itemType="select"
-            leading="shaped"
-            title="Display mode"
-            subtitle="Choose how content appears"
-            select={
-              <Select defaultValue="comfortable">
-                <SelectTrigger
-                  size="regular"
-                  placeholder="Display mode"
-                  leftIcon={
-                    <GeneralSetting width={13} height={13} aria-hidden />
-                  }
-                  className="studio-fill"
-                />
-                <SelectContent portalled={false}>
-                  <SelectItemGroup>
-                    <SelectItem value="comfortable">Comfortable</SelectItem>
-                    <SelectItem value="compact">Compact</SelectItem>
-                  </SelectItemGroup>
-                </SelectContent>
-              </Select>
-            }
-          />
-          <ListItem
-            itemType="action"
-            leading="default"
-            title="Manage account"
-            subtitle="Profile and security"
-          />
-          <ListItem
-            itemType="switch"
-            leading="none"
-            title="Notifications"
-            subtitle="Enable push alerts"
-            switchProps={{ defaultChecked: true }}
-          />
-        </List>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Dense rows"
-        description="Compact action rows with leading icons."
-        align="start"
-      >
-        <List title="Quick actions" className="studio-list-shell">
-          <ListItem
-            itemType="action"
-            leading="shaped"
-            title="Invite members"
-            subtitle="Add people to this workspace"
-            icon={<UsersUser aria-hidden />}
-          />
-          <ListItem
-            itemType="action"
-            leading="shaped"
-            title="Browse components"
-            subtitle="Open the component gallery"
-            icon={<SymbolApps aria-hidden />}
-          />
-          <ListItem
-            itemType="switch"
-            leading="shaped"
-            title="Weekly digest"
-            subtitle="Email summary every Monday"
-            icon={<GeneralNotification aria-hidden />}
-            switchProps={{ defaultChecked: false }}
-          />
-        </List>
+        <VariantMatrix
+          caption="List — item type against leading icon mode."
+          columns={["leading=shaped", "leading=default", "leading=none"]}
+          minWidth={760}
+          rows={(["action", "switch", "select"] as const).map((itemType) => ({
+            label: itemType,
+            cells: (["shaped", "default", "none"] as const).map((leading) => (
+              <ListSample key={leading} itemType={itemType} leading={leading} />
+            )),
+          }))}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function NavigationPage() {
-  const [navId, setNavId] = useState<NavId>("overview");
   const [expanded, setExpanded] = useState(true);
 
   return (
@@ -380,10 +594,66 @@ function NavigationPage() {
       name="Navigation"
       zh="导航"
       description="Vertical and horizontal navigation groups with an animated active rail and flyout menus."
+      uiSdk
     >
       <ShowcaseCard
-        title="Vertical workspace"
-        description="Brand, tab items, a flyout menu and an action group."
+        title="Direction × surface"
+        description="Vertical and horizontal groups, backgrounds and the dividing line."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Navigation — direction against surface treatment."
+          columns={["vertical", "horizontal"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "background=default",
+              cells: [
+                <NavSample key="vertical" direction="vertical" background="default" />,
+                <NavSample
+                  key="horizontal"
+                  direction="horizontal"
+                  background="default"
+                />,
+              ],
+            },
+            {
+              label: "background=none",
+              cells: [
+                <NavSample key="vertical" direction="vertical" background="none" />,
+                <NavSample
+                  key="horizontal"
+                  direction="horizontal"
+                  background="none"
+                />,
+              ],
+            },
+            {
+              label: "dividingLine",
+              cells: [
+                <NavSample
+                  key="vertical"
+                  direction="vertical"
+                  background="none"
+                  dividingLine
+                />,
+                <NavSample
+                  key="horizontal"
+                  direction="horizontal"
+                  background="none"
+                  dividingLine
+                />,
+              ],
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Brand, menu & actions"
+        description="A full vertical workspace navigation."
+        span="full"
         align="start"
       >
         <Navigation
@@ -405,35 +675,15 @@ function NavigationPage() {
               return (
                 <NavigationItem
                   key={item.id}
-                  active={navId === item.id}
+                  active={item.id === "overview"}
                   leftIcon={<Icon aria-hidden />}
                   href="#navigation-demo"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setNavId(item.id);
-                  }}
+                  onClick={(event) => event.preventDefault()}
                 >
                   {item.label}
                 </NavigationItem>
               );
             })}
-            <NavigationItemMenu defaultValue="projects">
-              <NavigationItemMenuTrigger
-                leftIcon={<SymbolApps aria-hidden />}
-                rightIcon={<DirectionArrowRightLight aria-hidden />}
-              >
-                Projects
-              </NavigationItemMenuTrigger>
-              <NavigationItemMenuContent>
-                <NavigationItemMenuItem value="projects">
-                  All projects
-                </NavigationItemMenuItem>
-                <NavigationItemMenuItem value="archive">
-                  Archive
-                </NavigationItemMenuItem>
-                <NavigationItemMenuItem value="trash">Trash</NavigationItemMenuItem>
-              </NavigationItemMenuContent>
-            </NavigationItemMenu>
           </NavigationGroup>
           <NavigationActions>
             <Button mode="second" size="small" leftIcon={<SymbolAdd aria-hidden />}>
@@ -444,41 +694,9 @@ function NavigationPage() {
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Horizontal"
-        description="The same items along the top edge, with a dividing line."
-        align="start"
-      >
-        <Navigation
-          direction="horizontal"
-          background="none"
-          dividingLine
-          className="studio-nav-demo studio-nav-demo--horizontal"
-        >
-          <NavigationGroup>
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavigationItem
-                  key={item.id}
-                  active={navId === item.id}
-                  leftIcon={<Icon aria-hidden />}
-                  href="#navigation-demo"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setNavId(item.id);
-                  }}
-                >
-                  {item.label}
-                </NavigationItem>
-              );
-            })}
-          </NavigationGroup>
-        </Navigation>
-      </ShowcaseCard>
-
-      <ShowcaseCard
         title="Expandable children"
         description="Collapse the child items without unmounting them."
+        span="full"
         align="start"
       >
         <div className="studio-stack studio-fill">
@@ -534,55 +752,34 @@ function PageheadPage() {
       description="A page-level heading block with breadcrumb, back control, description and actions."
     >
       <ShowcaseCard
-        title="Full pagehead"
-        description="Breadcrumb, title, description and two actions."
+        title="Title levels"
+        description="The title scale inside a full pagehead."
         span="full"
         align="start"
       >
-        <Pagehead
-          className="studio-pagehead-demo"
-          back={
-            <Button
-              mode="noBackground"
-              size="small"
-              iconOnly
-              aria-label="Go back"
-              leftIcon={<DirectionArrowLeftLight aria-hidden />}
-            />
-          }
-          breadcrumb={
-            <Breadcrumb size="small">
-              <BreadcrumbItem href="#pagehead-demo">Projects</BreadcrumbItem>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem current>Spiral v4</BreadcrumbItem>
-            </Breadcrumb>
-          }
-          title="Spiral v4"
-          titleLevel="title"
-          description="Design system workspace for the Aviala component library."
-          actions={
-            <div className="studio-row">
-              <Button mode="second">Share</Button>
-              <Button mode="primary" leftIcon={<SymbolAdd aria-hidden />}>
-                New release
-              </Button>
-            </div>
-          }
-        />
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Compact"
-        description="A title-only head for dense layouts."
-        span="full"
-        align="start"
-      >
-        <Pagehead
-          className="studio-pagehead-demo"
-          title="Component inventory"
-          titleLevel="headline2"
-          description="48 components across six categories."
-          actions={<Button mode="default">Export</Button>}
+        <VariantMatrix
+          caption="Pagehead — title level."
+          columns={["title", "headline2", "caption"]}
+          minWidth={720}
+          rows={[
+            {
+              label: "full pagehead",
+              cells: (
+                ["title", "headline2", "caption"] as const
+              ).map((titleLevel) => (
+                <PageheadSample key={titleLevel} titleLevel={titleLevel} />
+              )),
+            },
+            {
+              label: "compact",
+              hint: "title, description, actions",
+              cells: (
+                ["title", "headline2", "caption"] as const
+              ).map((titleLevel) => (
+                <PageheadSample key={titleLevel} titleLevel={titleLevel} compact />
+              )),
+            },
+          ]}
         />
       </ShowcaseCard>
     </PageShell>
@@ -590,9 +787,6 @@ function PageheadPage() {
 }
 
 function PaginationPage() {
-  const [page, setPage] = useState(3);
-  const [simplePage, setSimplePage] = useState(1);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -601,39 +795,56 @@ function PaginationPage() {
       description="Page controls with a jump field, page-size changer and a collapsed ellipsis menu."
     >
       <ShowcaseCard
-        title="Full controls"
-        description="Twelve pages with jump and page-size controls."
+        title="Control combinations"
+        description="Full controls, pages only, jump only and page-size only."
         span="full"
         align="start"
       >
-        <div className="studio-stack studio-fill">
-          <Pagination
-            page={page}
-            pageCount={12}
-            onPageChange={setPage}
-            pageSize={20}
-            onPageSizeChange={() => undefined}
-          />
-          <p className="studio-note">Current page: {page}</p>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Pages only"
-        description="Compact mode for tables and side panels."
-        span="full"
-        align="start"
-      >
-        <div className="studio-stack studio-fill">
-          <Pagination
-            page={simplePage}
-            pageCount={6}
-            onPageChange={setSimplePage}
-            showJump={false}
-            showSizeChanger={false}
-          />
-          <p className="studio-note">Current page: {simplePage}</p>
-        </div>
+        <VariantMatrix
+          caption="Pagination — jump and page-size affordances."
+          columns={[
+            "full controls",
+            "pages only",
+            "jump only",
+            "size only",
+          ]}
+          minWidth={760}
+          rows={[
+            {
+              label: "12 pages",
+              cells: [
+                <Pagination
+                  key="full"
+                  pageCount={12}
+                  defaultPage={3}
+                  pageSize={20}
+                  onPageChange={() => undefined}
+                  onPageSizeChange={() => undefined}
+                />,
+                <Pagination
+                  key="pages"
+                  pageCount={6}
+                  defaultPage={2}
+                  showJump={false}
+                  showSizeChanger={false}
+                />,
+                <Pagination
+                  key="jump"
+                  pageCount={12}
+                  defaultPage={3}
+                  showSizeChanger={false}
+                />,
+                <Pagination
+                  key="size"
+                  pageCount={12}
+                  defaultPage={3}
+                  showJump={false}
+                  onPageSizeChange={() => undefined}
+                />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -656,7 +867,48 @@ function StepsPage() {
       description="Progress through a sequence with done, current, waiting, warning and fail states."
     >
       <ShowcaseCard
-        title="Horizontal"
+        title="Direction × state"
+        description="Every step state in horizontal and vertical orientation."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Steps — direction against step state."
+          columns={STEP_STATES}
+          minWidth={760}
+          rows={[
+            {
+              label: "horizontal",
+              cells: STEP_STATES.map((state) => (
+                <Steps key={state} direction="horizontal">
+                  <StepsItem
+                    state={state}
+                    index={1}
+                    title={state}
+                    description="Step caption"
+                  />
+                </Steps>
+              )),
+            },
+            {
+              label: "vertical",
+              cells: STEP_STATES.map((state) => (
+                <Steps key={state} direction="vertical">
+                  <StepsItem
+                    state={state}
+                    index={1}
+                    title={state}
+                    description="Step caption"
+                  />
+                </Steps>
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Live sequence"
         description="Advance the flow and watch each step resolve."
         span="full"
         align="start"
@@ -698,62 +950,88 @@ function StepsPage() {
           </div>
         </div>
       </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Vertical states"
-        description="Done, warning, fail and waiting in one column."
-        align="start"
-      >
-        <Steps direction="vertical">
-          <StepsItem state="done" index={1} title="Upload" description="Complete" />
-          <StepsItem
-            state="warning"
-            index={2}
-            title="Validate"
-            description="Needs review"
-          />
-          <StepsItem
-            state="fail"
-            index={3}
-            title="Publish"
-            description="Blocked by validation"
-          />
-          <StepsItem
-            state="waiting"
-            index={4}
-            title="Notify"
-            description="Waiting on publish"
-          />
-        </Steps>
-      </ShowcaseCard>
     </PageShell>
   );
 }
 
 function TabPage() {
-  const [tab, setTab] = useState("overview");
-  const [cardTab, setCardTab] = useState("design");
-  const [tiledTab, setTiledTab] = useState("day");
-
   return (
     <PageShell
       kicker={KICKER}
       name="Tab"
       zh="标签页"
       description="Section switching with an animated default indicator, card ears and a tiled mode."
+      uiSdk
     >
       <ShowcaseCard
-        title="Default & card"
-        description="Animated underline tabs and the card style."
+        title="Style × background"
+        description="Default, card and tiled tabs on both backgrounds."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Tab — style against background."
+          columns={TAB_STYLES}
+          minWidth={640}
+          rows={TAB_BACKGROUNDS.map((background) => ({
+            label: `background=${background}`,
+            cells: TAB_STYLES.map((style) => (
+              <TabSample
+                key={style}
+                style={style}
+                background={background}
+              />
+            )),
+          }))}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Icons & disabled"
+        description="Leading icons on every style and a disabled tab set."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Tab — icon slots and disabled state against style."
+          columns={TAB_STYLES}
+          minWidth={640}
+          rows={[
+            {
+              label: "with icons",
+              cells: TAB_STYLES.map((style) => (
+                <TabSample
+                  key={style}
+                  style={style}
+                  background="default"
+                  icons
+                />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: TAB_STYLES.map((style) => (
+                <TabSample
+                  key={style}
+                  style={style}
+                  background="default"
+                  disabled
+                />
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Panel composition"
+        description="A tab set paired with its content panel."
         span="full"
         align="start"
       >
         <div className="studio-stack studio-fill">
-          <Tab value={tab} onValueChange={setTab}>
-            <TabItem
-              value="overview"
-              leftIcon={<GeneralTodoList aria-hidden />}
-            >
+          <Tab style="default" defaultValue="overview">
+            <TabItem value="overview" leftIcon={<GeneralTodoList aria-hidden />}>
               Overview
             </TabItem>
             <TabItem value="activity" leftIcon={<GeneralNotification aria-hidden />}>
@@ -768,41 +1046,14 @@ function TabPage() {
           </Tab>
           <div className="studio-tab-panel">
             <Typography level="text">
-              {tab === "overview" && "Workspace summary and recent activity."}
-              {tab === "activity" && "A chronological feed of workspace events."}
-              {tab === "members" && "People with access to this workspace."}
-              {tab === "settings" && "Name, visibility and notification rules."}
+              Workspace summary and recent activity.
             </Typography>
           </div>
-          <Tab style="card" value={cardTab} onValueChange={setCardTab}>
-            <TabItem value="design">Design</TabItem>
-            <TabItem value="code">Code</TabItem>
-            <TabItem value="tokens">Tokens</TabItem>
-          </Tab>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Tiled"
-        description="A rounded tiled switch for filters and ranges."
-        align="start"
-      >
-        <div className="studio-stack studio-fill">
-          <Tab
-            style="tiled"
-            background="default"
-            value={tiledTab}
-            onValueChange={setTiledTab}
-          >
+          <Tab style="tiled" background="default" defaultValue="day">
             <TabItem value="day">Day</TabItem>
             <TabItem value="week">Week</TabItem>
             <TabItem value="month">Month</TabItem>
           </Tab>
-          <div className="studio-tab-panel">
-            <Typography level="caption">
-              Showing the {tiledTab} view.
-            </Typography>
-          </div>
         </div>
       </ShowcaseCard>
     </PageShell>

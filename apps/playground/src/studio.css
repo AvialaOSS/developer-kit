@@ -1934,3 +1934,205 @@
     transition: none;
   }
 }
+
+/* ---------- variant matrices ---------- */
+
+.studio-matrix {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.studio-matrix__scroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.studio-matrix__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--typography-caption-size);
+}
+
+.studio-matrix__caption {
+  caption-side: top;
+  padding: 10px 14px;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 6%, transparent);
+  text-align: start;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.studio-matrix__corner,
+.studio-matrix__colhead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 9px 16px;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 7%, transparent);
+  background: color-mix(in oklab, var(--muted) 46%, var(--card));
+  text-align: start;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
+.studio-matrix__corner {
+  left: 0;
+  z-index: 3;
+  min-width: 128px;
+  border-inline-end: 1px solid
+    color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
+.studio-matrix__rowhead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 128px;
+  padding: 14px 16px;
+  border-inline-end: 1px solid
+    color-mix(in oklab, var(--foreground) 7%, transparent);
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 6%, transparent);
+  background: var(--card);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.studio-matrix__rowlabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.studio-matrix__rowhint {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.studio-matrix__cell {
+  padding: 16px 18px;
+  border-inline-start: 1px solid
+    color-mix(in oklab, var(--foreground) 6%, transparent);
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 6%, transparent);
+  vertical-align: middle;
+}
+
+.studio-matrix__rowhead + .studio-matrix__cell {
+  border-inline-start: 0;
+}
+
+.studio-matrix__table tbody tr:last-child .studio-matrix__rowhead,
+.studio-matrix__table tbody tr:last-child .studio-matrix__cell {
+  border-bottom: 0;
+}
+
+/* Cell composition helpers — keep matrix cells aligned and scannable. */
+
+.studio-matrix__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.studio-matrix__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-matrix__row--tight {
+  gap: 4px;
+}
+
+.studio-matrix__row--nowrap {
+  flex-wrap: nowrap;
+}
+
+.studio-matrix__value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+.studio-matrix__full {
+  width: 100%;
+}
+
+/* Constrained stage for horizontal-overflow demos (e.g. Segmentator). */
+.studio-matrix__stage {
+  width: 100%;
+  max-width: 360px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--muted) 32%, transparent);
+  padding: 8px;
+}
+
+.studio-matrix__stage--narrow {
+  max-width: 260px;
+}
+
+/* Dark fixture surface for white-tone previews. Token-driven — no literal
+   dark colour is introduced here. */
+.studio-matrix__surface {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 10px;
+  background: var(--tooltip-color-background-default);
+  padding: 16px;
+}
+
+.studio-matrix__surface--inherit {
+  color: var(--background);
+}
+
+/* Vertical sliders need a measured track inside their cell. */
+.studio-matrix__slider-vertical {
+  display: flex;
+  height: 144px;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-matrix__avatar-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .studio-matrix__cell {
+    padding: 18px 22px;
+  }
+}

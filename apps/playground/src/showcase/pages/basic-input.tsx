@@ -12,12 +12,106 @@ import {
   SegmentatorItem,
   Switch,
   Label,
+  type ButtonMode,
+  type ButtonSize,
+  type SegmentatorAppearance,
+  type SegmentatorMode,
 } from "@aviala-design/spiral";
 import { useId, useState } from "react";
+import { VariantMatrix } from "../VariantMatrix";
 import { ShowcaseCard } from "../ShowcaseCard";
 import { PageShell } from "./PageShell";
 
 const KICKER = "基础输入 · Basic input";
+
+const BUTTON_MODES: ButtonMode[] = [
+  "primary",
+  "second",
+  "default",
+  "noBackground",
+  "destructive",
+  "outline",
+  "secondary",
+  "tertiary",
+  "tertiaryCustom",
+  "defaultCustom",
+  "noBackgroundCustom",
+  "outlineCustom",
+];
+
+const BUTTON_SIZES: ButtonSize[] = ["small", "regular", "big"];
+const STATE_MODES: ButtonMode[] = ["primary", "default", "second"];
+
+const SEGMENTATOR_MODES: SegmentatorMode[] = ["nested", "tiled"];
+const SEGMENTATOR_APPEARANCES: SegmentatorAppearance[] = ["themed", "normal"];
+
+function SegmentatorSample({
+  mode = "nested",
+  appearance = "themed",
+  allRound,
+  equalWidth,
+  iconOnly,
+  direction = "horizontal",
+  disabled,
+  itemDisabled,
+  count = 3,
+}: {
+  mode?: SegmentatorMode;
+  appearance?: SegmentatorAppearance;
+  allRound?: boolean;
+  equalWidth?: boolean;
+  iconOnly?: boolean;
+  direction?: "horizontal" | "vertical";
+  disabled?: boolean;
+  itemDisabled?: boolean;
+  count?: number;
+}) {
+  const items = ["Overview", "Activity", "Settings", "Members", "Billing", "Audit"].slice(
+    0,
+    count
+  );
+
+  return (
+    <SegmentatorGroup
+      mode={mode}
+      appearance={appearance}
+      allRound={allRound}
+      equalWidth={equalWidth}
+      direction={direction}
+      disabled={disabled}
+      defaultValue="Overview"
+      className={equalWidth ? "studio-matrix__full" : undefined}
+    >
+      {items.map((item, index) =>
+        iconOnly ? (
+          <SegmentatorItem
+            key={item}
+            value={item}
+            iconOnly
+            disabled={itemDisabled && index === 1}
+            aria-label={item}
+            leftIcon={<GeneralSetting width={13} height={13} aria-hidden />}
+          />
+        ) : (
+          <SegmentatorItem
+            key={item}
+            value={item}
+            disabled={itemDisabled && index === 1}
+            leftIcon={
+              index === 0 ? (
+                <GeneralSetting width={13} height={13} aria-hidden />
+              ) : index === 1 ? (
+                <SymbolAdd width={13} height={13} aria-hidden />
+              ) : undefined
+            }
+          >
+            {item}
+          </SegmentatorItem>
+        )
+      )}
+    </SegmentatorGroup>
+  );
+}
 
 function ButtonPage() {
   return (
@@ -29,87 +123,147 @@ function ButtonPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Modes"
-        description="Five surface weights from primary to quiet, plus destructive."
-      >
-        <div className="studio-row studio-row--center">
-          <Button mode="primary">Primary</Button>
-          <Button mode="second">Second</Button>
-          <Button mode="default">Default</Button>
-          <Button mode="noBackground">Quiet</Button>
-          <Button mode="destructive">Delete</Button>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Sizes"
-        description="Four sizes plus a tight icon-only scale."
-      >
-        <div className="studio-actions-demo">
-          <div className="studio-row studio-row--center">
-            <Button size="tiny">Tiny</Button>
-            <Button size="small">Small</Button>
-            <Button size="regular">Regular</Button>
-            <Button size="big">Big</Button>
-          </div>
-          <div className="studio-row">
-            <Button
-              size="tiny"
-              iconOnly
-              aria-label="Settings tiny"
-              leftIcon={<GeneralSetting width={12} height={12} aria-hidden />}
-            />
-            <Button
-              size="small"
-              iconOnly
-              aria-label="Settings small"
-              leftIcon={<GeneralSetting width={13} height={13} aria-hidden />}
-            />
-            <Button
-              size="regular"
-              iconOnly
-              aria-label="Settings regular"
-              leftIcon={<GeneralSetting width={15} height={15} aria-hidden />}
-            />
-            <Button
-              size="big"
-              iconOnly
-              aria-label="Settings big"
-              leftIcon={<GeneralSetting width={17} height={17} aria-hidden />}
-            />
-          </div>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="States"
-        description="Loading, disabled, rounded, icon pairs and rendered anchors."
+        title="Modes × sizes"
+        description="Every mode value across the small, regular and big scales."
         span="full"
+        align="start"
       >
-        <div className="studio-actions-demo studio-actions-demo--snug">
-          <div className="studio-row studio-row--center">
-            <Button loading>Saving</Button>
-            <Button disabled>Disabled</Button>
-            <Button allRound>Rounded</Button>
-            <Button
-              leftIcon={<SymbolAdd width={13} height={13} aria-hidden />}
-              rightIcon={
-                <DirectionArrowRight width={13} height={13} aria-hidden />
-              }
-            >
-              With icons
-            </Button>
-          </div>
-          <Button
-            asChild
-            mode="default"
-            rightIcon={
-              <DirectionArrowRight width={13} height={13} aria-hidden />
-            }
-          >
-            <a href="#button-demo">Rendered as an anchor</a>
-          </Button>
-        </div>
+        <VariantMatrix
+          caption="Button — Figma mode variant against size."
+          columns={BUTTON_SIZES}
+          minWidth={520}
+          rows={BUTTON_MODES.map((mode) => ({
+            label: mode,
+            cells: BUTTON_SIZES.map((size) => (
+              <Button key={size} mode={mode} size={size}>
+                {mode === "noBackground" || mode === "noBackgroundCustom"
+                  ? "Quiet"
+                  : mode === "destructive"
+                    ? "Delete"
+                    : "Action"}
+              </Button>
+            )),
+          }))}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="States & compositions"
+        description="Loading, disabled, rounded, compact, icon-only, icon pairs and rendered anchors."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Button — interaction states across three surface weights."
+          columns={STATE_MODES}
+          minWidth={520}
+          rows={[
+            {
+              label: "default",
+              cells: STATE_MODES.map((mode) => (
+                <Button key={mode} mode={mode}>
+                  Action
+                </Button>
+              )),
+            },
+            {
+              label: "loading",
+              hint: "busy, click-blocked",
+              cells: STATE_MODES.map((mode) => (
+                <Button key={mode} mode={mode} loading>
+                  Saving
+                </Button>
+              )),
+            },
+            {
+              label: "disabled",
+              cells: STATE_MODES.map((mode) => (
+                <Button key={mode} mode={mode} disabled>
+                  Disabled
+                </Button>
+              )),
+            },
+            {
+              label: "allRound",
+              cells: STATE_MODES.map((mode) => (
+                <Button key={mode} mode={mode} allRound>
+                  Rounded
+                </Button>
+              )),
+            },
+            {
+              label: "compact",
+              hint: "minimum width released",
+              cells: STATE_MODES.map((mode) => (
+                <Button key={mode} mode={mode} compact>
+                  Compact
+                </Button>
+              )),
+            },
+            {
+              label: "iconOnly",
+              cells: STATE_MODES.map((mode) => (
+                <Button
+                  key={mode}
+                  mode={mode}
+                  iconOnly
+                  aria-label={`${mode} settings`}
+                  leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                />
+              )),
+            },
+            {
+              label: "leftIcon",
+              cells: STATE_MODES.map((mode) => (
+                <Button
+                  key={mode}
+                  mode={mode}
+                  leftIcon={<SymbolAdd width={13} height={13} aria-hidden />}
+                >
+                  New
+                </Button>
+              )),
+            },
+            {
+              label: "rightIcon",
+              cells: STATE_MODES.map((mode) => (
+                <Button
+                  key={mode}
+                  mode={mode}
+                  rightIcon={
+                    <DirectionArrowRight width={13} height={13} aria-hidden />
+                  }
+                >
+                  Continue
+                </Button>
+              )),
+            },
+            {
+              label: "leftIcon + rightIcon",
+              cells: STATE_MODES.map((mode) => (
+                <Button
+                  key={mode}
+                  mode={mode}
+                  leftIcon={<SymbolAdd width={13} height={13} aria-hidden />}
+                  rightIcon={
+                    <DirectionArrowRight width={13} height={13} aria-hidden />
+                  }
+                >
+                  Both
+                </Button>
+              )),
+            },
+            {
+              label: "asChild",
+              hint: "renders the passed anchor",
+              cells: STATE_MODES.map((mode) => (
+                <Button key={mode} mode={mode} asChild>
+                  <a href="#button-demo">Anchor</a>
+                </Button>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -124,29 +278,73 @@ function ButtonGroupPage() {
       description="Paired actions with an optional caption, kept on one baseline."
     >
       <ShowcaseCard
-        title="Paired actions"
-        description="A primary action next to a quiet companion."
+        title="Action compositions"
+        description="Pairs, triples, captions and icon-led primaries."
+        span="full"
+        align="start"
       >
-        <ButtonGroup description="Changes are visible to everyone in the workspace.">
-          <Button mode="primary">Save changes</Button>
-          <Button mode="default">Cancel</Button>
-        </ButtonGroup>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Three actions"
-        description="A longer row with an icon-led primary."
-      >
-        <ButtonGroup>
-          <Button
-            mode="primary"
-            leftIcon={<SymbolAdd width={13} height={13} aria-hidden />}
-          >
-            New project
-          </Button>
-          <Button mode="second">Duplicate</Button>
-          <Button mode="default">Preview</Button>
-        </ButtonGroup>
+        <VariantMatrix
+          caption="ButtonGroup — action count against caption / icon composition."
+          columns={["two actions", "three actions", "icon-led primary"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "with caption",
+              cells: [
+                <ButtonGroup
+                  key="pair"
+                  description="Changes are visible to everyone in the workspace."
+                >
+                  <Button mode="primary">Save changes</Button>
+                  <Button mode="default">Cancel</Button>
+                </ButtonGroup>,
+                <ButtonGroup
+                  key="triple"
+                  description="Changes are visible to everyone in the workspace."
+                >
+                  <Button mode="primary">Save</Button>
+                  <Button mode="second">Duplicate</Button>
+                  <Button mode="default">Preview</Button>
+                </ButtonGroup>,
+                <ButtonGroup
+                  key="icon"
+                  description="Create the first item in this workspace."
+                >
+                  <Button
+                    mode="primary"
+                    leftIcon={<SymbolAdd width={13} height={13} aria-hidden />}
+                  >
+                    New project
+                  </Button>
+                  <Button mode="default">Cancel</Button>
+                </ButtonGroup>,
+              ],
+            },
+            {
+              label: "without caption",
+              cells: [
+                <ButtonGroup key="pair">
+                  <Button mode="primary">Save changes</Button>
+                  <Button mode="default">Cancel</Button>
+                </ButtonGroup>,
+                <ButtonGroup key="triple">
+                  <Button mode="primary">Save</Button>
+                  <Button mode="second">Duplicate</Button>
+                  <Button mode="default">Preview</Button>
+                </ButtonGroup>,
+                <ButtonGroup key="icon">
+                  <Button
+                    mode="primary"
+                    leftIcon={<SymbolAdd width={13} height={13} aria-hidden />}
+                  >
+                    New project
+                  </Button>
+                  <Button mode="default">Cancel</Button>
+                </ButtonGroup>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -162,67 +360,89 @@ function LinkPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Levels"
-        description="Caption and text links with leading and trailing icons."
+        title="Levels × modes"
+        description="Caption and text levels across both link modes, plus icon slots."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill studio-stack--tight">
-          <Link
-            href="#link-demo"
-            level="caption"
-            leftIcon={<GeneralSetting width={12} height={12} aria-hidden />}
-            rightIcon={<GeneralSetting width={12} height={12} aria-hidden />}
-          >
-            Caption link
-          </Link>
-          <Link
-            href="#link-demo"
-            level="text"
-            mode="noBackgroundCustom"
-            leftIcon={<SymbolLink width={14} height={14} aria-hidden />}
-          >
-            Text link with a leading icon
-          </Link>
-          <Link
-            href="#link-demo"
-            level="text"
-            rightIcon={<DirectionArrowRight width={14} height={14} aria-hidden />}
-          >
-            Continue to settings
-          </Link>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Icon-only & disabled"
-        description="The same link surface without a text label."
-      >
-        <div className="studio-row studio-row--center">
-          <Link
-            href="#link-demo"
-            iconOnly
-            aria-label="Open settings"
-            leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
-          />
-          <Link
-            href="#link-demo"
-            iconOnly
-            aria-label="Add item"
-            leftIcon={<SymbolAdd width={14} height={14} aria-hidden />}
-          />
-          <Link href="#link-demo" disabled>
-            Disabled link
-          </Link>
-        </div>
+        <VariantMatrix
+          caption="Link — typography level against mode and slot composition."
+          columns={["caption", "text"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "noBackground",
+              cells: (["caption", "text"] as const).map((level) => (
+                <Link key={level} href="#link-demo" level={level}>
+                  Browse components
+                </Link>
+              )),
+            },
+            {
+              label: "noBackgroundCustom",
+              cells: (["caption", "text"] as const).map((level) => (
+                <Link key={level} href="#link-demo" level={level} mode="noBackgroundCustom">
+                  Custom surface
+                </Link>
+              )),
+            },
+            {
+              label: "leftIcon",
+              cells: (["caption", "text"] as const).map((level) => (
+                <Link
+                  key={level}
+                  href="#link-demo"
+                  level={level}
+                  leftIcon={<SymbolLink width={14} height={14} aria-hidden />}
+                >
+                  Linked item
+                </Link>
+              )),
+            },
+            {
+              label: "rightIcon",
+              cells: (["caption", "text"] as const).map((level) => (
+                <Link
+                  key={level}
+                  href="#link-demo"
+                  level={level}
+                  rightIcon={
+                    <DirectionArrowRight width={14} height={14} aria-hidden />
+                  }
+                >
+                  Continue
+                </Link>
+              )),
+            },
+            {
+              label: "iconOnly",
+              cells: (["caption", "text"] as const).map((level) => (
+                <Link
+                  key={level}
+                  href="#link-demo"
+                  level={level}
+                  iconOnly
+                  aria-label={`${level} icon link`}
+                  leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["caption", "text"] as const).map((level) => (
+                <Link key={level} href="#link-demo" level={level} disabled>
+                  Disabled link
+                </Link>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function SegmentatorPage() {
-  const [view, setView] = useState("overview");
-  const [grid, setGrid] = useState("grid");
-  const [tone, setTone] = useState("light");
-
   return (
     <PageShell
       kicker={KICKER}
@@ -231,45 +451,131 @@ function SegmentatorPage() {
       description="A tactile segmented control with drag support and two visual modes."
     >
       <ShowcaseCard
-        title="Nested & tiled"
-        description="Default nested mode and the tiled grid mode."
+        title="Mode × appearance"
+        description="Nested and tiled modes on both the themed and neutral normal surfaces."
+        span="full"
+        align="start"
       >
-        <div className="studio-actions-demo">
-          <SegmentatorGroup value={view} onValueChange={setView}>
-            <SegmentatorItem
-              value="overview"
-              leftIcon={<GeneralSetting width={13} height={13} aria-hidden />}
-            >
-              Overview
-            </SegmentatorItem>
-            <SegmentatorItem
-              value="activity"
-              leftIcon={<SymbolAdd width={13} height={13} aria-hidden />}
-            >
-              Activity
-            </SegmentatorItem>
-            <SegmentatorItem value="settings">Settings</SegmentatorItem>
-          </SegmentatorGroup>
-          <SegmentatorGroup mode="tiled" value={grid} onValueChange={setGrid}>
-            <SegmentatorItem value="grid">Grid</SegmentatorItem>
-            <SegmentatorItem value="list">List</SegmentatorItem>
-          </SegmentatorGroup>
-        </div>
+        <VariantMatrix
+          caption="Segmentator — mode against appearance."
+          columns={SEGMENTATOR_MODES}
+          rows={SEGMENTATOR_APPEARANCES.map((appearance) => ({
+            label: appearance,
+            cells: SEGMENTATOR_MODES.map((mode) => (
+              <SegmentatorSample
+                key={mode}
+                mode={mode}
+                appearance={appearance}
+              />
+            )),
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Vertical"
-        description="A vertical group for dense settings panels."
+        title="Shape flags"
+        description="Default, all-round, equal-width and icon-only groups in both modes."
+        span="full"
+        align="start"
       >
-        <SegmentatorGroup
-          direction="vertical"
-          value={tone}
-          onValueChange={setTone}
-        >
-          <SegmentatorItem value="light">Light</SegmentatorItem>
-          <SegmentatorItem value="auto">Auto</SegmentatorItem>
-          <SegmentatorItem value="dark">Dark</SegmentatorItem>
-        </SegmentatorGroup>
+        <VariantMatrix
+          caption="Segmentator — shape and content flags against mode."
+          columns={["default", "allRound", "equalWidth", "iconOnly"]}
+          minWidth={560}
+          rows={SEGMENTATOR_MODES.map((mode) => ({
+            label: mode,
+            cells: [
+              <SegmentatorSample key="default" mode={mode} />,
+              <SegmentatorSample key="allRound" mode={mode} allRound />,
+              <div key="equalWidth" className="studio-matrix__stage">
+                <SegmentatorSample mode={mode} equalWidth />
+              </div>,
+              <SegmentatorSample key="iconOnly" mode={mode} iconOnly />,
+            ],
+          }))}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Vertical direction"
+        description="Both appearances stacked for dense settings panels."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Segmentator — vertical direction against appearance."
+          columns={SEGMENTATOR_APPEARANCES}
+          rows={[
+            {
+              label: "direction=vertical",
+              cells: SEGMENTATOR_APPEARANCES.map((appearance) => (
+                <SegmentatorSample
+                  key={appearance}
+                  direction="vertical"
+                  appearance={appearance}
+                />
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Disabled"
+        description="A disabled group and a single disabled item."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Segmentator — disabled group versus disabled item."
+          columns={["group disabled", "item disabled"]}
+          rows={[
+            {
+              label: "nested",
+              cells: [
+                <SegmentatorSample key="group" disabled />,
+                <SegmentatorSample key="item" itemDisabled />,
+              ],
+            },
+            {
+              label: "tiled",
+              cells: [
+                <SegmentatorSample key="group" mode="tiled" disabled />,
+                <SegmentatorSample key="item" mode="tiled" itemDisabled />,
+              ],
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Horizontal overflow"
+        description="Long groups scroll horizontally inside a constrained container."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Segmentator — overflow behaviour in a narrow container."
+          columns={["nested · themed", "nested · normal", "tiled · themed"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "overflow-x",
+              hint: "pan or drag the rail",
+              cells: [
+                <div key="nested-themed" className="studio-matrix__stage studio-matrix__stage--narrow">
+                  <SegmentatorSample count={6} />
+                </div>,
+                <div key="nested-normal" className="studio-matrix__stage studio-matrix__stage--narrow">
+                  <SegmentatorSample count={6} appearance="normal" />
+                </div>,
+                <div key="tiled-themed" className="studio-matrix__stage studio-matrix__stage--narrow">
+                  <SegmentatorSample count={6} mode="tiled" />
+                </div>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -286,10 +592,76 @@ function SwitchPage() {
       name="Switch"
       zh="开关"
       description="A single on/off decision at two sizes, with the same focus language as inputs."
+      uiSdk
     >
+      <ShowcaseCard
+        title="Sizes × states"
+        description="Regular and small tracks in on, off, enabled and disabled states."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Switch — size against checked and disabled states."
+          columns={["regular", "small"]}
+          rows={[
+            {
+              label: "unchecked",
+              cells: [
+                <Switch key="regular" aria-label="Regular unchecked" />,
+                <Switch key="small" size="small" aria-label="Small unchecked" />,
+              ],
+            },
+            {
+              label: "checked",
+              cells: [
+                <Switch key="regular" defaultChecked aria-label="Regular checked" />,
+                <Switch
+                  key="small"
+                  size="small"
+                  defaultChecked
+                  aria-label="Small checked"
+                />,
+              ],
+            },
+            {
+              label: "disabled · unchecked",
+              cells: [
+                <Switch key="regular" disabled aria-label="Regular disabled unchecked" />,
+                <Switch
+                  key="small"
+                  size="small"
+                  disabled
+                  aria-label="Small disabled unchecked"
+                />,
+              ],
+            },
+            {
+              label: "disabled · checked",
+              cells: [
+                <Switch
+                  key="regular"
+                  disabled
+                  defaultChecked
+                  aria-label="Regular disabled checked"
+                />,
+                <Switch
+                  key="small"
+                  size="small"
+                  disabled
+                  defaultChecked
+                  aria-label="Small disabled checked"
+                />,
+              ],
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
       <ShowcaseCard
         title="Live toggles"
         description="Click the switches or their labels."
+        span="full"
+        align="start"
       >
         <div className="studio-switch-list">
           <div className="studio-switch-row">
@@ -309,33 +681,8 @@ function SwitchPage() {
             />
           </div>
           <p className="studio-note">
-            Auto save {autoSave ? "on" : "off"} · Sync theme{" "}
-            {sync ? "on" : "off"}
+            Auto save {autoSave ? "on" : "off"} · Sync theme {sync ? "on" : "off"}
           </p>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Sizes & states"
-        description="Small, on, off and disabled."
-      >
-        <div className="studio-switch-list">
-          <div className="studio-switch-row">
-            <span>Regular on</span>
-            <Switch defaultChecked aria-label="Regular on" />
-          </div>
-          <div className="studio-switch-row">
-            <span>Small on</span>
-            <Switch size="small" defaultChecked aria-label="Small on" />
-          </div>
-          <div className="studio-switch-row">
-            <span>Small off</span>
-            <Switch size="small" aria-label="Small off" />
-          </div>
-          <div className="studio-switch-row">
-            <span>Disabled</span>
-            <Switch defaultChecked disabled aria-label="Disabled switch" />
-          </div>
         </div>
       </ShowcaseCard>
     </PageShell>

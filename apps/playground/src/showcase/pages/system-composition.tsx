@@ -1,17 +1,6 @@
 import {
   DirectionArrowRight,
   DirectionArrowRightLight,
-  GeneralCard,
-  GeneralNotification,
-  GeneralSearch,
-  GeneralSetting,
-  GeneralTodoList,
-  SymbolAdd,
-  SymbolApps,
-  SymbolInfinite,
-  SymbolInformationCircle,
-  TimeAndDateDate,
-  UsersUser,
   iconCatalog,
   type AvialaIconProps,
 } from "@aviala-design/icons";
@@ -20,9 +9,11 @@ import {
   Scroll,
   Typeface,
   Typography,
+  type TypefaceContent,
   type TypographyLevel,
 } from "@aviala-design/spiral";
-import { useState, type ComponentType } from "react";
+import type { ComponentType } from "react";
+import { VariantMatrix } from "../VariantMatrix";
 import { ShowcaseCard } from "../ShowcaseCard";
 import { PageShell } from "./PageShell";
 
@@ -61,11 +52,46 @@ const TYPOGRAPHY_LEVELS: TypographyLevel[] = [
   "caption",
 ];
 
+const TYPEFACE_PRESETS: TypefaceContent[] = [
+  "allCustom",
+  "textCaption",
+  "textCaptionSubtitle",
+  "textTitle",
+  "textHeadline2",
+  "textHeadline1",
+];
+
 const SCROLL_ROWS = Array.from({ length: 18 }, (_, index) => index + 1);
+const ICON_SIZES = [16, 20, 24, 32] as const;
+
+function ScrollRows({ count }: { count: number }) {
+  return (
+    <div className="studio-scroll-demo__list">
+      {SCROLL_ROWS.slice(0, count).map((row) => (
+        <div key={row} className="studio-scroll-demo__row">
+          <span className="studio-mono">Row {row}</span>
+          <span className="studio-copy">
+            Scrollable content that keeps the chrome visible.
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ScrollChips({ count }: { count: number }) {
+  return (
+    <div className="studio-scroll-demo__chips">
+      {Array.from({ length: count }, (_, index) => (
+        <span key={index} className="studio-chip">
+          Item {index + 1}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 function IconsPage() {
-  const [size, setSize] = useState(20);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -74,39 +100,32 @@ function IconsPage() {
       description="The generated Aviala icon set — thickness, mode and size stay consistent across the system."
     >
       <ShowcaseCard
-        title="Catalog sample"
-        description="Twelve catalog icons rendered at the selected size."
+        title="Sizes × catalog sample"
+        description="Twelve catalog icons at the four supported pixel sizes."
         span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <div className="studio-row studio-row--center">
-            {[16, 20, 24, 32].map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="studio-segmented__button"
-                data-active={size === option ? "true" : undefined}
-                aria-pressed={size === option}
-                onClick={() => setSize(option)}
-              >
-                {option}px
-              </button>
-            ))}
-          </div>
-          <div className="studio-icon-grid">
-            {ICON_SAMPLES.map(({ name, Icon }) => (
-              <div key={name} className="studio-icon-cell">
+        <VariantMatrix
+          caption="Icons — catalog icon against rendered size."
+          columns={ICON_SIZES.map((size) => `${size}px`)}
+          minWidth={520}
+          rows={ICON_SAMPLES.map(({ name, Icon }) => ({
+            label: name,
+            cells: ICON_SIZES.map((size) => (
+              <span key={size} className="studio-matrix__row studio-matrix__row--nowrap">
                 <Icon width={size} height={size} aria-hidden />
-                <span className="studio-mono">{name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+                <span className="studio-matrix__value">{size}</span>
+              </span>
+            )),
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Full gallery"
         description="Browse every generated icon, or run the Figma sync console."
+        span="full"
+        align="start"
       >
         <div className="studio-stack studio-fill">
           <p className="studio-copy">
@@ -150,44 +169,42 @@ function TypefacePage() {
       description="Preset line combinations that keep primary and secondary copy on the same scale."
     >
       <ShowcaseCard
-        title="Presets"
-        description="Caption, title and headline pairings."
+        title="Presets × content"
+        description="Every preset rendered with text and numeric primary lines."
         span="full"
         align="start"
       >
-        <div className="studio-typeface-stack">
-          <Typeface
-            content="textCaption"
-            primary="Primary line"
-            secondary="Secondary caption"
-          />
-          <Typeface
-            content="textCaptionSubtitle"
-            primary="Subtitle"
-            secondary="Body line"
-            tertiary="Caption line"
-          />
-          <Typeface
-            content="textTitle"
-            primary="Title preset"
-            secondary="Supporting description"
-          />
-          <Typeface
-            content="textHeadline2"
-            primary="Headline 2"
-            secondary="Supporting description"
-          />
-          <Typeface
-            content="textHeadline1"
-            primary="Headline 1"
-            secondary="Supporting description"
-          />
-        </div>
+        <VariantMatrix
+          caption="Typeface — preset against primary content mode."
+          columns={["text", "number"]}
+          minWidth={520}
+          rows={TYPEFACE_PRESETS.map((content) => ({
+            label: content,
+            cells: [
+              <Typeface
+                key="text"
+                content={content}
+                primary="Primary line"
+                secondary="Supporting caption"
+                tertiary="Tertiary caption"
+              />,
+              <Typeface
+                key="number"
+                content={content}
+                primary="12,480"
+                primaryContent="number"
+                secondary="Supporting metric"
+                tertiary="Tertiary metric"
+              />,
+            ],
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Numeric content"
         description="Per-line numeric styling for metrics and values."
+        span="full"
         align="start"
       >
         <div className="studio-typeface-stack">
@@ -203,6 +220,14 @@ function TypefacePage() {
             primaryContent="number"
             secondary="Uptime this quarter"
           />
+          <Typeface
+            content="textCaptionSubtitle"
+            primary="1,204"
+            primaryContent="number"
+            secondary="3,890"
+            secondaryContent="number"
+            tertiary="Requests vs. cache hits"
+          />
         </div>
       </ShowcaseCard>
     </PageShell>
@@ -216,56 +241,56 @@ function ScrollPage() {
       name="Scroll"
       zh="滚动条"
       description="Scrollable regions with the Aviala thumb and track chrome, in both orientations."
+      uiSdk
     >
       <ShowcaseCard
-        title="Vertical"
-        description="A bounded list with the default and small scrollbar."
+        title="Orientation × size"
+        description="Vertical and horizontal tracks at the default and small scrollbar sizes."
+        span="full"
         align="start"
       >
-        <div className="studio-scroll-demo">
-          <Scroll className="studio-scroll-demo__region">
-            <div className="studio-scroll-demo__list">
-              {SCROLL_ROWS.map((row) => (
-                <div key={row} className="studio-scroll-demo__row">
-                  <span className="studio-mono">Row {row}</span>
-                  <span className="studio-copy">
-                    Scrollable content that keeps the chrome visible.
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Scroll>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Horizontal & small"
-        description="A horizontal track and the compact scrollbar size."
-        align="start"
-      >
-        <div className="studio-stack studio-fill">
-          <Scroll
-            orientation="horizontal"
-            className="studio-scroll-demo__horizontal"
-          >
-            <div className="studio-scroll-demo__chips">
-              {Array.from({ length: 14 }, (_, index) => (
-                <span key={index} className="studio-chip">
-                  Item {index + 1}
-                </span>
-              ))}
-            </div>
-          </Scroll>
-          <Scroll size="small" className="studio-scroll-demo__small">
-            <div className="studio-scroll-demo__list">
-              {SCROLL_ROWS.slice(0, 8).map((row) => (
-                <div key={row} className="studio-scroll-demo__row studio-scroll-demo__row--tight">
-                  <span className="studio-mono">Compact row {row}</span>
-                </div>
-              ))}
-            </div>
-          </Scroll>
-        </div>
+        <VariantMatrix
+          caption="Scroll — orientation against scrollbar size."
+          columns={["vertical", "horizontal"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "default size",
+              cells: [
+                <Scroll key="vertical" className="studio-scroll-demo__region">
+                  <ScrollRows count={10} />
+                </Scroll>,
+                <Scroll
+                  key="horizontal"
+                  orientation="horizontal"
+                  className="studio-scroll-demo__horizontal"
+                >
+                  <ScrollChips count={14} />
+                </Scroll>,
+              ],
+            },
+            {
+              label: "small size",
+              cells: [
+                <Scroll
+                  key="vertical"
+                  size="small"
+                  className="studio-scroll-demo__small"
+                >
+                  <ScrollRows count={8} />
+                </Scroll>,
+                <Scroll
+                  key="horizontal"
+                  orientation="horizontal"
+                  size="small"
+                  className="studio-scroll-demo__horizontal"
+                >
+                  <ScrollChips count={14} />
+                </Scroll>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -280,46 +305,55 @@ function TypographyPage() {
       description="The seven-level type scale shared by every Spiral component."
     >
       <ShowcaseCard
-        title="Scale"
-        description="Display through caption, each with its own line height."
+        title="Levels × content"
+        description="Display through caption, with text and tabular numeric content."
         span="full"
         align="start"
       >
-        <div className="studio-typography-specimen">
-          {TYPOGRAPHY_LEVELS.map((level) => (
-            <div key={level} className="studio-typography-row">
-              <span className="studio-kicker">{level}</span>
-              <Typography level={level}>
+        <VariantMatrix
+          caption="Typography — level against content mode."
+          columns={["text", "number"]}
+          minWidth={520}
+          rows={TYPOGRAPHY_LEVELS.map((level) => ({
+            label: level,
+            cells: [
+              <Typography key="text" level={level} content="text">
                 The quick brown fox jumps over the lazy dog.
-              </Typography>
-            </div>
-          ))}
-        </div>
+              </Typography>,
+              <Typography key="number" level={level} content="number">
+                1234567890
+              </Typography>,
+            ],
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Content modes"
-        description="Numeric content uses tabular figures; white tone inverts on dark surfaces."
+        title="White tone on a dark surface"
+        description="The same scale inverted for dark fixtures."
+        span="full"
         align="start"
       >
-        <div className="studio-stack studio-fill">
-          <div className="studio-typography-pair">
-            <Typography level="text" content="text">
-              Text · 1234567890
-            </Typography>
-            <Typography level="text" content="number">
-              Number · 1234567890
-            </Typography>
-          </div>
-          <div className="studio-typography-inverse">
-            <Typography level="headline2" tone="white">
-              White tone on an inverted surface
-            </Typography>
-            <Typography level="caption" tone="white">
-              Captions inherit the same tone.
-            </Typography>
-          </div>
-        </div>
+        <VariantMatrix
+          caption="Typography — white tone against content mode on a dark surface."
+          columns={["text", "number"]}
+          minWidth={520}
+          rows={TYPOGRAPHY_LEVELS.map((level) => ({
+            label: level,
+            cells: [
+              <div key="text" className="studio-matrix__surface">
+                <Typography level={level} content="text" tone="white">
+                  Light text on a dark surface.
+                </Typography>
+              </div>,
+              <div key="number" className="studio-matrix__surface">
+                <Typography level={level} content="number" tone="white">
+                  1234567890
+                </Typography>
+              </div>,
+            ],
+          }))}
+        />
       </ShowcaseCard>
     </PageShell>
   );

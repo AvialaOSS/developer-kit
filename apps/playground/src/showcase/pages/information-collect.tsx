@@ -1,13 +1,10 @@
 import {
   DirectionArrowRight,
   GeneralSetting,
-  TimeAndDateClock,
-  TimeAndDateDate,
   UsersUser,
 } from "@aviala-design/icons";
 import {
   Badge,
-  Button,
   CascaderField,
   Checkbox,
   CheckboxGroup,
@@ -42,7 +39,6 @@ import {
   Upload,
   useTheme,
   type DateRange,
-  type TimePickerValue,
 } from "@aviala-design/spiral";
 import { FormField } from "@aviala-design/spiral/form";
 import { useId, useState } from "react";
@@ -51,6 +47,7 @@ import {
   regionCascaderOptions,
 } from "../../cascader-demo-data";
 import { FormValidationDemo } from "../../FormValidationDemo";
+import { VariantMatrix } from "../VariantMatrix";
 import { ShowcaseCard } from "../ShowcaseCard";
 import { PageShell } from "./PageShell";
 
@@ -71,14 +68,575 @@ const MINUTES = Array.from({ length: 60 }, (_, index) =>
 );
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 
-function CascaderPage() {
-  const [region, setRegion] = useState<string[]>(["cn", "gd", "sz", "ns"]);
-  const [category, setCategory] = useState<string[]>([
-    "digital",
-    "phones",
-    "flagship",
-  ]);
+type FormSize = "regular" | "big";
 
+/* ---------- shared samples ---------- */
+
+function TeamSelectSample({
+  size = "regular",
+  allRound,
+  error,
+  disabled,
+  valueText = "Design",
+}: {
+  size?: FormSize;
+  allRound?: boolean;
+  error?: boolean;
+  disabled?: boolean;
+  valueText?: string;
+}) {
+  return (
+    <Select defaultValue="design" disabled={disabled}>
+      <SelectTrigger
+        size={size}
+        allRound={allRound}
+        error={error}
+        placeholder="Select team"
+        valueText={valueText}
+        className="studio-matrix__full"
+      />
+      <SelectContent>
+        <SelectItemGroup>
+          <SelectItem value="design">Design</SelectItem>
+          <SelectItem value="engineering">Engineering</SelectItem>
+          <SelectItem value="research">Research</SelectItem>
+        </SelectItemGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+function RichSelectSample() {
+  return (
+    <Select defaultValue="us">
+      <SelectTrigger
+        placeholder="Country"
+        valueText="United States"
+        leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+        className="studio-matrix__full"
+      />
+      <SelectContent>
+        <SelectItemGroup label="Regions" showDivider>
+          <SelectItem value="us">United States</SelectItem>
+          <SelectItem value="uk">United Kingdom</SelectItem>
+          <SelectSubItem itemFunction="action">
+            More regions
+            <SelectSubMenu>
+              <SelectItemGroup>
+                <SelectItem value="ca">Canada</SelectItem>
+                <SelectItem value="au">Australia</SelectItem>
+                <SelectItem value="nz">New Zealand</SelectItem>
+              </SelectItemGroup>
+            </SelectSubMenu>
+          </SelectSubItem>
+        </SelectItemGroup>
+        <SelectItemGroup label="Other">
+          <SelectItem value="jp">Japan</SelectItem>
+          <SelectItem value="de">Germany</SelectItem>
+        </SelectItemGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+function PeopleSelectSample() {
+  return (
+    <Select defaultValue="alex">
+      <SelectTrigger
+        placeholder="Assign to"
+        valueText="Alex Chen"
+        className="studio-matrix__full"
+      />
+      <SelectContent>
+        <SelectItemGroup>
+          <SelectItemPeople value="alex" subtitle="Design lead" itemFunction="radio">
+            Alex Chen
+          </SelectItemPeople>
+          <SelectItemPeople
+            value="sam"
+            subtitle="Frontend"
+            itemFunction="form-radio"
+          >
+            Sam Rivera
+          </SelectItemPeople>
+          <SelectItemPeople value="jordan" subtitle="Research" itemFunction="action">
+            Jordan Lee
+          </SelectItemPeople>
+        </SelectItemGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+function TitleSelectSample() {
+  return (
+    <Select defaultValue="design">
+      <SelectTrigger
+        placeholder="Section"
+        valueText="Design"
+        className="studio-matrix__full"
+      />
+      <SelectContent>
+        <SelectItemGroup label="Teams">
+          <SelectItem
+            value="design"
+            layout="title"
+            showLeftIcon
+            leftIcon={<GeneralSetting aria-hidden />}
+          >
+            Design
+          </SelectItem>
+          <SelectItem
+            value="engineering"
+            layout="title"
+            showLeftIcon
+            leftIcon={<GeneralSetting aria-hidden />}
+          >
+            Engineering
+          </SelectItem>
+        </SelectItemGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+function RegionCascaderSample({
+  size = "regular",
+  allRound,
+  error,
+  disabled,
+  changeOnSelect,
+}: {
+  size?: FormSize;
+  allRound?: boolean;
+  error?: boolean;
+  disabled?: boolean;
+  changeOnSelect?: boolean;
+}) {
+  return (
+    <CascaderField
+      options={regionCascaderOptions}
+      defaultValue={["cn", "gd", "sz", "ns"]}
+      size={size}
+      allRound={allRound}
+      error={error}
+      disabled={disabled}
+      changeOnSelect={changeOnSelect}
+      placeholder="Select region"
+      className="studio-matrix__full"
+    />
+  );
+}
+
+function TeamMultiSelectSample({
+  size = "regular",
+  allRound,
+  error,
+  disabled,
+  value = ["design"],
+}: {
+  size?: FormSize;
+  allRound?: boolean;
+  error?: boolean;
+  disabled?: boolean;
+  value?: readonly string[];
+}) {
+  return (
+    <MultiSelect
+      options={TEAM_OPTIONS}
+      defaultValue={value}
+      size={size}
+      allRound={allRound}
+      error={error}
+      disabled={disabled}
+      placeholder="Select teams"
+      aria-label="Teams"
+      className="studio-matrix__full"
+    />
+  );
+}
+
+function CheckboxSample({
+  size = "default",
+  round,
+  disabled,
+  state = "unchecked",
+  label,
+}: {
+  size?: "default" | "huge";
+  round?: boolean;
+  disabled?: boolean;
+  state?: "unchecked" | "checked" | "indeterminate";
+  label: string;
+}) {
+  const id = useId();
+  return (
+    <span className="studio-matrix__row studio-matrix__row--nowrap">
+      <Checkbox
+        id={id}
+        size={size}
+        round={round}
+        disabled={disabled}
+        defaultChecked={
+          state === "checked"
+            ? true
+            : state === "indeterminate"
+              ? "indeterminate"
+              : undefined
+        }
+      />
+      <Label htmlFor={id}>{label}</Label>
+    </span>
+  );
+}
+
+function RadioSample({
+  variant = "normal",
+  direction = "vertical",
+  disabled,
+  readOnly,
+}: {
+  variant?: "normal" | "card";
+  direction?: "vertical" | "horizontal";
+  disabled?: boolean;
+  readOnly?: boolean;
+}) {
+  const id = useId();
+  return (
+    <RadioGroup
+      defaultValue="a"
+      direction={direction}
+      disabled={disabled}
+      readOnly={readOnly}
+    >
+      <RadioInput
+        id={`${id}-a`}
+        value="a"
+        title="Option A"
+        description="First choice"
+        variant={variant}
+      />
+      <RadioInput
+        id={`${id}-b`}
+        value="b"
+        title="Option B"
+        description="Second choice"
+        variant={variant}
+      />
+      <RadioInput
+        id={`${id}-c`}
+        value="c"
+        title="Option C"
+        description="Third choice"
+        variant={variant}
+      />
+    </RadioGroup>
+  );
+}
+
+function SliderSample({
+  size = "default",
+  range,
+  tooltip,
+  disabled,
+  readOnly,
+  vertical,
+}: {
+  size?: "default" | "big";
+  range?: boolean;
+  tooltip?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  vertical?: boolean;
+}) {
+  return (
+    <Slider
+      aria-label="Slider sample"
+      size={size}
+      type={range ? "range" : "default"}
+      defaultValue={range ? [25, 75] : [50]}
+      showValueTooltip={tooltip}
+      disabled={disabled}
+      readOnly={readOnly}
+      orientation={vertical ? "vertical" : undefined}
+      style={vertical ? { height: 120 } : undefined}
+      className={vertical ? undefined : "studio-matrix__full"}
+    />
+  );
+}
+
+function RateSample({
+  size = "default",
+  allowHalf,
+  disabled,
+  readOnly,
+  type = "star",
+  allowClear,
+}: {
+  size?: "default" | "small" | "big";
+  allowHalf?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  type?: "star" | "like";
+  allowClear?: boolean;
+}) {
+  return (
+    <Rate
+      size={size}
+      type={type}
+      defaultValue={allowHalf ? 3.5 : 3}
+      allowHalf={allowHalf}
+      disabled={disabled}
+      readOnly={readOnly}
+      allowClear={allowClear}
+    />
+  );
+}
+
+function DateSample({
+  size = "regular",
+  mode = "single",
+  enableTime = false,
+  disabled,
+  error,
+  allRound,
+}: {
+  size?: FormSize;
+  mode?: "single" | "range";
+  enableTime?: boolean;
+  disabled?: boolean;
+  error?: boolean;
+  allRound?: boolean;
+}) {
+  const [single, setSingle] = useState<Date | undefined>(
+    () => new Date(2026, 11, 12)
+  );
+  const [range, setRange] = useState<DateRange>(() => ({
+    from: new Date(2026, 11, 1),
+    to: new Date(2026, 11, 15),
+  }));
+
+  // DatePickerFieldProps carries the native input `defaultValue` type, so an
+  // uncontrolled value cannot be typed as Date. Drive the sample with `value`.
+  const handleValueChange = (next: Date | DateRange | undefined) => {
+    if (mode === "range") {
+      setRange((next as DateRange | undefined) ?? {});
+    } else {
+      setSingle(next as Date | undefined);
+    }
+  };
+
+  return (
+    <DatePickerField
+      mode={mode}
+      size={size}
+      enableTime={enableTime}
+      disabled={disabled}
+      error={error}
+      allRound={allRound}
+      value={mode === "range" ? range : single}
+      onValueChange={handleValueChange}
+      className="studio-matrix__full"
+    />
+  );
+}
+
+function TimeSample({
+  size = "regular",
+  showSeconds,
+  disabled,
+  error,
+  allRound,
+}: {
+  size?: FormSize;
+  showSeconds?: boolean;
+  disabled?: boolean;
+  error?: boolean;
+  allRound?: boolean;
+}) {
+  return (
+    <TimePickerField
+      size={size}
+      showSeconds={showSeconds}
+      disabled={disabled}
+      error={error}
+      allRound={allRound}
+      defaultValue={
+        showSeconds
+          ? { hours: 16, minutes: 45, seconds: 20 }
+          : { hours: 9, minutes: 30 }
+      }
+      className="studio-matrix__full"
+    />
+  );
+}
+
+function WheelSample({
+  loop,
+  variant = "time",
+}: {
+  loop?: boolean;
+  variant?: "time" | "size";
+}) {
+  const [hour, setHour] = useState("09");
+  const [minute, setMinute] = useState("30");
+  const [size, setSize] = useState<(typeof SIZES)[number]>("M");
+
+  return (
+    <div className="studio-scroll-picker-shell">
+      <ScrollPicker>
+        {variant === "time" ? (
+          <>
+            <ScrollPickerColumn
+              aria-label="Hours"
+              values={HOURS}
+              value={hour}
+              onChange={setHour}
+              loop={loop}
+            />
+            <ScrollPickerColumn
+              aria-label="Minutes"
+              values={MINUTES}
+              value={minute}
+              onChange={setMinute}
+              loop={loop}
+            />
+          </>
+        ) : (
+          <ScrollPickerColumn
+            aria-label="Size"
+            values={SIZES}
+            value={size}
+            onChange={setSize}
+            loop={loop}
+          />
+        )}
+      </ScrollPicker>
+    </div>
+  );
+}
+
+function UploadSample({
+  variant = "default",
+  disabled,
+  multiple,
+}: {
+  variant?: "default" | "large";
+  disabled?: boolean;
+  multiple?: boolean;
+}) {
+  return variant === "large" ? (
+    <Upload
+      style="large"
+      title="Drop files here"
+      description="PNG, JPG or SVG up to 10 MB"
+      multiple={multiple}
+      disabled={disabled}
+    />
+  ) : (
+    <Upload label="Upload file" multiple={multiple} disabled={disabled} />
+  );
+}
+
+function ColorSample({
+  fluid,
+  defaultValue,
+}: {
+  fluid?: boolean;
+  defaultValue: string;
+}) {
+  return (
+    <ColorPicker defaultValue={defaultValue}>
+      <ColorPickerTrigger
+        className={
+          fluid ? "studio-color-trigger--fluid" : "studio-color-trigger"
+        }
+      />
+      <ColorPickerContent showEyedropper showPresets />
+    </ColorPicker>
+  );
+}
+
+type FieldExtras = {
+  error?: string;
+  required?: boolean;
+  description?: string;
+};
+
+function FieldInput({ error, required, description }: FieldExtras) {
+  const id = useId();
+  return (
+    <FormField
+      label="Email"
+      htmlFor={id}
+      required={required}
+      error={error}
+      description={description}
+    >
+      <Input
+        id={id}
+        type="email"
+        placeholder="you@example.com"
+        error={Boolean(error)}
+        leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+      />
+    </FormField>
+  );
+}
+
+function FieldSelect({ error, required, description }: FieldExtras) {
+  const id = useId();
+  return (
+    <FormField
+      label="Plan"
+      htmlFor={id}
+      required={required}
+      error={error}
+      description={description}
+    >
+      <Select defaultValue="pro">
+        <SelectTrigger
+          id={id}
+          placeholder="Choose a plan"
+          valueText="Pro"
+          error={Boolean(error)}
+          className="studio-matrix__full"
+        />
+        <SelectContent>
+          <SelectItemGroup>
+            <SelectItem value="free">Free</SelectItem>
+            <SelectItem value="pro">Pro</SelectItem>
+            <SelectItem value="team">Team</SelectItem>
+          </SelectItemGroup>
+        </SelectContent>
+      </Select>
+    </FormField>
+  );
+}
+
+function FieldTextarea({ error, required, description }: FieldExtras) {
+  const id = useId();
+  return (
+    <FormField
+      label="Notes"
+      htmlFor={id}
+      required={required}
+      error={error}
+      description={description}
+    >
+      <Textarea
+        id={id}
+        rows={3}
+        placeholder="Write a short note"
+        error={Boolean(error)}
+      />
+    </FormField>
+  );
+}
+
+/* ---------- pages ---------- */
+
+function CascaderPage() {
   return (
     <PageShell
       kicker={KICKER}
@@ -88,53 +646,89 @@ function CascaderPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Region tree"
-        description="Four levels, mixed English and Chinese labels."
+        title="Sizes × states"
+        description="Regular and big triggers with rounded, error, disabled and change-on-select variants."
+        span="full"
         align="start"
       >
-        <div className="studio-picker-stack">
-          <div className="studio-field">
-            <span className="studio-kicker">Region</span>
-            <CascaderField
-              options={regionCascaderOptions}
-              value={region}
-              onValueChange={setRegion}
-              placeholder="Select region"
-              leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
-              className="studio-fill"
-            />
-          </div>
-          <p className="studio-note">Selected path: {region.join(" / ")}</p>
-        </div>
+        <VariantMatrix
+          caption="Cascader — size against trigger state."
+          columns={["regular", "big"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "default",
+              hint: "leaf-only commit",
+              cells: (["regular", "big"] as const).map((size) => (
+                <RegionCascaderSample
+                  key={size}
+                  size={size}
+                  changeOnSelect={false}
+                />
+              )),
+            },
+            {
+              label: "allRound",
+              cells: (["regular", "big"] as const).map((size) => (
+                <RegionCascaderSample key={size} size={size} allRound />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <RegionCascaderSample key={size} size={size} error />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <RegionCascaderSample key={size} size={size} disabled />
+              )),
+            },
+            {
+              label: "changeOnSelect",
+              hint: "commits every level",
+              cells: (["regular", "big"] as const).map((size) => (
+                <RegionCascaderSample key={size} size={size} changeOnSelect />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Category tree"
-        description="Many siblings per level, with change-on-select."
+        title="Rich option trees"
+        description="A four-level region tree and a wide category tree."
+        span="full"
         align="start"
       >
-        <div className="studio-picker-stack">
-          <div className="studio-field">
-            <span className="studio-kicker">Category</span>
-            <CascaderField
-              options={categoryCascaderOptions}
-              value={category}
-              onValueChange={setCategory}
-              placeholder="Select category"
-              changeOnSelect
-              className="studio-fill"
-            />
-          </div>
-          <p className="studio-note">Selected path: {category.join(" / ")}</p>
-        </div>
+        <VariantMatrix
+          caption="Cascader — option tree shapes."
+          columns={["region tree", "category tree"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "four levels",
+              cells: [
+                <RegionCascaderSample key="region" />,
+                <CascaderField
+                  key="category"
+                  options={categoryCascaderOptions}
+                  defaultValue={["digital", "phones", "flagship"]}
+                  placeholder="Select category"
+                  changeOnSelect
+                  className="studio-matrix__full"
+                />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function CheckboxPage() {
-  const id = useId();
-
   return (
     <PageShell
       kicker={KICKER}
@@ -144,62 +738,124 @@ function CheckboxPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="States"
-        description="Checked, unchecked, mixed, round, huge and disabled."
+        title="Sizes × states"
+        description="Default and huge boxes across unchecked, checked, mixed, round and disabled."
+        span="full"
+        align="start"
       >
-        <div className="studio-choice-grid">
-          <div className="studio-choice">
-            <Checkbox id={`${id}-cb-default`} defaultChecked />
-            <Label htmlFor={`${id}-cb-default`}>Checked</Label>
-          </div>
-          <div className="studio-choice">
-            <Checkbox id={`${id}-cb-empty`} />
-            <Label htmlFor={`${id}-cb-empty`}>Unchecked</Label>
-          </div>
-          <div className="studio-choice">
-            <Checkbox id={`${id}-cb-mixed`} defaultChecked="indeterminate" />
-            <Label htmlFor={`${id}-cb-mixed`}>Mixed</Label>
-          </div>
-          <div className="studio-choice">
-            <Checkbox id={`${id}-cb-round`} round defaultChecked />
-            <Label htmlFor={`${id}-cb-round`}>Round</Label>
-          </div>
-          <div className="studio-choice">
-            <Checkbox id={`${id}-cb-huge`} size="huge" defaultChecked />
-            <Label htmlFor={`${id}-cb-huge`}>Huge</Label>
-          </div>
-          <div className="studio-choice">
-            <Checkbox id={`${id}-cb-disabled`} disabled defaultChecked />
-            <Label htmlFor={`${id}-cb-disabled`}>Disabled</Label>
-          </div>
-        </div>
+        <VariantMatrix
+          caption="Checkbox — size against checked state."
+          columns={["default", "huge"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "unchecked",
+              cells: [
+                <CheckboxSample key="default" label="Unchecked" />,
+                <CheckboxSample key="huge" size="huge" label="Unchecked" />,
+              ],
+            },
+            {
+              label: "checked",
+              cells: [
+                <CheckboxSample key="default" state="checked" label="Checked" />,
+                <CheckboxSample
+                  key="huge"
+                  size="huge"
+                  state="checked"
+                  label="Checked"
+                />,
+              ],
+            },
+            {
+              label: "indeterminate",
+              cells: [
+                <CheckboxSample key="default" state="indeterminate" label="Mixed" />,
+                <CheckboxSample
+                  key="huge"
+                  size="huge"
+                  state="indeterminate"
+                  label="Mixed"
+                />,
+              ],
+            },
+            {
+              label: "round",
+              cells: [
+                <CheckboxSample key="default" round state="checked" label="Round" />,
+                <CheckboxSample
+                  key="huge"
+                  size="huge"
+                  round
+                  state="checked"
+                  label="Round"
+                />,
+              ],
+            },
+            {
+              label: "disabled · checked",
+              cells: [
+                <CheckboxSample
+                  key="default"
+                  disabled
+                  state="checked"
+                  label="Disabled"
+                />,
+                <CheckboxSample
+                  key="huge"
+                  size="huge"
+                  disabled
+                  state="checked"
+                  label="Disabled"
+                />,
+              ],
+            },
+            {
+              label: "disabled · unchecked",
+              cells: [
+                <CheckboxSample key="default" disabled label="Disabled" />,
+                <CheckboxSample
+                  key="huge"
+                  size="huge"
+                  disabled
+                  label="Disabled"
+                />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Groups & rows"
-        description="Vertical groups plus icon-led checkbox rows."
+        description="A horizontal group plus icon-led checkbox rows."
+        span="full"
         align="start"
       >
         <div className="studio-stack studio-fill">
-          <CheckboxGroup defaultValue={["activity"]} className="studio-choice-grid">
+          <CheckboxGroup direction="horizontal" className="studio-choice-grid">
             <div className="studio-choice">
-              <Checkbox id={`${id}-grp-activity`} value="activity" />
-              <Label htmlFor={`${id}-grp-activity`}>Activity</Label>
+              <Checkbox id="cb-group-activity" value="activity" defaultChecked />
+              <Label htmlFor="cb-group-activity">Activity</Label>
             </div>
             <div className="studio-choice">
-              <Checkbox id={`${id}-grp-email`} value="email" />
-              <Label htmlFor={`${id}-grp-email`}>Email</Label>
+              <Checkbox id="cb-group-email" value="email" />
+              <Label htmlFor="cb-group-email">Email</Label>
+            </div>
+            <div className="studio-choice">
+              <Checkbox id="cb-group-push" value="push" />
+              <Label htmlFor="cb-group-push">Push</Label>
             </div>
           </CheckboxGroup>
           <CheckboxInput
-            id={`${id}-row-design`}
+            id="cb-row-design"
             title="Design updates"
             description="Weekly notes from the design team"
             icon={<GeneralSetting aria-hidden />}
             defaultChecked
           />
           <CheckboxInput
-            id={`${id}-row-people`}
+            id="cb-row-people"
             title="New members"
             description="When someone joins the workspace"
             icon={<UsersUser aria-hidden />}
@@ -212,7 +868,6 @@ function CheckboxPage() {
 
 function ColorPickerPage() {
   const { primaryColor } = useTheme();
-  const [accent, setAccent] = useState(primaryColor);
 
   return (
     <PageShell
@@ -223,46 +878,38 @@ function ColorPickerPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Themed panel"
-        description="Pick a color and watch the value update live."
+        title="Triggers"
+        description="Default and fluid triggers over theme and custom starting values."
+        span="full"
+        align="start"
       >
-        <div className="studio-color-demo studio-color-demo--centered">
-          <ColorPicker value={accent} onChange={setAccent}>
-            <ColorPickerTrigger className="studio-color-trigger" />
-            <ColorPickerContent />
-          </ColorPicker>
-          <p className="studio-color-value">{accent}</p>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Fluid trigger"
-        description="A full-width trigger for form rows and settings."
-      >
-        <div className="studio-color-demo">
-          <ColorPicker defaultValue={primaryColor}>
-            <ColorPickerTrigger className="studio-color-trigger--fluid" />
-            <ColorPickerContent />
-          </ColorPicker>
-          <p className="studio-note">
-            Trigger inherits the input focus ring and size tokens.
-          </p>
-        </div>
+        <VariantMatrix
+          caption="ColorPicker — trigger width against starting value."
+          columns={["default trigger", "fluid trigger"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "theme color",
+              cells: [
+                <ColorSample key="default" defaultValue={primaryColor} />,
+                <ColorSample key="fluid" fluid defaultValue={primaryColor} />,
+              ],
+            },
+            {
+              label: "custom color",
+              cells: [
+                <ColorSample key="default" defaultValue="rebeccapurple" />,
+                <ColorSample key="fluid" fluid defaultValue="steelblue" />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function DatePickerPage() {
-  const [date, setDate] = useState<Date | undefined>(new Date(2026, 11, 12));
-  const [range, setRange] = useState<DateRange>({
-    from: new Date(2026, 11, 1),
-    to: new Date(2026, 11, 15),
-  });
-  const [dateTime, setDateTime] = useState<Date | undefined>(
-    new Date(2026, 11, 12, 14, 30)
-  );
-
   return (
     <PageShell
       kicker={KICKER}
@@ -272,78 +919,82 @@ function DatePickerPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Modes"
-        description="Single, range and date + time."
+        title="Modes × sizes"
+        description="Single, range and date-time fields at both sizes."
         span="full"
         align="start"
       >
-        <div className="studio-picker-grid">
-          <div className="studio-field">
-            <span className="studio-kicker">Single</span>
-            <DatePickerField
-              mode="single"
-              value={date}
-              onValueChange={setDate}
-              leftIcon={<TimeAndDateDate width={14} height={14} aria-hidden />}
-              className="studio-fill"
-            />
-          </div>
-          <div className="studio-field">
-            <span className="studio-kicker">Range</span>
-            <DatePickerField
-              mode="range"
-              value={range}
-              onValueChange={setRange}
-              className="studio-fill"
-            />
-          </div>
-          <div className="studio-field">
-            <span className="studio-kicker">Date + time</span>
-            <DatePickerField
-              mode="single"
-              enableTime
-              value={dateTime}
-              onValueChange={setDateTime}
-              leftIcon={<TimeAndDateClock width={14} height={14} aria-hidden />}
-              className="studio-fill"
-            />
-          </div>
-        </div>
+        <VariantMatrix
+          caption="DatePicker — mode against size."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "single",
+              cells: (["regular", "big"] as const).map((size) => (
+                <DateSample key={size} size={size} mode="single" />
+              )),
+            },
+            {
+              label: "single + time",
+              hint: "enableTime",
+              cells: (["regular", "big"] as const).map((size) => (
+                <DateSample key={size} size={size} mode="single" enableTime />
+              )),
+            },
+            {
+              label: "range",
+              cells: (["regular", "big"] as const).map((size) => (
+                <DateSample key={size} size={size} mode="range" />
+              )),
+            },
+            {
+              label: "range + time",
+              cells: (["regular", "big"] as const).map((size) => (
+                <DateSample key={size} size={size} mode="range" enableTime />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Field states"
-        description="Sizes, disabled and error states share the input shell."
+        description="Disabled, error and all-round shells at both sizes."
+        span="full"
         align="start"
       >
-        <div className="studio-picker-stack">
-          <DatePickerField
-            mode="single"
-            size="big"
-            placeholder="Big field"
-            className="studio-fill"
-          />
-          <DatePickerField
-            mode="single"
-            disabled
-            placeholder="Disabled field"
-            className="studio-fill"
-          />
-          <DatePickerField
-            mode="single"
-            error
-            placeholder="Error field"
-            className="studio-fill"
-          />
-        </div>
+        <VariantMatrix
+          caption="DatePicker — field state against size."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <DateSample key={size} size={size} disabled />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <DateSample key={size} size={size} error />
+              )),
+            },
+            {
+              label: "allRound",
+              cells: (["regular", "big"] as const).map((size) => (
+                <DateSample key={size} size={size} allRound />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function FormFieldPage() {
-  const id = useId();
-
   return (
     <PageShell
       kicker={KICKER}
@@ -353,43 +1004,58 @@ function FormFieldPage() {
     >
       <ShowcaseCard
         title="Field anatomy"
-        description="Label, description and a control with a shared focus language."
+        description="Default, error, required and description states across three controls."
+        span="full"
         align="start"
       >
-        <div className="studio-stack studio-fill">
-          <FormField
-            label="Email"
-            htmlFor={`${id}-email`}
-            description="We never share your email."
-          >
-            <Input
-              id={`${id}-email`}
-              type="email"
-              placeholder="you@example.com"
-              leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
-            />
-          </FormField>
-          <FormField
-            label="Plan"
-            htmlFor={`${id}-plan`}
-            description="You can change this later."
-          >
-            <Select defaultValue="pro">
-              <SelectTrigger
-                id={`${id}-plan`}
-                placeholder="Choose a plan"
-                className="studio-fill"
-              />
-              <SelectContent>
-                <SelectItemGroup>
-                  <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="pro">Pro</SelectItem>
-                  <SelectItem value="team">Team</SelectItem>
-                </SelectItemGroup>
-              </SelectContent>
-            </Select>
-          </FormField>
-        </div>
+        <VariantMatrix
+          caption="FormField — control type against field state."
+          columns={["input", "select", "textarea"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "default",
+              cells: [
+                <FieldInput key="input" />,
+                <FieldSelect key="select" />,
+                <FieldTextarea key="textarea" />,
+              ],
+            },
+            {
+              label: "error",
+              cells: [
+                <FieldInput key="input" error="Enter a valid email address" />,
+                <FieldSelect key="select" error="Choose a plan to continue" />,
+                <FieldTextarea key="textarea" error="Notes are required" />,
+              ],
+            },
+            {
+              label: "required",
+              cells: [
+                <FieldInput key="input" required />,
+                <FieldSelect key="select" required />,
+                <FieldTextarea key="textarea" required />,
+              ],
+            },
+            {
+              label: "description",
+              cells: [
+                <FieldInput
+                  key="input"
+                  description="We never share your email."
+                />,
+                <FieldSelect
+                  key="select"
+                  description="You can change this later."
+                />,
+                <FieldTextarea
+                  key="textarea"
+                  description="Visible to your teammates."
+                />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
@@ -416,46 +1082,113 @@ function InputPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Sizes & slots"
-        description="Regular and big sizes with leading, trailing and badge slots."
+        title="Sizes × slots"
+        description="Regular and big inputs with leading, trailing and badge slots."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <Input
-            placeholder="Regular input"
-            leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
-          />
-          <Input
-            size="big"
-            placeholder="Big input"
-            rightIcon={<DirectionArrowRight width={14} height={14} aria-hidden />}
-          />
-          <Input
-            placeholder="With badge"
-            leftBadge="New"
-            rightBadge={<Badge style="success">Live</Badge>}
-          />
-        </div>
+        <VariantMatrix
+          caption="Input — size against slot composition."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "default",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input key={size} size={size} placeholder="Placeholder" />
+              )),
+            },
+            {
+              label: "filled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input key={size} size={size} defaultValue="Filled value" />
+              )),
+            },
+            {
+              label: "leftIcon",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input
+                  key={size}
+                  size={size}
+                  placeholder="Search"
+                  leftIcon={
+                    <GeneralSetting width={14} height={14} aria-hidden />
+                  }
+                />
+              )),
+            },
+            {
+              label: "rightIcon",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input
+                  key={size}
+                  size={size}
+                  placeholder="Continue"
+                  rightIcon={
+                    <DirectionArrowRight width={14} height={14} aria-hidden />
+                  }
+                />
+              )),
+            },
+            {
+              label: "badges",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input
+                  key={size}
+                  size={size}
+                  placeholder="With badges"
+                  leftBadge="New"
+                  rightBadge={<Badge style="success">Live</Badge>}
+                />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="States"
-        description="Filled, rounded, error and disabled."
+        description="Rounded, error, disabled and read-only shells."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <Input defaultValue="Filled value" />
-          <Input defaultValue="Rounded" allRound />
-          <Input defaultValue="Invalid" error />
-          <Input defaultValue="Disabled" disabled />
-        </div>
+        <VariantMatrix
+          caption="Input — state against size."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "allRound",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input key={size} size={size} allRound defaultValue="Rounded" />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input key={size} size={size} error defaultValue="Invalid" />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input key={size} size={size} disabled defaultValue="Disabled" />
+              )),
+            },
+            {
+              label: "readOnly",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Input key={size} size={size} readOnly defaultValue="Read only" />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function NumberInputPage() {
-  const [quantity, setQuantity] = useState<number | null>(3);
-  const [price, setPrice] = useState<number | null>(19.99);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -465,57 +1198,105 @@ function NumberInputPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Steppers"
-        description="Use the arrows, the wheel or the keyboard to change the value."
+        title="Sizes × styles"
+        description="Default and monospaced figures with and without steppers."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <div className="studio-field">
-            <span className="studio-kicker">Quantity</span>
-            <NumberInput
-              value={quantity ?? ""}
-              onValueChange={setQuantity}
-              min={1}
-              max={12}
-              step={1}
-              leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
-            />
-          </div>
-          <div className="studio-field">
-            <span className="studio-kicker">Price</span>
-            <NumberInput
-              value={price ?? ""}
-              onValueChange={setPrice}
-              min={0}
-              max={999}
-              step={0.5}
-              inputStyle="monospaced"
-              rightBadge="USD"
-            />
-          </div>
-          <p className="studio-note">
-            Quantity {quantity ?? "—"} · Price {price ?? "—"}
-          </p>
-        </div>
+        <VariantMatrix
+          caption="NumberInput — size against numeric style."
+          columns={["regular", "big"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "default",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput key={size} size={size} defaultValue={7} />
+              )),
+            },
+            {
+              label: "monospaced",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput
+                  key={size}
+                  size={size}
+                  defaultValue={19.99}
+                  inputStyle="monospaced"
+                />
+              )),
+            },
+            {
+              label: "no controls",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput
+                  key={size}
+                  size={size}
+                  defaultValue={42}
+                  showControls={false}
+                />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Styles & states"
-        description="Without controls, big and disabled."
+        title="States & slots"
+        description="Rounded, error, disabled, icons and currency badges."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <NumberInput defaultValue={7} showControls={false} />
-          <NumberInput defaultValue={42} size="big" />
-          <NumberInput defaultValue={3} disabled />
-          <NumberInput defaultValue={-4} error />
-        </div>
+        <VariantMatrix
+          caption="NumberInput — state against size."
+          columns={["regular", "big"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "allRound",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput key={size} size={size} allRound defaultValue={3} />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput key={size} size={size} error defaultValue={-4} />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput key={size} size={size} disabled defaultValue={3} />
+              )),
+            },
+            {
+              label: "readOnly",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput key={size} size={size} readOnly defaultValue={12} />
+              )),
+            },
+            {
+              label: "leftIcon + badge",
+              cells: (["regular", "big"] as const).map((size) => (
+                <NumberInput
+                  key={size}
+                  size={size}
+                  defaultValue={3}
+                  leftIcon={
+                    <GeneralSetting width={14} height={14} aria-hidden />
+                  }
+                  rightBadge="USD"
+                />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function RadioGroupPage() {
-  const id = useId();
-
   return (
     <PageShell
       kicker={KICKER}
@@ -525,69 +1306,52 @@ function RadioGroupPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Standard rows"
-        description="Vertical radio rows with title and description."
+        title="Variants × direction"
+        description="Normal rows and cards in vertical and horizontal groups, plus disabled."
+        span="full"
         align="start"
       >
-        <RadioGroup
-          defaultValue="pro"
-          direction="vertical"
-          className="studio-fill"
-        >
-          <RadioInput
-            value="free"
-            id={`${id}-plan-free`}
-            title="Free"
-            description="Basic components"
-          />
-          <RadioInput
-            value="pro"
-            id={`${id}-plan-pro`}
-            title="Pro"
-            description="Everything in Spiral"
-          />
-          <RadioInput
-            value="team"
-            id={`${id}-plan-team`}
-            title="Team"
-            description="Shared libraries and review"
-          />
-        </RadioGroup>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Cards"
-        description="The same radio group rendered as cards."
-        align="start"
-      >
-        <RadioGroup defaultValue="yearly" direction="vertical">
-          <RadioInput
-            value="monthly"
-            id={`${id}-plan-monthly`}
-            title="Monthly"
-            description="Pay as you go"
-            variant="card"
-            icon={<TimeAndDateDate aria-hidden />}
-          />
-          <RadioInput
-            value="yearly"
-            id={`${id}-plan-yearly`}
-            title="Yearly"
-            description="Save 20%"
-            variant="card"
-            icon={<DirectionArrowRight aria-hidden />}
-          />
-        </RadioGroup>
+        <VariantMatrix
+          caption="RadioGroup — input variant against group direction and state."
+          columns={["normal", "card"]}
+          minWidth={520}
+          rows={[
+            {
+              label: "vertical",
+              cells: [
+                <RadioSample key="normal" direction="vertical" />,
+                <RadioSample key="card" variant="card" direction="vertical" />,
+              ],
+            },
+            {
+              label: "horizontal",
+              cells: [
+                <RadioSample key="normal" direction="horizontal" />,
+                <RadioSample key="card" variant="card" direction="horizontal" />,
+              ],
+            },
+            {
+              label: "disabled",
+              cells: [
+                <RadioSample key="normal" disabled />,
+                <RadioSample key="card" variant="card" disabled />,
+              ],
+            },
+            {
+              label: "readOnly",
+              cells: [
+                <RadioSample key="normal" readOnly />,
+                <RadioSample key="card" variant="card" readOnly />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function ScrollPickerPage() {
-  const [hour, setHour] = useState("09");
-  const [minute, setMinute] = useState("30");
-  const [size, setSize] = useState<(typeof SIZES)[number]>("M");
-
   return (
     <PageShell
       kicker={KICKER}
@@ -597,46 +1361,32 @@ function ScrollPickerPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Time wheel"
-        description="Two looping columns. Scroll or use arrow keys."
+        title="Loop × content"
+        description="Looping and bounded columns for time and list data."
+        span="full"
+        align="start"
       >
-        <div className="studio-scroll-picker-shell">
-          <ScrollPicker>
-            <ScrollPickerColumn
-              aria-label="Hours"
-              values={HOURS}
-              value={hour}
-              onChange={setHour}
-            />
-            <ScrollPickerColumn
-              aria-label="Minutes"
-              values={MINUTES}
-              value={minute}
-              onChange={setMinute}
-            />
-          </ScrollPicker>
-          <p className="studio-mono">
-            {hour}:{minute}
-          </p>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Non-looping column"
-        description="loop={false} keeps the list bounded."
-      >
-        <div className="studio-scroll-picker-shell">
-          <ScrollPicker>
-            <ScrollPickerColumn
-              aria-label="Size"
-              values={SIZES}
-              value={size}
-              onChange={setSize}
-              loop={false}
-            />
-          </ScrollPicker>
-          <p className="studio-mono">Size {size}</p>
-        </div>
+        <VariantMatrix
+          caption="ScrollPicker — loop behaviour against column content."
+          columns={["looping", "bounded"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "time wheels",
+              cells: [
+                <WheelSample key="loop" loop variant="time" />,
+                <WheelSample key="bounded" loop={false} variant="time" />,
+              ],
+            },
+            {
+              label: "single column",
+              cells: [
+                <WheelSample key="loop" loop variant="size" />,
+                <WheelSample key="bounded" loop={false} variant="size" />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -652,113 +1402,89 @@ function SelectPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Grouped + submenu"
-        description="Sections, dividers and a nested flyout."
+        title="Sizes × states"
+        description="Regular and big triggers with rounded, error and disabled states."
         span="full"
         align="start"
       >
-        <div className="studio-picker-grid">
-          <div className="studio-field">
-            <span className="studio-kicker">Country</span>
-            <Select defaultValue="us">
-              <SelectTrigger
-                placeholder="Country"
-                leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
-                className="studio-fill"
-              />
-              <SelectContent>
-                <SelectItemGroup label="Regions" showDivider>
-                  <SelectItem value="us">United States</SelectItem>
-                  <SelectItem value="uk">United Kingdom</SelectItem>
-                  <SelectSubItem itemFunction="action">
-                    More regions
-                    <SelectSubMenu>
-                      <SelectItemGroup>
-                        <SelectItem value="ca">Canada</SelectItem>
-                        <SelectItem value="au">Australia</SelectItem>
-                        <SelectItem value="nz">New Zealand</SelectItem>
-                      </SelectItemGroup>
-                    </SelectSubMenu>
-                  </SelectSubItem>
-                </SelectItemGroup>
-                <SelectItemGroup label="Other">
-                  <SelectItem value="jp">Japan</SelectItem>
-                  <SelectItem value="de">Germany</SelectItem>
-                </SelectItemGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="studio-field">
-            <span className="studio-kicker">People</span>
-            <Select defaultValue="alex">
-              <SelectTrigger placeholder="Assign to" className="studio-fill" />
-              <SelectContent>
-                <SelectItemGroup>
-                  <SelectItemPeople
-                    value="alex"
-                    subtitle="Design lead"
-                    itemFunction="radio"
-                  >
-                    Alex Chen
-                  </SelectItemPeople>
-                  <SelectItemPeople
-                    value="sam"
-                    subtitle="Frontend"
-                    itemFunction="form-radio"
-                  >
-                    Sam Rivera
-                  </SelectItemPeople>
-                  <SelectItemPeople
-                    value="jordan"
-                    subtitle="Research"
-                    itemFunction="action"
-                  >
-                    Jordan Lee
-                  </SelectItemPeople>
-                </SelectItemGroup>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        <VariantMatrix
+          caption="Select — size against trigger state."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "default",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamSelectSample key={size} size={size} />
+              )),
+            },
+            {
+              label: "allRound",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamSelectSample key={size} size={size} allRound />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamSelectSample key={size} size={size} error />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamSelectSample key={size} size={size} disabled />
+              )),
+            },
+            {
+              label: "placeholder",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Select key={size}>
+                  <SelectTrigger
+                    size={size}
+                    placeholder="Choose a team"
+                    className="studio-matrix__full"
+                  />
+                  <SelectContent>
+                    <SelectItemGroup>
+                      <SelectItem value="design">Design</SelectItem>
+                      <SelectItem value="engineering">Engineering</SelectItem>
+                    </SelectItemGroup>
+                  </SelectContent>
+                </Select>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Sizes & states"
-        description="Regular, big, disabled and error triggers."
+        title="Rich content"
+        description="Grouped sections with a flyout submenu, people rows and title rows."
+        span="full"
         align="start"
       >
-        <div className="studio-picker-stack">
-          <Select defaultValue="design">
-            <SelectTrigger size="regular" className="studio-fill" />
-            <SelectContent>
-              <SelectItemGroup>
-                <SelectItem value="design">Design</SelectItem>
-                <SelectItem value="engineering">Engineering</SelectItem>
-              </SelectItemGroup>
-            </SelectContent>
-          </Select>
-          <Select>
-            <SelectTrigger size="big" placeholder="Big trigger" className="studio-fill" />
-            <SelectContent>
-              <SelectItemGroup>
-                <SelectItem value="one">One</SelectItem>
-                <SelectItem value="two">Two</SelectItem>
-              </SelectItemGroup>
-            </SelectContent>
-          </Select>
-          <Select disabled>
-            <SelectTrigger placeholder="Disabled" className="studio-fill" />
-          </Select>
-        </div>
+        <VariantMatrix
+          caption="Select — menu composition."
+          columns={["groups + submenu", "people", "title layout"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "menu item types",
+              cells: [
+                <RichSelectSample key="rich" />,
+                <PeopleSelectSample key="people" />,
+                <TitleSelectSample key="title" />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function MultiSelectPage() {
-  const [teams, setTeams] = useState<string[]>(["design", "research"]);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -768,62 +1494,59 @@ function MultiSelectPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Team picker"
-        description="Pick several teams; Backspace removes the last tag."
+        title="Sizes × states"
+        description="Regular and big fields with rounded, error, disabled and multi-tag content."
+        span="full"
         align="start"
       >
-        <div className="studio-picker-stack">
-          <MultiSelect
-            options={TEAM_OPTIONS}
-            value={teams}
-            onValueChange={setTeams}
-            placeholder="Select teams"
-            aria-label="Teams"
-            className="studio-fill"
-          />
-          <p className="studio-note">
-            {teams.length} selected · {teams.join(", ") || "none"}
-          </p>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Sizes & states"
-        description="Big, rounded and error variants."
-        align="start"
-      >
-        <div className="studio-picker-stack">
-          <MultiSelect
-            options={TEAM_OPTIONS}
-            defaultValue={["design"]}
-            size="big"
-            placeholder="Big multi-select"
-            className="studio-fill"
-          />
-          <MultiSelect
-            options={TEAM_OPTIONS}
-            defaultValue={["engineering"]}
-            allRound
-            placeholder="Rounded"
-            className="studio-fill"
-          />
-          <MultiSelect
-            options={TEAM_OPTIONS}
-            error
-            placeholder="Error"
-            className="studio-fill"
-          />
-        </div>
+        <VariantMatrix
+          caption="MultiSelect — size against field state."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "default",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamMultiSelectSample key={size} size={size} />
+              )),
+            },
+            {
+              label: "allRound",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamMultiSelectSample key={size} size={size} allRound />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamMultiSelectSample key={size} size={size} error />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamMultiSelectSample key={size} size={size} disabled />
+              )),
+            },
+            {
+              label: "many selected",
+              hint: "tags wrap",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamMultiSelectSample
+                  key={size}
+                  size={size}
+                  value={["design", "engineering", "research"]}
+                />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function RatePage() {
-  const [stars, setStars] = useState(3);
-  const [half, setHalf] = useState(3.5);
-  const [likes, setLikes] = useState(2);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -833,44 +1556,67 @@ function RatePage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Stars"
-        description="Click or use arrow keys. Click the same value again to clear."
+        title="Types × states"
+        description="Star and like scales across sizes, half steps, disabled and read-only."
+        span="full"
+        align="start"
       >
-        <div className="studio-rate-stack">
-          <div className="studio-field">
-            <span className="studio-kicker">Default · {stars} / 5</span>
-            <Rate value={stars} onValueChange={setStars} />
-          </div>
-          <div className="studio-field">
-            <span className="studio-kicker">Half steps · {half} / 5</span>
-            <Rate value={half} onValueChange={setHalf} allowHalf />
-          </div>
-          <div className="studio-field">
-            <span className="studio-kicker">Small</span>
-            <Rate defaultValue={4} size="small" readOnly />
-          </div>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Like & read-only"
-        description="A like-based scale and a larger read-only rating."
-      >
-        <div className="studio-rate-stack">
-          <div className="studio-field">
-            <span className="studio-kicker">Likes · {likes} / 5</span>
-            <Rate
-              type="like"
-              value={likes}
-              onValueChange={setLikes}
-              allowClear={false}
-            />
-          </div>
-          <div className="studio-field">
-            <span className="studio-kicker">Big · read-only</span>
-            <Rate defaultValue={4} size="big" readOnly />
-          </div>
-        </div>
+        <VariantMatrix
+          caption="Rate — rating type against size and state."
+          columns={["star", "like"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "default",
+              cells: [
+                <RateSample key="star" type="star" />,
+                <RateSample key="like" type="like" />,
+              ],
+            },
+            {
+              label: "half steps",
+              cells: [
+                <RateSample key="star" type="star" allowHalf />,
+                <RateSample key="like" type="like" allowHalf />,
+              ],
+            },
+            {
+              label: "small",
+              cells: [
+                <RateSample key="star" type="star" size="small" />,
+                <RateSample key="like" type="like" size="small" />,
+              ],
+            },
+            {
+              label: "big",
+              cells: [
+                <RateSample key="star" type="star" size="big" />,
+                <RateSample key="like" type="like" size="big" />,
+              ],
+            },
+            {
+              label: "disabled",
+              cells: [
+                <RateSample key="star" type="star" disabled />,
+                <RateSample key="like" type="like" disabled />,
+              ],
+            },
+            {
+              label: "readOnly",
+              cells: [
+                <RateSample key="star" type="star" readOnly />,
+                <RateSample key="like" type="like" readOnly />,
+              ],
+            },
+            {
+              label: "allowClear=false",
+              cells: [
+                <RateSample key="star" type="star" allowClear={false} />,
+                <RateSample key="like" type="like" allowClear={false} />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -885,57 +1631,95 @@ function InputGroupPage() {
       description="Prefix and suffix addons that keep the input shell intact."
     >
       <ShowcaseCard
-        title="Addons"
-        description="Currency, domain and unit prefixes."
+        title="Addon compositions"
+        description="Prefix, suffix, both and icon addons in horizontal and vertical groups."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <InputGroup>
-            <InputGroupAddon>$</InputGroupAddon>
-            <Input
-              type="number"
-              placeholder="0.00"
-              className="studio-input-grow"
-            />
-          </InputGroup>
-          <InputGroup>
-            <Input placeholder="workspace" className="studio-input-grow" />
-            <InputGroupAddon>.spiral.app</InputGroupAddon>
-          </InputGroup>
-          <InputGroup>
-            <InputGroupAddon>
-              <GeneralSetting width={14} height={14} aria-hidden />
-            </InputGroupAddon>
-            <Input placeholder="Search settings" className="studio-input-grow" />
-            <InputGroupAddon>⌘K</InputGroupAddon>
-          </InputGroup>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Vertical group"
-        description="A stacked group for compact forms."
-      >
-        <div className="studio-stack studio-fill">
-          <InputGroup orientation="vertical">
-            <InputGroupItem>
-              <Input placeholder="First line" className="studio-input-grow" />
-            </InputGroupItem>
-            <InputGroupItem>
-              <Input placeholder="Second line" className="studio-input-grow" />
-            </InputGroupItem>
-          </InputGroup>
-        </div>
+        <VariantMatrix
+          caption="InputGroup — addon composition against orientation."
+          columns={["horizontal", "vertical"]}
+          minWidth={480}
+          rows={[
+            {
+              label: "prefix",
+              cells: [
+                <InputGroup key="horizontal">
+                  <InputGroupAddon>$</InputGroupAddon>
+                  <Input placeholder="0.00" className="studio-input-grow" />
+                </InputGroup>,
+                <InputGroup key="vertical" orientation="vertical">
+                  <InputGroupAddon>Amount</InputGroupAddon>
+                  <InputGroupItem>
+                    <Input placeholder="0.00" className="studio-input-grow" />
+                  </InputGroupItem>
+                </InputGroup>,
+              ],
+            },
+            {
+              label: "suffix",
+              cells: [
+                <InputGroup key="horizontal">
+                  <Input placeholder="workspace" className="studio-input-grow" />
+                  <InputGroupAddon>.spiral.app</InputGroupAddon>
+                </InputGroup>,
+                <InputGroup key="vertical" orientation="vertical">
+                  <InputGroupItem>
+                    <Input placeholder="workspace" className="studio-input-grow" />
+                  </InputGroupItem>
+                  <InputGroupAddon>.spiral.app</InputGroupAddon>
+                </InputGroup>,
+              ],
+            },
+            {
+              label: "both addons",
+              cells: [
+                <InputGroup key="horizontal">
+                  <InputGroupAddon>https://</InputGroupAddon>
+                  <Input placeholder="workspace" className="studio-input-grow" />
+                  <InputGroupAddon>.spiral.app</InputGroupAddon>
+                </InputGroup>,
+                <InputGroup key="vertical" orientation="vertical">
+                  <InputGroupAddon>https://</InputGroupAddon>
+                  <InputGroupItem>
+                    <Input placeholder="workspace" className="studio-input-grow" />
+                  </InputGroupItem>
+                  <InputGroupAddon>.spiral.app</InputGroupAddon>
+                </InputGroup>,
+              ],
+            },
+            {
+              label: "icon + shortcut",
+              cells: [
+                <InputGroup key="horizontal">
+                  <InputGroupAddon>
+                    <GeneralSetting width={14} height={14} aria-hidden />
+                  </InputGroupAddon>
+                  <Input placeholder="Search settings" className="studio-input-grow" />
+                  <InputGroupAddon>⌘K</InputGroupAddon>
+                </InputGroup>,
+                <InputGroup key="vertical" orientation="vertical">
+                  <InputGroupAddon>
+                    <GeneralSetting width={14} height={14} aria-hidden />
+                  </InputGroupAddon>
+                  <InputGroupItem>
+                    <Input
+                      placeholder="Search settings"
+                      className="studio-input-grow"
+                    />
+                  </InputGroupItem>
+                  <InputGroupAddon>⌘K</InputGroupAddon>
+                </InputGroup>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function SliderPage() {
-  const [single, setSingle] = useState([68]);
-  const [range, setRange] = useState([28, 72]);
-  const [big, setBig] = useState([42]);
-  const [vertical, setVertical] = useState([70]);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -946,75 +1730,88 @@ function SliderPage() {
     >
       <ShowcaseCard
         title="Horizontal tracks"
-        description="Hover a thumb for the value tooltip."
+        description="Single and range thumbs with sizes, tooltips, disabled and read-only."
+        span="full"
         align="start"
       >
-        <div className="studio-slider-column studio-fill">
-          <div className="studio-demo-row">
-            <div className="studio-demo-row__head">
-              <span className="studio-kicker">Single</span>
-              <span className="studio-mono">{single[0]}%</span>
-            </div>
-            <Slider
-              aria-label="Single value"
-              value={single}
-              onValueChange={setSingle}
-              showValueTooltip
-              formatValueTooltip={(value) => `${value}%`}
-              className="studio-fill"
-            />
-          </div>
-          <div className="studio-demo-row">
-            <div className="studio-demo-row__head">
-              <span className="studio-kicker">Range</span>
-              <span className="studio-mono">
-                {range[0]}–{range[1]}%
-              </span>
-            </div>
-            <Slider
-              aria-label="Range value"
-              type="range"
-              value={range}
-              onValueChange={setRange}
-              minStepsBetweenThumbs={2}
-              showValueTooltip
-              formatValueTooltip={(value) => `${value}%`}
-              className="studio-fill"
-            />
-          </div>
-          <div className="studio-demo-row">
-            <div className="studio-demo-row__head">
-              <span className="studio-kicker">Big</span>
-              <span className="studio-mono">{big[0]}%</span>
-            </div>
-            <Slider
-              aria-label="Big slider"
-              size="big"
-              value={big}
-              onValueChange={setBig}
-              className="studio-fill"
-            />
-          </div>
-        </div>
+        <VariantMatrix
+          caption="Slider — track type against size and interaction state."
+          columns={["single", "range"]}
+          minWidth={520}
+          rows={[
+            {
+              label: "default size",
+              cells: [
+                <SliderSample key="single" />,
+                <SliderSample key="range" range />,
+              ],
+            },
+            {
+              label: "big size",
+              cells: [
+                <SliderSample key="single" size="big" />,
+                <SliderSample key="range" range size="big" />,
+              ],
+            },
+            {
+              label: "showValueTooltip",
+              cells: [
+                <SliderSample key="single" tooltip />,
+                <SliderSample key="range" range tooltip />,
+              ],
+            },
+            {
+              label: "disabled",
+              cells: [
+                <SliderSample key="single" disabled />,
+                <SliderSample key="range" range disabled />,
+              ],
+            },
+            {
+              label: "readOnly",
+              cells: [
+                <SliderSample key="single" readOnly />,
+                <SliderSample key="range" range readOnly />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Vertical"
-        description="The same track rotated for volume-style controls."
+        description="The same tracks rotated for volume-style controls."
+        span="full"
+        align="start"
       >
-        <div className="studio-slider-vertical">
-          <span className="studio-kicker">Vertical</span>
-          <div className="studio-slider-vertical__track">
-            <Slider
-              aria-label="Vertical value"
-              orientation="vertical"
-              value={vertical}
-              onValueChange={setVertical}
-              style={{ height: 160 }}
-            />
-          </div>
-          <span className="studio-mono">{vertical[0]}</span>
-        </div>
+        <VariantMatrix
+          caption="Slider — vertical orientation against size and tooltip."
+          columns={["default size", "big size"]}
+          rows={[
+            {
+              label: "vertical",
+              cells: [
+                <div key="default" className="studio-matrix__slider-vertical">
+                  <SliderSample vertical />
+                </div>,
+                <div key="big" className="studio-matrix__slider-vertical">
+                  <SliderSample vertical size="big" />
+                </div>,
+              ],
+            },
+            {
+              label: "vertical + tooltip",
+              cells: [
+                <div key="default" className="studio-matrix__slider-vertical">
+                  <SliderSample vertical tooltip />
+                </div>,
+                <div key="big" className="studio-matrix__slider-vertical">
+                  <SliderSample vertical tooltip size="big" />
+                </div>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -1029,44 +1826,122 @@ function TextareaPage() {
       description="Multi-line text with an optional character controller and resize handle."
     >
       <ShowcaseCard
-        title="Sizes"
-        description="Regular and big textareas."
+        title="Sizes × content"
+        description="Regular and big textareas with placeholders and slots."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <Textarea placeholder="Write a short note" rows={3} />
-          <Textarea size="big" placeholder="Big textarea" rows={4} />
-        </div>
+        <VariantMatrix
+          caption="Textarea — size against content slot."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "placeholder",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Textarea
+                  key={size}
+                  size={size}
+                  rows={3}
+                  placeholder="Write a short note"
+                />
+              )),
+            },
+            {
+              label: "filled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Textarea
+                  key={size}
+                  size={size}
+                  rows={3}
+                  defaultValue="A filled multi-line value."
+                />
+              )),
+            },
+            {
+              label: "with icon",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Textarea
+                  key={size}
+                  size={size}
+                  rows={3}
+                  placeholder="Notes"
+                  leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Controller & states"
-        description="Character counter, error and disabled."
+        title="States"
+        description="Character controller, error, disabled and read-only."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill">
-          <Textarea
-            rows={3}
-            maxLength={120}
-            placeholder="120 characters max"
-          />
-          <Textarea rows={2} error defaultValue="Invalid copy" />
-          <Textarea rows={2} disabled defaultValue="Disabled copy" />
-        </div>
+        <VariantMatrix
+          caption="Textarea — state against size."
+          columns={["regular", "big"]}
+          minWidth={440}
+          rows={[
+            {
+              label: "controller",
+              hint: "counter + resize handle",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Textarea
+                  key={size}
+                  size={size}
+                  rows={3}
+                  maxLength={120}
+                  placeholder="120 characters max"
+                />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Textarea
+                  key={size}
+                  size={size}
+                  rows={2}
+                  error
+                  defaultValue="Invalid copy"
+                />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Textarea
+                  key={size}
+                  size={size}
+                  rows={2}
+                  disabled
+                  defaultValue="Disabled copy"
+                />
+              )),
+            },
+            {
+              label: "readOnly",
+              cells: (["regular", "big"] as const).map((size) => (
+                <Textarea
+                  key={size}
+                  size={size}
+                  rows={2}
+                  readOnly
+                  defaultValue="Read-only copy"
+                />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function TimePickerPage() {
-  const [time, setTime] = useState<TimePickerValue>({
-    hours: 9,
-    minutes: 30,
-  });
-  const [withSeconds, setWithSeconds] = useState<TimePickerValue>({
-    hours: 16,
-    minutes: 45,
-    seconds: 20,
-  });
-
   return (
     <PageShell
       kicker={KICKER}
@@ -1076,48 +1951,54 @@ function TimePickerPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Hours & minutes"
-        description="Scroll the wheels or open the panel."
+        title="Sizes × states"
+        description="Regular and big triggers with seconds, error, disabled and rounded states."
+        span="full"
         align="start"
       >
-        <div className="studio-picker-stack">
-          <TimePickerField
-            value={time}
-            onValueChange={setTime}
-            leftIcon={<TimeAndDateClock width={14} height={14} aria-hidden />}
-            className="studio-time-trigger-sm"
-          />
-          <p className="studio-mono">
-            {time.hours}:{String(time.minutes).padStart(2, "0")}
-          </p>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="With seconds"
-        description="Three columns, including seconds."
-        align="start"
-      >
-        <div className="studio-picker-stack">
-          <TimePickerField
-            showSeconds
-            value={withSeconds}
-            onValueChange={setWithSeconds}
-            className="studio-time-trigger-md"
-          />
-          <p className="studio-mono">
-            {withSeconds.hours}:{String(withSeconds.minutes).padStart(2, "0")}:
-            {String(withSeconds.seconds ?? 0).padStart(2, "0")}
-          </p>
-        </div>
+        <VariantMatrix
+          caption="TimePicker — size against trigger state."
+          columns={["regular", "big"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "hours & minutes",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TimeSample key={size} size={size} />
+              )),
+            },
+            {
+              label: "with seconds",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TimeSample key={size} size={size} showSeconds />
+              )),
+            },
+            {
+              label: "error",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TimeSample key={size} size={size} error />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TimeSample key={size} size={size} disabled />
+              )),
+            },
+            {
+              label: "allRound",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TimeSample key={size} size={size} allRound />
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function UploadPage() {
-  const [files, setFiles] = useState<string[]>([]);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -1126,50 +2007,39 @@ function UploadPage() {
       description="Button-style and large drop-zone uploads sharing one input contract."
     >
       <ShowcaseCard
-        title="Default & large"
-        description="Pick files with the button or drag them onto the large zone."
+        title="Styles × states"
+        description="Button and drop-zone uploads with multiple and disabled states."
         span="full"
         align="start"
       >
-        <div className="studio-upload-grid">
-          <Upload
-            accept="image/*"
-            multiple
-            onChange={(list) =>
-              setFiles(
-                list
-                  ? Array.from(list).map((file) => file.name)
-                  : []
-              )
-            }
-          />
-          <Upload
-            style="large"
-            accept="image/*"
-            multiple
-            title="Drop files here"
-            description="PNG, JPG or SVG up to 10 MB"
-            onChange={(list) =>
-              setFiles(
-                list
-                  ? Array.from(list).map((file) => file.name)
-                  : []
-              )
-            }
-          />
-        </div>
-        <p className="studio-note">
-          {files.length > 0 ? files.join(" · ") : "No files selected yet."}
-        </p>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Disabled"
-        description="Uploads inherit the disabled surface and skip the picker."
-      >
-        <div className="studio-upload-grid">
-          <Upload disabled label="Upload disabled" />
-        </div>
+        <VariantMatrix
+          caption="Upload — style against input state."
+          columns={["button", "large dropzone"]}
+          minWidth={520}
+          rows={[
+            {
+              label: "default",
+              cells: [
+                <UploadSample key="button" />,
+                <UploadSample key="large" variant="large" />,
+              ],
+            },
+            {
+              label: "multiple",
+              cells: [
+                <UploadSample key="button" multiple />,
+                <UploadSample key="large" variant="large" multiple />,
+              ],
+            },
+            {
+              label: "disabled",
+              cells: [
+                <UploadSample key="button" disabled />,
+                <UploadSample key="large" variant="large" disabled />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );

@@ -10,6 +10,7 @@ import {
   type FeedbackType,
 } from "@aviala-design/spiral";
 import { useState } from "react";
+import { VariantMatrix } from "../VariantMatrix";
 import { ShowcaseCard } from "../ShowcaseCard";
 import { PageShell } from "./PageShell";
 
@@ -31,9 +32,17 @@ const FEEDBACK_TYPES: FeedbackType[] = [
   "normal",
 ];
 
-function AlertPage() {
-  const [visible, setVisible] = useState(true);
+const LOADING_LEVELS = [
+  "display",
+  "headline1",
+  "headline2",
+  "title",
+  "subtitle",
+  "text",
+  "caption",
+] as const;
 
+function AlertPage() {
   return (
     <PageShell
       kicker={KICKER}
@@ -42,89 +51,109 @@ function AlertPage() {
       description="Inline status messaging in five semantic types, with light, small and action variants."
     >
       <ShowcaseCard
-        title="Semantic types"
-        description="Info, success, warning, error and neutral."
+        title="Types × appearance"
+        description="Five semantic types on the default and light surfaces."
         span="full"
         align="start"
       >
-        <div className="studio-alert-stack">
-          {ALERT_TYPES.map((type) => (
-            <Alert
-              key={type}
-              type={type}
-              title={`${type} alert`}
-              description="Short supporting copy that explains the state."
-            />
-          ))}
-        </div>
+        <VariantMatrix
+          caption="Alert — semantic type against appearance."
+          columns={["default", "light"]}
+          minWidth={640}
+          rows={ALERT_TYPES.map((type) => ({
+            label: type,
+            cells: (["default", "light"] as const).map((appearance) => (
+              <Alert
+                key={appearance}
+                type={type}
+                appearance={appearance}
+                title={`${type} alert`}
+                description="Short supporting copy that explains the state."
+              />
+            )),
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Appearance & size"
-        description="Light surfaces and the compact small size."
+        title="Size × type"
+        description="The compact small size drops the secondary line."
         span="full"
         align="start"
       >
-        <div className="studio-alert-stack">
-          <Alert
-            appearance="light"
-            type="info"
-            title="Light surface"
-            description="A quieter fill for dense layouts."
-          />
-          <Alert
-            size="small"
-            type="success"
-            title="Small alert"
-            description="Secondary copy is hidden at this size."
-          />
-          <Alert
-            size="small"
-            appearance="light"
-            type="warning"
-            title="Small light alert"
-          />
-        </div>
+        <VariantMatrix
+          caption="Alert — size against type."
+          columns={["default", "small"]}
+          minWidth={640}
+          rows={ALERT_TYPES.map((type) => ({
+            label: type,
+            cells: (["default", "small"] as const).map((size) => (
+              <Alert
+                key={size}
+                type={type}
+                size={size}
+                title={`${size} ${type}`}
+                description="Secondary copy is hidden at the small size."
+              />
+            )),
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Dismiss & actions"
-        description="Close the alert or use the footer actions."
+        description="Close affordance, quick action and footer actions."
         span="full"
         align="start"
       >
-        <div className="studio-alert-stack">
-          {visible ? (
-            <Alert
-              type="info"
-              title="A new version is available"
-              description="Refresh to load the latest components."
-              quickAction="See what changed"
-              showActions
-              action="Refresh"
-              secondaryAction="Later"
-              onDismiss={() => setVisible(false)}
-            />
-          ) : (
-            <Alert
-              type="neutral"
-              title="Alert dismissed"
-              description="Bring it back to keep testing the action row."
-              dismissible={false}
-              showActions
-              action="Restore"
-              onAction={() => setVisible(true)}
-            />
-          )}
-        </div>
+        <VariantMatrix
+          caption="Alert — interaction affordances."
+          columns={["default", "not dismissible", "actions", "quick action"]}
+          minWidth={760}
+          rows={[
+            {
+              label: "info",
+              cells: [
+                <Alert
+                  key="default"
+                  type="info"
+                  title="Default dismissible"
+                  description="The close button is on by default."
+                  onDismiss={() => undefined}
+                />,
+                <Alert
+                  key="static"
+                  type="neutral"
+                  title="Not dismissible"
+                  description="dismissible={false} removes the close button."
+                  dismissible={false}
+                />,
+                <Alert
+                  key="actions"
+                  type="success"
+                  title="Action row"
+                  description="Primary and secondary footer actions."
+                  showActions
+                  action="Refresh"
+                  secondaryAction="Later"
+                />,
+                <Alert
+                  key="quick"
+                  type="warning"
+                  title="Quick action"
+                  description="An inline link sits beside the copy."
+                  quickAction="See what changed"
+                />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
 }
 
 function FeedbackPage() {
-  const [visible, setVisible] = useState(true);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -133,60 +162,94 @@ function FeedbackPage() {
       description="Page-level feedback with a larger status glyph, inline action and optional primary surface."
     >
       <ShowcaseCard
-        title="Semantic types"
-        description="Information, success, warning, wrong and normal."
+        title="Types × mode"
+        description="Five semantic types on the default and primary surfaces."
         span="full"
         align="start"
       >
-        <div className="studio-alert-stack">
-          {FEEDBACK_TYPES.map((type) => (
-            <Feedback
-              key={type}
-              type={type}
-              title={`${type} feedback`}
-              description="Supporting copy for the current state."
-            />
-          ))}
-        </div>
+        <VariantMatrix
+          caption="Feedback — semantic type against mode."
+          columns={["default", "primary"]}
+          minWidth={640}
+          rows={FEEDBACK_TYPES.map((type) => ({
+            label: type,
+            cells: (["default", "primary"] as const).map((mode) => (
+              <Feedback
+                key={mode}
+                type={type}
+                mode={mode}
+                title={`${type} feedback`}
+                description="Supporting copy for the current state."
+              />
+            )),
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Modes & sizes"
-        description="Primary tone, small layout and action rows."
+        title="Size × type"
+        description="The small layout tightens the glyph and copy."
         span="full"
         align="start"
       >
-        <div className="studio-alert-stack">
-          <Feedback
-            mode="primary"
-            type="success"
-            title="Primary feedback"
-            description="Inverted foreground on the primary surface."
-          />
-          <Feedback
-            size="small"
-            type="information"
-            title="Small feedback"
-            action="Details"
-          />
-          {visible ? (
-            <Feedback
-              type="warning"
-              title="Storage almost full"
-              description="Free up space or upgrade the workspace."
-              action="Upgrade"
-              onClose={() => setVisible(false)}
-            />
-          ) : (
-            <Feedback
-              type="normal"
-              title="Feedback dismissed"
-              showClose={false}
-              action="Restore"
-              onAction={() => setVisible(true)}
-            />
-          )}
-        </div>
+        <VariantMatrix
+          caption="Feedback — size against type."
+          columns={["default", "small"]}
+          minWidth={640}
+          rows={FEEDBACK_TYPES.map((type) => ({
+            label: type,
+            cells: (["default", "small"] as const).map((size) => (
+              <Feedback
+                key={size}
+                type={type}
+                size={size}
+                title={`${size} ${type}`}
+                description="Supporting copy for the current state."
+              />
+            )),
+          }))}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Interaction"
+        description="Close affordance and an inline action."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Feedback — interaction affordances."
+          columns={["default", "not closable", "action"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "warning",
+              cells: [
+                <Feedback
+                  key="default"
+                  type="warning"
+                  title="Closable by default"
+                  description="The close affordance is on by default."
+                  onClose={() => undefined}
+                />,
+                <Feedback
+                  key="static"
+                  type="information"
+                  title="Not closable"
+                  description="showClose={false} keeps the message in place."
+                  showClose={false}
+                />,
+                <Feedback
+                  key="action"
+                  type="success"
+                  title="Inline action"
+                  description="A single recovery action sits beside the copy."
+                  action="Details"
+                />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -201,34 +264,56 @@ function LoadingPage() {
       description="Theme-aware progress that follows the typography scale and button sizes."
     >
       <ShowcaseCard
-        title="Type levels"
-        description="Theme mode across every typography level."
+        title="Levels × modes"
+        description="Every typography level across the theme, themeText and black modes."
         span="full"
+        align="start"
       >
-        <div className="studio-actions-demo">
-          <div className="studio-loading-row">
-            <Loading mode="theme" level="display" />
-            <Loading mode="theme" level="headline1" />
-            <Loading mode="theme" level="headline2" />
-            <Loading mode="theme" level="title" />
-            <Loading mode="theme" level="subtitle" />
-            <Loading mode="theme" level="text" />
-            <Loading mode="theme" level="caption" />
-          </div>
-          <div className="studio-loading-labels">
-            <span className="studio-loading-label">
-              <Loading mode="theme" level="text" /> Theme
-            </span>
-            <span className="studio-loading-label">
-              <Loading mode="themeText" level="text" /> Theme text
-            </span>
-          </div>
-        </div>
+        <VariantMatrix
+          caption="Loading — level against ring colour mode."
+          columns={["theme", "themeText", "black"]}
+          minWidth={520}
+          rows={LOADING_LEVELS.map((level) => ({
+            label: level,
+            cells: (["theme", "themeText", "black"] as const).map((mode) => (
+              <Loading key={mode} level={level} mode={mode} />
+            )),
+          }))}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="On a dark surface"
+        description="White and inherited ring modes on the inverted tooltip surface."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Loading — light ring modes on a dark fixture surface."
+          columns={["white", "inherit"]}
+          minWidth={420}
+          rows={LOADING_LEVELS.map((level) => ({
+            label: level,
+            cells: [
+              <div key="white" className="studio-matrix__surface">
+                <Loading level={level} mode="white" />
+              </div>,
+              <div
+                key="inherit"
+                className="studio-matrix__surface studio-matrix__surface--inherit"
+              >
+                <Loading level={level} mode="inherit" />
+              </div>,
+            ],
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="In context"
         description="Loading states inside buttons and inline rows."
+        span="full"
+        align="start"
       >
         <div className="studio-stack studio-fill">
           <div className="studio-row">
@@ -256,35 +341,103 @@ function ProgressPage() {
       name="Progress"
       zh="进度"
       description="Bar and ring indicators with success/fail tones and an optional numeric label."
+      uiSdk
     >
       <ShowcaseCard
-        title="Bar values"
-        description="Default, success and fail tones at different values."
+        title="Shape × status"
+        description="Bar and ring indicators in default, success and fail tones."
         span="full"
         align="start"
       >
-        <div className="studio-progress-stack">
-          <div className="studio-progress-row">
-            <Progress value={24} />
-            <span className="studio-mono">default · 24%</span>
-          </div>
-          <div className="studio-progress-row">
-            <Progress value={68} size="big" />
-            <span className="studio-mono">big · 68%</span>
-          </div>
-          <div className="studio-progress-row">
-            <Progress value={100} type="success" />
-            <span className="studio-mono">success · 100%</span>
-          </div>
-          <div className="studio-progress-row">
-            <Progress value={42} type="fail" />
-            <span className="studio-mono">fail · 42%</span>
-          </div>
-        </div>
+        <VariantMatrix
+          caption="Progress — shape against status tone."
+          columns={["bar", "ring"]}
+          minWidth={520}
+          rows={[
+            {
+              label: "default",
+              cells: [
+                <Progress key="bar" value={68} />,
+                <Progress key="ring" shape="ring" value={68} />,
+              ],
+            },
+            {
+              label: "success",
+              cells: [
+                <Progress key="bar" type="success" value={100} />,
+                <Progress key="ring" shape="ring" type="success" value={100} />,
+              ],
+            },
+            {
+              label: "fail",
+              cells: [
+                <Progress key="bar" type="fail" value={42} />,
+                <Progress key="ring" shape="ring" type="fail" value={42} />,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Ring & live value"
+        title="Size × shape"
+        description="Default and big indicators in both shapes."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Progress — size against shape."
+          columns={["bar", "ring"]}
+          minWidth={520}
+          rows={[
+            {
+              label: "default size",
+              cells: [
+                <Progress key="bar" value={68} />,
+                <Progress key="ring" shape="ring" value={68} />,
+              ],
+            },
+            {
+              label: "big size",
+              cells: [
+                <Progress key="bar" size="big" value={68} />,
+                <Progress key="ring" shape="ring" size="big" value={68} />,
+              ],
+            },
+            {
+              label: "no label",
+              cells: [
+                <Progress key="bar" value={68} showLabel={false} />,
+                <Progress key="ring" shape="ring" value={68} showLabel={false} />,
+              ],
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Values"
+        description="Bar fill from empty to complete."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Progress — bar at increasing values."
+          columns={["0%", "25%", "50%", "75%", "100%"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "bar",
+              cells: [0, 25, 50, 75, 100].map((percent) => (
+                <Progress key={percent} value={percent} />
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Live value"
         description="Drag the slider to update the bar and ring together."
         span="full"
         align="start"

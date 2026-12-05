@@ -36,8 +36,8 @@ import {
   Video,
   type AvatarLevel,
 } from "@aviala-design/spiral";
-import { useState } from "react";
 import { ModelManagementModalDemo } from "../../ModelManagementModalDemo";
+import { VariantMatrix } from "../VariantMatrix";
 import { ShowcaseCard } from "../ShowcaseCard";
 import { PageShell } from "./PageShell";
 
@@ -63,7 +63,28 @@ const BADGE_STYLES = [
 ] as const;
 
 const TOOLTIP_SIDES = ["top", "right", "bottom", "left"] as const;
-const DRAWER_SIDES = ["right", "left", "bottom"] as const;
+const DRAWER_SIDES = ["left", "right", "top", "bottom"] as const;
+
+type TableContent =
+  | "text"
+  | "icon+text"
+  | "icon-place+text"
+  | "people"
+  | "badge"
+  | "switch"
+  | "action"
+  | "checkbox";
+
+const TABLE_CONTENTS: TableContent[] = [
+  "text",
+  "icon+text",
+  "icon-place+text",
+  "people",
+  "badge",
+  "switch",
+  "action",
+  "checkbox",
+];
 
 const TABLE_ROWS = [
   {
@@ -89,11 +110,80 @@ const TABLE_ROWS = [
   },
 ];
 
-const INITIAL_TAGS = [
-  { id: "design", label: "Design" },
-  { id: "engineering", label: "Engineering" },
-  { id: "research", label: "Research" },
-];
+function TableContentCell({ content }: { content: TableContent }) {
+  switch (content) {
+    case "icon+text":
+      return (
+        <TableCell
+          content="icon+text"
+          icon={<GeneralSetting aria-hidden />}
+          text="Auto save"
+          caption="Every 30 seconds"
+        />
+      );
+    case "icon-place+text":
+      return (
+        <TableCell
+          content="icon-place+text"
+          icon={<SymbolInformationCircle aria-hidden />}
+          text="Placeholder icon"
+          caption="Muted leading glyph"
+        />
+      );
+    case "people":
+      return (
+        <TableCell
+          content="people"
+          text="Alex Chen"
+          caption="Design lead"
+          people={<Avatar level="text" content="icon" icon={<UsersUser />} />}
+        />
+      );
+    case "badge":
+      return (
+        <TableCell
+          content="badge"
+          badge={
+            <Badge style="success" level="caption">
+              Active
+            </Badge>
+          }
+        />
+      );
+    case "switch":
+      return (
+        <TableCell
+          content="switch"
+          switchProps={{ defaultChecked: true, "aria-label": "Enabled" }}
+        />
+      );
+    case "action":
+      return (
+        <TableCell
+          content="action"
+          actions={
+            <Button
+              mode="noBackground"
+              size="small"
+              iconOnly
+              aria-label="Open row"
+              leftIcon={<DirectionArrowRight aria-hidden />}
+            />
+          }
+        />
+      );
+    case "checkbox":
+      return (
+        <TableCell
+          content="checkbox"
+          checkboxProps={{ "aria-label": "Select row" }}
+        />
+      );
+    case "text":
+    default:
+      return <TableCell content="text" text="Text value" />;
+  }
+}
 
 function AvatarPage() {
   return (
@@ -105,46 +195,37 @@ function AvatarPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Content variants"
-        description="Text, picture and icon avatars share one surface."
+        title="Levels × content"
+        description="Six type-aware sizes across text, icon and picture content."
+        span="full"
+        align="start"
       >
-        <div className="studio-avatar-row">
-          <div className="studio-avatar-item">
-            <Avatar level="display">AC</Avatar>
-            <span className="studio-mono">text</span>
-          </div>
-          <div className="studio-avatar-item">
-            <Avatar
-              level="display"
-              content="icon"
-              icon={<UsersUser aria-hidden />}
-            />
-            <span className="studio-mono">icon</span>
-          </div>
-          <div className="studio-avatar-item">
-            <Avatar
-              level="display"
-              content="picture"
-              src={AVATAR_URL}
-              alt="Portrait of Alex Chen"
-            />
-            <span className="studio-mono">picture</span>
-          </div>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Levels"
-        description="Six sizes that follow the typography scale."
-      >
-        <div className="studio-avatar-row studio-avatar-row--levels">
-          {AVATAR_LEVELS.map((level) => (
-            <div key={level} className="studio-avatar-item">
-              <Avatar level={level}>SP</Avatar>
-              <span className="studio-mono">{level}</span>
-            </div>
-          ))}
-        </div>
+        <VariantMatrix
+          caption="Avatar — level against content type."
+          columns={["text", "icon", "picture"]}
+          minWidth={480}
+          rows={AVATAR_LEVELS.map((level) => ({
+            label: level,
+            cells: [
+              <Avatar key="text" level={level}>
+                SP
+              </Avatar>,
+              <Avatar
+                key="icon"
+                level={level}
+                content="icon"
+                icon={<UsersUser aria-hidden />}
+              />,
+              <Avatar
+                key="picture"
+                level={level}
+                content="picture"
+                src={AVATAR_URL}
+                alt="Portrait of Alex Chen"
+              />,
+            ],
+          }))}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -160,45 +241,106 @@ function BadgePage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Semantic styles"
-        description="Theme, info, fail, warning, success and neutral."
+        title="Styles × surface"
+        description="Theme, info, fail, warning, success and neutral on secondary and primary fills."
+        span="full"
+        align="start"
       >
-        <div className="studio-tag-row">
-          {BADGE_STYLES.map((style) => (
-            <Badge key={style} style={style}>
-              {style}
-            </Badge>
-          ))}
-        </div>
-        <div className="studio-tag-row">
-          {BADGE_STYLES.map((style) => (
-            <Badge key={style} style={style} primary>
-              {style}
-            </Badge>
-          ))}
-        </div>
+        <VariantMatrix
+          caption="Badge — semantic style against primary surface."
+          columns={["secondary", "primary"]}
+          minWidth={420}
+          rows={BADGE_STYLES.map((style) => ({
+            label: style,
+            cells: [
+              <Badge key="secondary" style={style}>
+                {style}
+              </Badge>,
+              <Badge key="primary" style={style} primary>
+                {style}
+              </Badge>,
+            ],
+          }))}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
-        title="Levels & icons"
-        description="Caption and text sizes with leading or trailing glyphs."
+        title="Levels & content"
+        description="Caption and text sizes with icons and numeric content."
+        span="full"
+        align="start"
       >
-        <div className="studio-tag-row">
-          <Badge level="caption">Caption</Badge>
-          <Badge level="text">Text</Badge>
-          <Badge
-            style="success"
-            leftIcon={<SymbolInformationCircle aria-hidden />}
-          >
-            Verified
-          </Badge>
-          <Badge
-            style="warning"
-            rightIcon={<DirectionArrowRight aria-hidden />}
-          >
-            Pending
-          </Badge>
-        </div>
+        <VariantMatrix
+          caption="Badge — level against content slot."
+          columns={["caption", "text"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "default",
+              cells: [
+                <Badge key="caption" level="caption">
+                  Caption
+                </Badge>,
+                <Badge key="text" level="text">
+                  Text
+                </Badge>,
+              ],
+            },
+            {
+              label: "left icon",
+              cells: [
+                <Badge
+                  key="caption"
+                  level="caption"
+                  style="success"
+                  leftIcon={<SymbolInformationCircle aria-hidden />}
+                >
+                  Verified
+                </Badge>,
+                <Badge
+                  key="text"
+                  level="text"
+                  style="success"
+                  leftIcon={<SymbolInformationCircle aria-hidden />}
+                >
+                  Verified
+                </Badge>,
+              ],
+            },
+            {
+              label: "right icon",
+              cells: [
+                <Badge
+                  key="caption"
+                  level="caption"
+                  style="warning"
+                  rightIcon={<DirectionArrowRight aria-hidden />}
+                >
+                  Pending
+                </Badge>,
+                <Badge
+                  key="text"
+                  level="text"
+                  style="warning"
+                  rightIcon={<DirectionArrowRight aria-hidden />}
+                >
+                  Pending
+                </Badge>,
+              ],
+            },
+            {
+              label: "numeric count",
+              cells: [
+                <Badge key="caption" level="caption">
+                  12
+                </Badge>,
+                <Badge key="text" level="text">
+                  1,284
+                </Badge>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -214,42 +356,59 @@ function ModalPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Composed dialog"
-        description="Header text, body copy and a paired action footer."
+        title="Sizes"
+        description="Default and large dialog surfaces with composed slots."
+        span="full"
+        align="start"
       >
-        <Modal>
-          <ModalTrigger asChild>
-            <Button mode="default">Open modal</Button>
-          </ModalTrigger>
-          <ModalContent>
-            <ModalHeaderText
-              showIcon
-              icon={
-                <SymbolInformationCircle
-                  thickness="Regular"
-                  mode="fill"
-                  aria-hidden
-                />
-              }
-              title="Confirm changes"
-              description="This action updates the shared workspace."
-            />
-            <ModalBody
-              layout="text"
-              title="Before you continue"
-              description="Composed headers, body slots and footers share the same modal tokens."
-            />
-            <ModalFooter>
-              <Button mode="second">Cancel</Button>
-              <Button mode="primary">Confirm</Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+        <VariantMatrix
+          caption="Modal — content size."
+          columns={["default", "large"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "composed dialog",
+              cells: (["default", "large"] as const).map((size) => (
+                <Modal key={size}>
+                  <ModalTrigger asChild>
+                    <Button mode="default" className="studio-capitalize">
+                      {size} modal
+                    </Button>
+                  </ModalTrigger>
+                  <ModalContent size={size}>
+                    <ModalHeaderText
+                      showIcon
+                      icon={
+                        <SymbolInformationCircle
+                          thickness="Regular"
+                          mode="fill"
+                          aria-hidden
+                        />
+                      }
+                      title="Confirm changes"
+                      description="This action updates the shared workspace."
+                    />
+                    <ModalBody
+                      layout="text"
+                      title="Before you continue"
+                      description="Composed headers, body slots and footers share the same modal tokens."
+                    />
+                    <ModalFooter>
+                      <Button mode="second">Cancel</Button>
+                      <Button mode="primary">Confirm</Button>
+                    </ModalFooter>
+                  </ModalContent>
+                </Modal>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Product-scale shell"
         description="Navigation, cards and cascaders composed inside a large modal."
+        span="full"
         align="start"
       >
         <div className="studio-picker-stack">
@@ -275,47 +434,59 @@ function DrawerPage() {
     >
       <ShowcaseCard
         title="Placements"
-        description="Right, left and bottom sheets."
+        description="All four edges: left, right, top and bottom."
+        span="full"
+        align="start"
       >
-        <div className="studio-row studio-row--center">
-          {DRAWER_SIDES.map((position) => (
-            <Drawer key={position}>
-              <DrawerTrigger asChild>
-                <Button mode="default" className="studio-capitalize">
-                  {position}
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent position={position}>
-                <DrawerHeaderText
-                  showIcon
-                  icon={
-                    <SymbolInformationCircle
-                      thickness="Regular"
-                      mode="fill"
-                      aria-hidden
+        <VariantMatrix
+          caption="Drawer — edge placement."
+          columns={DRAWER_SIDES}
+          minWidth={520}
+          rows={[
+            {
+              label: "position",
+              cells: DRAWER_SIDES.map((position) => (
+                <Drawer key={position}>
+                  <DrawerTrigger asChild>
+                    <Button mode="default" className="studio-capitalize">
+                      {position}
+                    </Button>
+                  </DrawerTrigger>
+                  <DrawerContent position={position}>
+                    <DrawerHeaderText
+                      showIcon
+                      icon={
+                        <SymbolInformationCircle
+                          thickness="Regular"
+                          mode="fill"
+                          aria-hidden
+                        />
+                      }
+                      title={`${position} drawer`}
+                      description="Supporting caption in the header."
                     />
-                  }
-                  title={`${position} drawer`}
-                  description="Supporting caption in the header."
-                />
-                <DrawerBody
-                  layout="text"
-                  title="Section title"
-                  description="Body copy for the drawer."
-                />
-                <DrawerFooter>
-                  <Button mode="second">Cancel</Button>
-                  <Button mode="primary">Confirm</Button>
-                </DrawerFooter>
-              </DrawerContent>
-            </Drawer>
-          ))}
-        </div>
+                    <DrawerBody
+                      layout="text"
+                      title="Section title"
+                      description="Body copy for the drawer."
+                    />
+                    <DrawerFooter>
+                      <Button mode="second">Cancel</Button>
+                      <Button mode="primary">Confirm</Button>
+                    </DrawerFooter>
+                  </DrawerContent>
+                </Drawer>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Composed sheet"
         description="Header, body and footer keep their rhythm on narrow surfaces."
+        span="full"
+        align="start"
       >
         <Drawer>
           <DrawerTrigger asChild>
@@ -357,40 +528,63 @@ function PopoverPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Appearances"
-        description="Neutral, primary and tooltip skins with an optional arrow."
+        title="Appearances × arrow"
+        description="Neutral, primary and tooltip skins with the caret on and off."
+        span="full"
+        align="start"
       >
-        <div className="studio-row studio-row--center">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button mode="default">Neutral</Button>
-            </PopoverTrigger>
-            <PopoverContent showArrow className="studio-popover-sm">
-              Rich content panel with the same surface as the Select menu.
-            </PopoverContent>
-          </Popover>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button mode="default">Primary</Button>
-            </PopoverTrigger>
-            <PopoverContent appearance="primary" showArrow>
-              Primary surface with foreground-on-primary text.
-            </PopoverContent>
-          </Popover>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button mode="default">Tooltip</Button>
-            </PopoverTrigger>
-            <PopoverContent appearance="tooltip" showArrow>
-              Tooltip skin, popover interaction.
-            </PopoverContent>
-          </Popover>
-        </div>
+        <VariantMatrix
+          caption="Popover — appearance against arrow visibility."
+          columns={["default", "tooltip", "primary"]}
+          minWidth={560}
+          rows={[
+            {
+              label: "showArrow",
+              cells: (
+                [
+                  ["default", "Neutral"],
+                  ["tooltip", "Tooltip"],
+                  ["primary", "Primary"],
+                ] as const
+              ).map(([appearance, label]) => (
+                <Popover key={appearance}>
+                  <PopoverTrigger asChild>
+                    <Button mode="default">{label}</Button>
+                  </PopoverTrigger>
+                  <PopoverContent appearance={appearance} showArrow>
+                    {label} surface with the caret pointing at the trigger.
+                  </PopoverContent>
+                </Popover>
+              )),
+            },
+            {
+              label: "no arrow",
+              cells: (
+                [
+                  ["default", "Neutral"],
+                  ["tooltip", "Tooltip"],
+                  ["primary", "Primary"],
+                ] as const
+              ).map(([appearance, label]) => (
+                <Popover key={appearance}>
+                  <PopoverTrigger asChild>
+                    <Button mode="second">{label}</Button>
+                  </PopoverTrigger>
+                  <PopoverContent appearance={appearance} showArrow={false}>
+                    {label} surface without the caret.
+                  </PopoverContent>
+                </Popover>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="HoverPopover"
         description="Hover intent on desktop, tap on touch, with interactive content."
+        span="full"
+        align="start"
       >
         <HoverPopover
           content={
@@ -426,54 +620,109 @@ function TablePage() {
       uiSdk
     >
       <ShowcaseCard
-        title="People & status"
-        description="People cells, status badges and a selectable header."
+        title="Cell content types"
+        description="Every cell renderer, one per column."
         span="full"
         align="start"
       >
-        <div className="studio-table-demo">
-          <Table stickyHeader>
-            <TableRow header>
-              <TableHead
-                content="checkbox"
-                checkboxProps={{ "aria-label": "Select all rows" }}
-              />
-              <TableHead>Member</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-            {TABLE_ROWS.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell
-                  content="checkbox"
-                  checkboxProps={{ "aria-label": `Select ${row.name}` }}
-                />
-                <TableCell
-                  content="people"
-                  text={row.name}
-                  caption={row.role}
-                  people={
-                    <Avatar level="text" content="icon" icon={<UsersUser />} />
-                  }
-                />
-                <TableCell content="text" text={row.role} />
-                <TableCell
-                  content="badge"
-                  badge={
-                    <Badge style={row.tint} level="caption">
-                      {row.status}
-                    </Badge>
-                  }
-                />
-              </TableRow>
-            ))}
-          </Table>
-        </div>
+        <VariantMatrix
+          caption="Table — cell content renderers."
+          columns={TABLE_CONTENTS}
+          minWidth={880}
+          rows={[
+            {
+              label: "content",
+              cells: TABLE_CONTENTS.map((content) => (
+                <Table key={content} className="studio-matrix__full">
+                  <TableRow>
+                    <TableContentCell content={content} />
+                  </TableRow>
+                </Table>
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Selection & empty"
+        description="A selectable table and an empty body state."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Table — selection and empty states."
+          columns={["selection", "empty"]}
+          minWidth={720}
+          rows={[
+            {
+              label: "body",
+              cells: [
+                <div key="selection" className="studio-table-demo">
+                  <Table stickyHeader>
+                    <TableRow header>
+                      <TableHead
+                        content="checkbox"
+                        checkboxProps={{ "aria-label": "Select all rows" }}
+                      />
+                      <TableHead>Member</TableHead>
+                      <TableHead>Role</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                    {TABLE_ROWS.map((row) => (
+                      <TableRow key={row.id}>
+                        <TableCell
+                          content="checkbox"
+                          checkboxProps={{ "aria-label": `Select ${row.name}` }}
+                        />
+                        <TableCell
+                          content="people"
+                          text={row.name}
+                          caption={row.role}
+                          people={
+                            <Avatar
+                              level="text"
+                              content="icon"
+                              icon={<UsersUser />}
+                            />
+                          }
+                        />
+                        <TableCell content="text" text={row.role} />
+                        <TableCell
+                          content="badge"
+                          badge={
+                            <Badge style={row.tint} level="caption">
+                              {row.status}
+                            </Badge>
+                          }
+                        />
+                      </TableRow>
+                    ))}
+                  </Table>
+                </div>,
+                <div key="empty" className="studio-table-demo">
+                  <Table>
+                    <TableRow header>
+                      <TableHead>Member</TableHead>
+                      <TableHead>Role</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell content="text" text="No members yet" />
+                      <TableCell content="text" text="—" />
+                      <TableCell content="text" text="—" />
+                    </TableRow>
+                  </Table>
+                </div>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="Rich cells"
-        description="Icon, switch and trailing action cells."
+        description="Icon, switch and trailing action cells in a settings table."
         span="full"
         align="start"
       >
@@ -548,8 +797,6 @@ function TablePage() {
 }
 
 function TagPage() {
-  const [tags, setTags] = useState(INITIAL_TAGS);
-
   return (
     <PageShell
       kicker={KICKER}
@@ -559,56 +806,141 @@ function TagPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Dismissible"
-        description="Close a tag and it leaves the row. Add one back below."
+        title="Levels × content"
+        description="Caption and text tags across icons, closable, disabled and people prefixes."
+        span="full"
+        align="start"
       >
-        <div className="studio-stack studio-fill studio-stack--tight">
-          <div className="studio-tag-row">
-            {tags.map((tag) => (
-              <Tag
-                key={tag.id}
-                closable
-                onClose={() =>
-                  setTags((current) =>
-                    current.filter((item) => item.id !== tag.id)
-                  )
-                }
-              >
-                {tag.label}
-              </Tag>
-            ))}
-            {tags.length === 0 ? (
-              <span className="studio-note">No tags left.</span>
-            ) : null}
-          </div>
-          <Button
-            mode="default"
-            size="small"
-            onClick={() => setTags(INITIAL_TAGS)}
-            disabled={tags.length === INITIAL_TAGS.length}
-          >
-            Reset tags
-          </Button>
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="People & icons"
-        description="Avatar prefixes, leading icons and the larger text level."
-      >
-        <div className="studio-tag-row">
-          <Tag content="people" avatarText="AC">
-            Alex Chen
-          </Tag>
-          <Tag content="people" avatarSrc={AVATAR_URL}>
-            Sam Rivera
-          </Tag>
-          <Tag leftIcon={<GeneralSetting aria-hidden />}>Settings</Tag>
-          <Tag level="text" rightIcon={<DirectionArrowRight aria-hidden />}>
-            Text level
-          </Tag>
-          <Tag disabled>Disabled</Tag>
-        </div>
+        <VariantMatrix
+          caption="Tag — level against content composition."
+          columns={["caption", "text"]}
+          minWidth={520}
+          rows={[
+            {
+              label: "default text",
+              cells: [
+                <Tag key="caption" level="caption">
+                  Design
+                </Tag>,
+                <Tag key="text" level="text">
+                  Design
+                </Tag>,
+              ],
+            },
+            {
+              label: "closable",
+              cells: [
+                <Tag
+                  key="caption"
+                  level="caption"
+                  closable
+                  onClose={() => undefined}
+                >
+                  Dismissible
+                </Tag>,
+                <Tag
+                  key="text"
+                  level="text"
+                  closable
+                  onClose={() => undefined}
+                >
+                  Dismissible
+                </Tag>,
+              ],
+            },
+            {
+              label: "left icon",
+              cells: [
+                <Tag
+                  key="caption"
+                  level="caption"
+                  leftIcon={<GeneralSetting aria-hidden />}
+                >
+                  Settings
+                </Tag>,
+                <Tag
+                  key="text"
+                  level="text"
+                  leftIcon={<GeneralSetting aria-hidden />}
+                >
+                  Settings
+                </Tag>,
+              ],
+            },
+            {
+              label: "right icon",
+              cells: [
+                <Tag
+                  key="caption"
+                  level="caption"
+                  rightIcon={<DirectionArrowRight aria-hidden />}
+                >
+                  Pending
+                </Tag>,
+                <Tag
+                  key="text"
+                  level="text"
+                  rightIcon={<DirectionArrowRight aria-hidden />}
+                >
+                  Pending
+                </Tag>,
+              ],
+            },
+            {
+              label: "disabled",
+              cells: [
+                <Tag key="caption" level="caption" disabled>
+                  Disabled
+                </Tag>,
+                <Tag key="text" level="text" disabled>
+                  Disabled
+                </Tag>,
+              ],
+            },
+            {
+              label: "people · text avatar",
+              cells: [
+                <Tag
+                  key="caption"
+                  level="caption"
+                  content="people"
+                  avatarText="AC"
+                >
+                  Alex Chen
+                </Tag>,
+                <Tag
+                  key="text"
+                  level="text"
+                  content="people"
+                  avatarText="AC"
+                >
+                  Alex Chen
+                </Tag>,
+              ],
+            },
+            {
+              label: "people · picture avatar",
+              cells: [
+                <Tag
+                  key="caption"
+                  level="caption"
+                  content="people"
+                  avatarSrc={AVATAR_URL}
+                >
+                  Sam Rivera
+                </Tag>,
+                <Tag
+                  key="text"
+                  level="text"
+                  content="people"
+                  avatarSrc={AVATAR_URL}
+                >
+                  Sam Rivera
+                </Tag>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -624,35 +956,116 @@ function TooltipPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Placements"
-        description="Four sides on the inverted caption surface."
+        title="Sides × levels"
+        description="Four placements on the caption and text surfaces, with icon slots."
+        span="full"
+        align="start"
       >
-        <div className="studio-row studio-row--center">
-          {TOOLTIP_SIDES.map((side) => (
-            <Tooltip key={side}>
-              <TooltipTrigger asChild>
-                <Button mode="second" size="small">
-                  {side}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side={side}>Tooltip on {side}</TooltipContent>
-            </Tooltip>
-          ))}
-        </div>
+        <VariantMatrix
+          caption="Tooltip — placement against content level."
+          columns={TOOLTIP_SIDES}
+          minWidth={600}
+          rows={[
+            {
+              label: "caption",
+              cells: TOOLTIP_SIDES.map((side) => (
+                <Tooltip key={side}>
+                  <TooltipTrigger asChild>
+                    <Button mode="second" size="small">
+                      {side}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side={side}>Tooltip on {side}</TooltipContent>
+                </Tooltip>
+              )),
+            },
+            {
+              label: "text level",
+              cells: TOOLTIP_SIDES.map((side) => (
+                <Tooltip key={side}>
+                  <TooltipTrigger asChild>
+                    <Button mode="default" size="small">
+                      {side}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side={side} level="text">
+                    Larger tooltip on {side}
+                  </TooltipContent>
+                </Tooltip>
+              )),
+            },
+            {
+              label: "leading icon",
+              cells: TOOLTIP_SIDES.map((side) => (
+                <Tooltip key={side}>
+                  <TooltipTrigger asChild>
+                    <Button mode="second" size="small">
+                      {side}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side={side}
+                    leadingIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                  >
+                    Settings on {side}
+                  </TooltipContent>
+                </Tooltip>
+              )),
+            },
+            {
+              label: "trailing icon",
+              cells: TOOLTIP_SIDES.map((side) => (
+                <Tooltip key={side}>
+                  <TooltipTrigger asChild>
+                    <Button mode="second" size="small">
+                      {side}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side={side}
+                    trailingIcon={
+                      <DirectionArrowRight width={14} height={14} aria-hidden />
+                    }
+                  >
+                    Continue on {side}
+                  </TooltipContent>
+                </Tooltip>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
 
       <ShowcaseCard
         title="ResponsiveTooltip"
         description="Hover on desktop, long-press on touch — same skin on both."
+        span="full"
+        align="start"
       >
-        <div className="studio-row studio-row--center">
-          <ResponsiveTooltip content="Long-press me on a phone">
-            <Button mode="default">Responsive</Button>
-          </ResponsiveTooltip>
-          <ResponsiveTooltip content="Aligned to the start" align="start">
-            <Button mode="default">Align start</Button>
-          </ResponsiveTooltip>
-        </div>
+        <VariantMatrix
+          caption="ResponsiveTooltip — alignment variants."
+          columns={["center", "align start"]}
+          rows={[
+            {
+              label: "trigger",
+              cells: [
+                <ResponsiveTooltip
+                  key="center"
+                  content="Long-press me on a phone"
+                >
+                  <Button mode="default">Responsive</Button>
+                </ResponsiveTooltip>,
+                <ResponsiveTooltip
+                  key="start"
+                  content="Aligned to the start"
+                  align="start"
+                >
+                  <Button mode="default">Align start</Button>
+                </ResponsiveTooltip>,
+              ],
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
@@ -668,34 +1081,31 @@ function VideoPage() {
       uiSdk
     >
       <ShowcaseCard
-        title="Default appearance"
-        description="Stacked control bar under the stage."
+        title="Appearances"
+        description="Default stacked controls and the floating light pill bar."
         span="full"
         align="start"
       >
-        <div className="studio-video-shell">
-          <Video
-            src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-            preload="metadata"
-            aria-label="Sample flower video"
-          />
-        </div>
-      </ShowcaseCard>
-
-      <ShowcaseCard
-        title="Light appearance"
-        description="A floating pill control bar over the stage."
-        span="full"
-        align="start"
-      >
-        <div className="studio-video-shell">
-          <Video
-            appearance="light"
-            src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-            preload="metadata"
-            aria-label="Sample flower video in light appearance"
-          />
-        </div>
+        <VariantMatrix
+          caption="Video — control bar appearance."
+          columns={["default", "light"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "player",
+              cells: (["default", "light"] as const).map((appearance) => (
+                <div key={appearance} className="studio-video-shell">
+                  <Video
+                    appearance={appearance}
+                    src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+                    preload="metadata"
+                    aria-label={`Sample flower video in ${appearance} appearance`}
+                  />
+                </div>
+              )),
+            },
+          ]}
+        />
       </ShowcaseCard>
     </PageShell>
   );
