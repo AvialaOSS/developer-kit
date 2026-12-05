@@ -1,4 +1,5 @@
 import { SymbolResize } from "@aviala-design/icons";
+import { Textarea as UiTextarea } from "@ui-sdk/react/textarea";
 import {
   forwardRef,
   useCallback,
@@ -70,6 +71,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       onChange,
       onFocus,
       onBlur,
+      // Native textarea submit has no meaning; the SDK's `onSubmit` is a
+      // different (submit-shortcut) contract, so keep the native prop off it.
+      onSubmit: _onSubmit,
       style,
       ...props
     },
@@ -201,12 +205,16 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className="aviala-textarea__field"
           {...spiralDebugId("textarea.field")}
         >
-          <textarea
+          <UiTextarea
             ref={setTextareaRef}
             disabled={disabled}
             maxLength={maxLength}
-            value={value}
-            defaultValue={defaultValue}
+            value={value === undefined ? undefined : String(value)}
+            defaultValue={
+              value === undefined && defaultValue !== undefined
+                ? String(defaultValue)
+                : undefined
+            }
             aria-invalid={resolvedError || undefined}
             className={cn(
               "aviala-textarea__input",

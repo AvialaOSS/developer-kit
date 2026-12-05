@@ -1,9 +1,18 @@
 import { CommunicateLike, SymbolStar } from "@aviala-design/icons";
 import {
+  Rating as UiRating,
+  RatingItem,
+  createRatingController,
+  type RatingItemState,
+  type RatingState,
+} from "@ui-sdk/react/rating";
+import {
   forwardRef,
+  useMemo,
   useState,
   type CSSProperties,
   type HTMLAttributes,
+  type KeyboardEvent,
 } from "react";
 import { cn } from "../lib/utils";
 
@@ -102,7 +111,9 @@ export const Rate = forwardRef<HTMLDivElement, RateProps>(function Rate(
     className,
     style,
     onKeyDown,
-    onPointerLeave,
+    tabIndex,
+    "aria-label": ariaLabel,
+    children: _children,
     ...props
   },
   ref
@@ -115,118 +126,118 @@ export const Rate = forwardRef<HTMLDivElement, RateProps>(function Rate(
       Math.min(maximum, Math.round((Number.isFinite(v) ? v : 0) / step) * step)
     );
   const [internal, setInternal] = useState(defaultValue);
-  const [hovered, setHovered] = useState<number>();
   const current = normalize(value ?? internal);
   const editable = !disabled && !readOnly;
-  const displayed = editable ? (hovered ?? current) : current;
+  const controller = useMemo(() => createRatingController(), []);
+
   const commit = (next: number) => {
-    if (!editable) return;
     const normalized = normalize(next);
-    if (value === undefined) setInternal(normalized);
-    if (normalized !== current) onValueChange?.(normalized);
+    if (normalized === current) return;
+    controller.setValue(normalized);
   };
+
   return (
-    <div
-      {...props}
+    <UiRating
       ref={ref}
-      role="slider"
-      aria-label={props["aria-label"] ?? "Rating"}
-      aria-valuemin={0}
-      aria-valuemax={maximum}
-      aria-valuenow={current}
-      aria-valuetext={`${current} / ${maximum}`}
-      aria-disabled={disabled || undefined}
-      aria-readonly={readOnly || undefined}
-      tabIndex={disabled ? -1 : (props.tabIndex ?? 0)}
-      data-disabled={disabled || undefined}
-      data-readonly={readOnly || undefined}
-      className={cn("aviala-rate aviala-focus-ring", className)}
-      style={
-        {
-          "--rate-gap": `var(--rate-size-${size === "default" ? "regular" : size}-gap)`,
-          ...style,
-        } as CSSProperties
-      }
-      onPointerLeave={(event) => {
-        setHovered(undefined);
-        onPointerLeave?.(event);
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (event.defaultPrevented || !editable) return;
-        const rtl =
-          event.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl";
-        const delta =
-          event.key === "ArrowUp"
-            ? step
-            : event.key === "ArrowDown"
-              ? -step
-              : event.key === "ArrowRight"
-                ? rtl
-                  ? -step
-                  : step
-                : event.key === "ArrowLeft"
-                  ? rtl
-                    ? step
-                    : -step
-                  : undefined;
-        const next =
-          event.key === "Home"
-            ? 0
-            : event.key === "End"
-              ? maximum
-              : delta === undefined
-                ? undefined
-                : current + delta;
-        if (next !== undefined) {
-          event.preventDefault();
-          setHovered(undefined);
-          commit(next);
+        value={value === undefined ? undefined : current}
+        defaultValue={value === undefined ? normalize(defaultValue) : undefined}
+        onValueChange={(next) => {
+          const normalized = normalize(next ?? 0);
+          if (value === undefined) setInternal(normalized);
+          if (normalized !== current) onValueChange?.(normalized);
+        }}
+        max={maximum}
+        step={step}
+        deselectable={allowClear}
+        disabled={disabled}
+        readOnly={readOnly}
+        controller={controller}
+        aria-label={ariaLabel ?? "Rating"}
+        className={cn("aviala-rate aviala-focus-ring", className)}
+        style={
+          {
+            "--rate-gap": `var(--rate-size-${size === "default" ? "regular" : size}-gap)`,
+            ...style,
+          } as CSSProperties
         }
-      }}
-    >
-      {Array.from({ length: maximum }, (_, index) => {
-        const pointerValue = (element: HTMLElement, clientX: number) => {
-          const bounds = element.getBoundingClientRect();
-          const rtl = element.closest("[dir]")?.getAttribute("dir") === "rtl";
-          const firstHalf = rtl
-            ? clientX > bounds.left + bounds.width / 2
-            : clientX < bounds.left + bounds.width / 2;
-          return index + (allowHalf && firstHalf ? 0.5 : 1);
-        };
-        return (
-          <span
-            key={index}
-            className="aviala-rate__item"
-            aria-hidden="true"
-            onPointerMove={(event) => {
-              if (editable)
-                setHovered(pointerValue(event.currentTarget, event.clientX));
-            }}
-            onClick={(event) => {
-              const next = pointerValue(event.currentTarget, event.clientX);
-              setHovered(undefined);
-              commit(allowClear && next === current ? 0 : next);
-              event.currentTarget.parentElement?.focus();
-            }}
-          >
+        render={(
+          elementProps: Record<string, any>,
+          state: RatingState
+        ) => {
+          const { children, ...rootProps } = elementProps;
+          return (
+            <div
+              {...rootProps}
+              role="slider"
+              aria-valuemin={0}
+              aria-valuemax={maximum}
+              aria-valuenow={current}
+              aria-valuetext={`${current} / ${maximum}`}
+              aria-disabled={state.disabled || undefined}
+              aria-readonly={state.readOnly || undefined}
+              tabIndex={state.disabled ? -1 : (tabIndex ?? 0)}
+              data-disabled={state.disabled || undefined}
+              data-readonly={state.readOnly || undefined}
+            >
+              {children}
+              {name && (
+                <input
+                  type="hidden"
+                  name={name}
+                  value={current}
+                  disabled={state.disabled}
+                />
+              )}
+            </div>
+          );
+        }}
+        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || !editable) return;
+          if (event.target !== event.currentTarget) return;
+          const rtl =
+            event.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl";
+          const delta =
+            event.key === "ArrowUp"
+              ? step
+              : event.key === "ArrowDown"
+                ? -step
+                : event.key === "ArrowRight"
+                  ? rtl
+                    ? -step
+                    : step
+                  : event.key === "ArrowLeft"
+                    ? rtl
+                      ? step
+                      : -step
+                    : undefined;
+          const next =
+            event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? maximum
+                : delta === undefined
+                  ? undefined
+                  : current + delta;
+          if (next !== undefined) {
+            event.preventDefault();
+            commit(next);
+          }
+        }}
+        {...props}
+      >
+        <RatingItem
+          className="aviala-rate__item"
+          children={(state: RatingItemState) => (
             <RateIcon
               size={size}
               type={type}
               status={
-                displayed >= index + 1
-                  ? "fill"
-                  : displayed >= index + 0.5
-                    ? "half"
-                    : "empty"
+                state.fill >= 1 ? "fill" : state.fill >= 0.5 ? "half" : "empty"
               }
             />
-          </span>
-        );
-      })}
-      {name && (
-        <input type="hidden" name={name} value={current} disabled={disabled} />
-      )}
-    </div>
+          )}
+        />
+      </UiRating>
   );
 });

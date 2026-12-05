@@ -1,3 +1,4 @@
+import { Input as UiInput } from "@ui-sdk/react/input";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   forwardRef,
@@ -124,12 +125,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           className="aviala-input__field relative z-[1] flex min-w-0 flex-1 flex-col justify-center"
           {...spiralDebugId("input.field")}
         >
-          <input
+          <UiInput
             ref={ref}
             type={type}
             disabled={disabled}
-            value={value}
-            defaultValue={defaultValue}
+            value={value === undefined ? undefined : String(value)}
+            defaultValue={
+              value === undefined && defaultValue !== undefined
+                ? String(defaultValue)
+                : undefined
+            }
             aria-invalid={resolvedError || undefined}
             className={cn(
               typographyVariants({ level: "text" }),

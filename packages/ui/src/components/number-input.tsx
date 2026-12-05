@@ -3,15 +3,20 @@ import {
   DirectionArrowUpLight,
 } from "@aviala-design/icons";
 import {
+  NumberInput as UiNumberInput,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputIncrement,
+  type NumberInputState,
+} from "@ui-sdk/react/number-input";
+import {
   forwardRef,
   isValidElement,
-  useRef,
   useState,
   type ChangeEvent,
   type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
-  type Ref,
 } from "react";
 import { renderSlotIcon } from "../lib/render-slot-icon";
 import { cn } from "../lib/utils";
@@ -24,15 +29,6 @@ import { useResolvedControlError } from "./form-field-context";
 
 /** Figma Components → Information Collect → NumberInput (197:3237) */
 export type NumberInputStyle = "default" | "monospaced";
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (!ref) return;
-  if (typeof ref === "function") {
-    ref(value);
-    return;
-  }
-  ref.current = value;
-}
 
 function resolveInputState(
   value: string | number | readonly string[] | undefined,
@@ -153,60 +149,85 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       onFocus,
       onBlur,
       onKeyDown,
+      readOnly,
+      required,
+      name,
+      form,
       ...props
     },
     ref
   ) => {
     const locale = useLocaleMessages("NumberInput");
-    const inputRef = useRef<HTMLInputElement | null>(null);
     const [focused, setFocused] = useState(false);
     const [internalValue, setInternalValue] = useState(() =>
       defaultValue === undefined || defaultValue === null
         ? ""
         : String(defaultValue)
     );
-    const isControlled = value !== undefined;
-    const resolvedValue = isControlled
-      ? value === "" || value === null || value === undefined
-        ? ""
-        : String(value)
-      : internalValue;
+    const resolvedValue =
+      value !== undefined
+        ? value === ""
+          ? ""
+          : String(value)
+        : internalValue;
     const inputState = resolveInputState(resolvedValue, undefined, focused);
     const resolvedError = useResolvedControlError(error);
-    const numeric = parseNumeric(resolvedValue);
+    const numericValue =
+      value === undefined
+        ? undefined
+        : value === ""
+          ? null
+          : parseNumeric(String(value));
+    const numericDefaultValue =
+      defaultValue === undefined || defaultValue === null
+        ? undefined
+        : parseNumeric(String(defaultValue));
     const stepAmount = Number.isFinite(step) && step !== 0 ? Math.abs(step) : 1;
 
-    const commitString = (next: string) => {
-      if (!isControlled) setInternalValue(next);
-      onValueChange?.(parseNumeric(next));
-      onChange?.({
-        target: { value: next },
-        currentTarget: { value: next },
-      } as ChangeEvent<HTMLInputElement>);
-    };
-
-    const applyStep = (direction: 1 | -1) => {
-      if (disabled) return;
-      const next = stepValue(numeric, direction, stepAmount, min, max);
-      commitString(String(next));
-      inputRef.current?.focus();
-    };
-
     return (
-      <div
+      <UiNumberInput
+        value={numericValue}
+        defaultValue={value === undefined ? numericDefaultValue : undefined}
+        onValueChange={(next) => {
+          if (value === undefined) {
+            setInternalValue(next === null ? "" : String(next));
+          }
+          onValueChange?.(next);
+        }}
+        min={min}
+        max={max}
+        step={stepAmount}
+        disabled={disabled}
+        readOnly={readOnly}
+        required={required}
+        name={name}
+        form={form}
         className={cn(
           inputRootVariants({ fullWidth }),
           "aviala-number-input",
           className
         )}
-        data-size={size}
-        data-input-kind="number"
-        data-all-round={allRound ? "true" : undefined}
-        data-input-state={inputState}
-        data-input-style={inputStyle}
-        data-error={resolvedError ? "true" : undefined}
-        data-disabled={disabled ? "true" : undefined}
-        {...spiralDebugId("number-input")}
+        render={(
+          elementProps: Record<string, any>,
+          state: NumberInputState
+        ) => {
+          const { children, ...rootProps } = elementProps;
+          return (
+            <div
+              {...rootProps}
+              data-size={size}
+              data-input-kind="number"
+              data-all-round={allRound ? "true" : undefined}
+              data-input-state={inputState}
+              data-input-style={inputStyle}
+              data-error={resolvedError ? "true" : undefined}
+              data-disabled={state.disabled ? "true" : undefined}
+              {...spiralDebugId("number-input")}
+            >
+              {children}
+            </div>
+          );
+        }}
       >
         {renderSlotIcon(
           leftIcon,
@@ -220,18 +241,8 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           className="aviala-input__field relative z-[1] flex min-w-0 flex-1 flex-col justify-center"
           {...spiralDebugId("number-input.field")}
         >
-          <input
-            ref={(node) => {
-              inputRef.current = node;
-              assignRef(ref, node);
-            }}
-            type="number"
-            inputMode="decimal"
-            disabled={disabled}
-            value={resolvedValue}
-            step={stepAmount}
-            min={min}
-            max={max}
+          <NumberInputControl
+            ref={ref}
             aria-invalid={resolvedError || undefined}
             className={cn(
               typographyVariants({ level: "text" }),
@@ -239,36 +250,16 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
               "disabled:cursor-not-allowed"
             )}
             data-content={inputStyle === "monospaced" ? "number" : "text"}
-            onChange={(event) => {
-              const next = event.target.value;
-              if (!isControlled) setInternalValue(next);
-              onValueChange?.(parseNumeric(next));
-              onChange?.(event);
-            }}
+            onChange={onChange}
             onFocus={(event) => {
               setFocused(true);
               onFocus?.(event);
             }}
             onBlur={(event) => {
               setFocused(false);
-              // Clamp on blur when a finite number is present
-              const parsed = parseNumeric(event.target.value);
-              if (parsed !== null) {
-                const clamped = clamp(parsed, min, max);
-                if (clamped !== parsed) {
-                  commitString(String(clamped));
-                }
-              }
               onBlur?.(event);
             }}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-              if (event.key === "ArrowUp") {
-                event.preventDefault();
-                applyStep(1);
-              } else if (event.key === "ArrowDown") {
-                event.preventDefault();
-                applyStep(-1);
-              }
               onKeyDown?.(event);
             }}
             {...props}
@@ -288,17 +279,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             className="aviala-number-input__controls"
             {...spiralDebugId("number-input.controls")}
           >
-            <button
-              type="button"
+            <NumberInputIncrement
               className="aviala-number-input__step aviala-number-input__step--up"
-              tabIndex={-1}
-              disabled={
-                disabled ||
-                (max !== undefined && numeric !== null && numeric >= max)
-              }
               aria-label={locale.increment}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => applyStep(1)}
               {...spiralDebugId("number-input.step-up")}
             >
               <DirectionArrowUpLight
@@ -306,18 +289,10 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
                 height="var(--input-slot-icon-size, var(--size-regular))"
                 aria-hidden
               />
-            </button>
-            <button
-              type="button"
+            </NumberInputIncrement>
+            <NumberInputDecrement
               className="aviala-number-input__step aviala-number-input__step--down"
-              tabIndex={-1}
-              disabled={
-                disabled ||
-                (min !== undefined && numeric !== null && numeric <= min)
-              }
               aria-label={locale.decrement}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => applyStep(-1)}
               {...spiralDebugId("number-input.step-down")}
             >
               <DirectionArrowDownLight
@@ -325,10 +300,10 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
                 height="var(--input-slot-icon-size, var(--size-regular))"
                 aria-hidden
               />
-            </button>
+            </NumberInputDecrement>
           </div>
         ) : null}
-      </div>
+      </UiNumberInput>
     );
   }
 );

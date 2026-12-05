@@ -2,6 +2,7 @@ import {
   SymbolInformationCircle,
   SymbolWrongCircle,
 } from "@aviala-design/icons";
+import { Field } from "@ui-sdk/react/field";
 import {
   forwardRef,
   useId,
@@ -159,11 +160,12 @@ const FormFieldLayout = forwardRef<HTMLDivElement, FormFieldLayoutProps>(
       ) : null;
 
     return (
-      <div
+      <Field
         ref={ref}
         className={cn("aviala-form", className)}
         data-direction={direction}
         aria-labelledby={hasLabel ? labelId : undefined}
+        invalid={invalid}
         {...props}
       >
         {labelNode}
@@ -210,7 +212,7 @@ const FormFieldLayout = forwardRef<HTMLDivElement, FormFieldLayoutProps>(
           ) : null}
           {alert ? <div className="aviala-form__alert">{alert}</div> : null}
         </div>
-      </div>
+      </Field>
     );
   }
 );

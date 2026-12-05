@@ -283,7 +283,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "表单字段",
         COLLECT,
         "Label, description and error plumbing shared by every Spiral control — here with react-hook-form + zod.",
-        () => createElement(FormFieldPage)
+        () => createElement(FormFieldPage),
+        true
       ),
       page(
         "input",
@@ -344,7 +345,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "评分",
         COLLECT,
         "Star and like ratings with hover previews, half steps and keyboard control.",
-        () => createElement(RatePage)
+        () => createElement(RatePage),
+        true
       ),
       page(
         "input-group",
@@ -387,7 +389,8 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "上传",
         COLLECT,
         "Button-style and large drop-zone uploads sharing one input contract.",
-        () => createElement(UploadPage)
+        () => createElement(UploadPage),
+        true
       ),
     ],
   },

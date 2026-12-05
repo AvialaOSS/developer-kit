@@ -1,13 +1,18 @@
 import { GeneralUpload } from "@aviala-design/icons";
+import {
+  FileInput,
+  FileInputDropzone,
+  createFileInputController,
+  type FileInputDropzoneState,
+  type FileInputValueChangeDetails,
+} from "@ui-sdk/react/file-input";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   forwardRef,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
+  useMemo,
   type HTMLAttributes,
   type InputHTMLAttributes,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { cn } from "../lib/utils";
@@ -53,6 +58,17 @@ export type UploadProps = Omit<
     >;
   };
 
+function toFileList(files: readonly File[]): FileList | null {
+  if (files.length === 0) return null;
+  try {
+    const transfer = new DataTransfer();
+    files.forEach((file) => transfer.items.add(file));
+    return transfer.files;
+  } catch {
+    return files as unknown as FileList;
+  }
+}
+
 export const Upload = forwardRef<HTMLDivElement, UploadProps>(
   (
     {
@@ -78,101 +94,121 @@ export const Upload = forwardRef<HTMLDivElement, UploadProps>(
     const resolvedTitle = title ?? locale.title;
     const resolvedDescription = description ?? locale.description;
     const resolvedLabel = label ?? locale.label;
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [dragging, setDragging] = useState(false);
     const resolvedStyle = style ?? "default";
     const allowDrag = dragAndDrop ?? resolvedStyle === "large";
+    const controller = useMemo(() => createFileInputController(), []);
 
     const openPicker = () => {
       if (disabled) return;
-      inputRef.current?.click();
+      controller.open();
     };
 
-    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-      onChange?.(event.target.files);
-    };
-
-    const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-      onDrop?.(event);
-      setDragging(false);
-      if (disabled || !allowDrag) return;
-      event.preventDefault();
-      if (event.dataTransfer.files?.length) {
-        onChange?.(event.dataTransfer.files);
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openPicker();
       }
     };
 
-    return (
-      <div className="aviala-upload-layout" data-style={resolvedStyle}>
-        <div
-          ref={ref}
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          className={cn(uploadVariants({ style: resolvedStyle }), className)}
-          data-style={resolvedStyle}
-          data-disabled={disabled ? "true" : undefined}
-          data-dragging={dragging ? "true" : undefined}
-          aria-disabled={disabled || undefined}
-          onClick={openPicker}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              openPicker();
+    const content = (
+      <>
+        <span className="aviala-upload__icon" aria-hidden>
+          <GeneralUpload
+            width={
+              resolvedStyle === "default"
+                ? "var(--button-regular-icon-size, var(--button-size-regular-icon-width))"
+                : 16
             }
-          }}
-          onDragOver={(event) => {
-            onDragOver?.(event);
-            if (disabled || !allowDrag) return;
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={(event) => {
-            onDragLeave?.(event);
-            setDragging(false);
-          }}
-          onDrop={handleDrop}
-          {...props}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            className="aviala-upload__input"
-            accept={accept}
-            multiple={multiple}
-            disabled={disabled}
-            onChange={handleChange}
-            tabIndex={-1}
-            aria-hidden
-            {...inputProps}
+            height={
+              resolvedStyle === "default"
+                ? "var(--button-regular-icon-size, var(--button-size-regular-icon-width))"
+                : 16
+            }
           />
-          <span className="aviala-upload__icon" aria-hidden>
-            <GeneralUpload
-              width={
-                resolvedStyle === "default"
-                  ? "var(--button-regular-icon-size, var(--button-size-regular-icon-width))"
-                  : 16
-              }
-              height={
-                resolvedStyle === "default"
-                  ? "var(--button-regular-icon-size, var(--button-size-regular-icon-width))"
-                  : 16
-              }
-            />
-          </span>
-          {resolvedStyle === "large" ? (
-            <Typeface
-              className="aviala-upload__typeface"
-              content="textCaption"
-              primary={resolvedTitle}
-              secondary={resolvedDescription}
-            />
-          ) : (
-            <Typography level="text" as="span" className="aviala-upload__label">
-              {resolvedLabel}
-            </Typography>
-          )}
-        </div>
-      </div>
+        </span>
+        {resolvedStyle === "large" ? (
+          <Typeface
+            className="aviala-upload__typeface"
+            content="textCaption"
+            primary={resolvedTitle}
+            secondary={resolvedDescription}
+          />
+        ) : (
+          <Typography level="text" as="span" className="aviala-upload__label">
+            {resolvedLabel}
+          </Typography>
+        )}
+      </>
+    );
+
+    return (
+      <FileInput
+        controller={controller}
+        accept={accept}
+        multiple={multiple}
+        capture={inputProps?.capture}
+        required={inputProps?.required}
+        disabled={disabled}
+        name={inputProps?.name}
+        form={inputProps?.form}
+        onValueChange={(
+          _files: File[],
+          details: FileInputValueChangeDetails
+        ) => {
+          onChange?.(toFileList(details.added));
+        }}
+        className="aviala-upload-layout"
+        data-style={resolvedStyle}
+      >
+        {allowDrag ? (
+          <FileInputDropzone
+            ref={ref}
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            className={cn(uploadVariants({ style: resolvedStyle }), className)}
+            data-style={resolvedStyle}
+            data-disabled={disabled ? "true" : undefined}
+            aria-disabled={disabled || undefined}
+            onClick={openPicker}
+            onKeyDown={handleKeyDown}
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
+            onDrop={onDrop}
+            {...props}
+            render={(
+              elementProps: Record<string, any>,
+              state: FileInputDropzoneState
+            ) => (
+              <div
+                {...elementProps}
+                data-style={resolvedStyle}
+                data-disabled={state.disabled ? "true" : undefined}
+                data-dragging={state.dragging ? "true" : undefined}
+              >
+                {content}
+              </div>
+            )}
+          />
+        ) : (
+          <div
+            ref={ref}
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            className={cn(uploadVariants({ style: resolvedStyle }), className)}
+            data-style={resolvedStyle}
+            data-disabled={disabled ? "true" : undefined}
+            aria-disabled={disabled || undefined}
+            onClick={openPicker}
+            onKeyDown={handleKeyDown}
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
+            onDrop={onDrop}
+            {...props}
+          >
+            {content}
+          </div>
+        )}
+      </FileInput>
     );
   }
 );
