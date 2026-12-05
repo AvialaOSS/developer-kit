@@ -1,4 +1,9 @@
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
+import {
+  Checkbox as UiCheckbox,
+  CheckboxIndicator,
+  type CheckboxState,
+  type CheckedState,
+} from "@ui-sdk/react/checkbox";
 import {
   cloneElement,
   forwardRef,
@@ -19,50 +24,75 @@ export type CheckboxGroupDirection = "vertical" | "horizontal";
 /** Figma Checkbox `Size` — Default → `default`, Huge → `huge` */
 export type CheckboxSize = "default" | "huge";
 
-export type CheckboxProps = ComponentPropsWithoutRef<
-  typeof CheckboxPrimitive.Root
+export type CheckboxProps = Omit<
+  ComponentPropsWithoutRef<"button">,
+  "checked" | "defaultChecked" | "value"
 > & {
+  /** Checked, unchecked, or mixed. */
+  checked?: CheckedState;
+  /** The checked state at first, when uncontrolled. */
+  defaultChecked?: CheckedState;
+  /** Runs when the user changes the checked state. */
+  onCheckedChange?: (checked: CheckedState) => void;
+  /** The value submitted while checked. */
+  value?: string;
   /** Figma Checkbox `Round` */
   round?: boolean;
   /** Figma Checkbox `Size` */
   size?: CheckboxSize;
 };
 
-export const Checkbox = forwardRef<
-  React.ElementRef<typeof CheckboxPrimitive.Root>,
-  CheckboxProps
->(({ className, round = false, size = "default", ...props }, ref) => {
-  /** Skip enter transitions on first paint (defaultChecked / controlled initial). */
-  const [motionReady, setMotionReady] = useState(false);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setMotionReady(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
+export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
+  (
+    { className, round = false, size = "default", disabled, ...props },
+    ref
+  ) => {
+    /** Skip enter transitions on first paint (defaultChecked / controlled initial). */
+    const [motionReady, setMotionReady] = useState(false);
+    useEffect(() => {
+      const id = requestAnimationFrame(() => setMotionReady(true));
+      return () => cancelAnimationFrame(id);
+    }, []);
 
-  return (
-    <CheckboxPrimitive.Root
-      ref={ref}
-      className={cn("aviala-checkbox aviala-focus-ring", className)}
-      data-round={round ? "true" : undefined}
-      data-size={size}
-      data-motion={motionReady ? "ready" : "boot"}
-      {...props}
-    >
-      <span aria-hidden className="aviala-checkbox__surface" />
-      <CheckboxPrimitive.Indicator
-        forceMount
-        className="aviala-checkbox__indicator"
-      >
-        <CheckboxCheckIcon className="aviala-checkbox__indicator-icon aviala-checkbox__indicator-icon--check" />
-        <span
-          aria-hidden
-          className="aviala-checkbox__indeterminate-mark aviala-checkbox__indicator-icon--indeterminate"
-        />
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
-  );
-});
-Checkbox.displayName = CheckboxPrimitive.Root.displayName;
+    return (
+      <UiCheckbox
+        ref={ref}
+        className={cn("aviala-checkbox aviala-focus-ring", className)}
+        disabled={disabled}
+        render={(elementProps: Record<string, any>, state: CheckboxState) => (
+          <button
+            {...elementProps}
+            data-round={round ? "true" : undefined}
+            data-size={size}
+            data-motion={motionReady ? "ready" : "boot"}
+            data-state={
+              state.indeterminate
+                ? "indeterminate"
+                : state.checked
+                  ? "checked"
+                  : "unchecked"
+            }
+            data-disabled={state.disabled ? "true" : undefined}
+          >
+            <span aria-hidden className="aviala-checkbox__surface" />
+            <CheckboxIndicator
+              keepMounted
+              className="aviala-checkbox__indicator"
+            >
+              <CheckboxCheckIcon className="aviala-checkbox__indicator-icon aviala-checkbox__indicator-icon--check" />
+              <span
+                aria-hidden
+                className="aviala-checkbox__indeterminate-mark aviala-checkbox__indicator-icon--indeterminate"
+              />
+            </CheckboxIndicator>
+          </button>
+        )}
+        {...props}
+      />
+    );
+  }
+);
+Checkbox.displayName = "Checkbox";
 
 export type CheckboxGroupProps = ComponentPropsWithoutRef<"div"> & {
   /** Figma Checkbox Input Group `Direction` */
@@ -114,22 +144,21 @@ export type CheckboxInputProps = Omit<CheckboxProps, "children"> & {
   icon?: ReactNode;
 };
 
-export const CheckboxInput = forwardRef<
-  React.ElementRef<typeof CheckboxPrimitive.Root>,
-  CheckboxInputProps
->(({ className, title, description, icon, disabled, id, ...props }, ref) => (
-  <label
-    htmlFor={id}
-    className={cn("aviala-checkbox-input", className)}
-    data-disabled={disabled ? "true" : undefined}
-  >
-    <Checkbox ref={ref} id={id} disabled={disabled} {...props} />
-    {renderIcon(icon)}
-    <TypefacePair
-      className="aviala-checkbox-input__content min-w-0 flex-1"
-      title={title}
-      description={description}
-    />
-  </label>
-));
+export const CheckboxInput = forwardRef<HTMLButtonElement, CheckboxInputProps>(
+  ({ className, title, description, icon, disabled, id, ...props }, ref) => (
+    <label
+      htmlFor={id}
+      className={cn("aviala-checkbox-input", className)}
+      data-disabled={disabled ? "true" : undefined}
+    >
+      <Checkbox ref={ref} id={id} disabled={disabled} {...props} />
+      {renderIcon(icon)}
+      <TypefacePair
+        className="aviala-checkbox-input__content min-w-0 flex-1"
+        title={title}
+        description={description}
+      />
+    </label>
+  )
+);
 CheckboxInput.displayName = "CheckboxInput";

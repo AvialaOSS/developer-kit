@@ -124,13 +124,12 @@ Collected from the repo-wide audit in `.agents/audit/`. Read this before touchin
 - Verification: `rg "react-hook-form" packages/ui/dist/index.js packages/ui/dist/index.cjs` must return nothing after a build. `dist/form.js` is the only bundle allowed to reference it.
 - Status: the subpath split is Wave 4a. Until it lands, `src/index.ts` still re-exports form components — treat that as the bug, not the contract.
 
-### Radix Slider depends on `unstable_*` APIs
+### Slider runs on `@ui-sdk/core`
 
-`packages/ui/src/components/slider.tsx` uses `unstable_ThumbProvider`, `unstable_ThumbTrigger`, and `unstable_BubbleInput` from `@radix-ui/react-slider`. These carry no semver guarantee and have changed within patch releases.
+`packages/ui/src/components/slider.tsx` no longer imports `@radix-ui/react-slider`; Wave 2 replaced the three `unstable_*` Radix APIs with the `slider` primitive from `@ui-sdk/core`. The component keeps Spiral's DOM contract itself: the root is a `span`, thumb wrappers are direct `span` children of the root, and the range/thumb inline positions use `left`/`right` or `top`/`bottom` so `packages/tokens` transitions still apply.
 
-- Pin the exact version in `packages/ui/package.json` (no `^`, no `~`).
-- Bumping `@radix-ui/react-slider` requires a manual slider regression pass — single and range modes, keyboard stepping, and the value bubble — before the bump is committed.
-- Status: the pin is Wave 4b. Until it lands the range is still a caret, so a fresh `pnpm install` can resolve a slider-breaking patch.
+- Do not add `@radix-ui/react-slider` back. The Radix checkbox, switch, radio-group and slider dependencies were removed with this migration.
+- Slider changes still need a manual regression pass — single and range modes, horizontal and vertical orientation, keyboard stepping, dragging, the value tooltip and native form submission.
 
 ### Class names and CSS must stay in sync, both directions
 

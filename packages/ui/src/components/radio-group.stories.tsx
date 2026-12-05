@@ -3,7 +3,6 @@ import { parseProject } from "@aviala-design/tokens/project";
 import standardProject from "../../../tokens/source/theme-engine/ald.project.json";
 import { ThemeProvider, useTheme } from "../theme/theme-provider";
 import { Button } from "./button";
-import * as RadioPrimitive from "@radix-ui/react-radio-group";
 import { GeneralSetting } from "@aviala-design/icons";
 import type { Meta, StoryObj } from "@storybook/react";
 import { RadioGroup, RadioGroupItem, RadioInput } from "./radio-group";
@@ -132,7 +131,7 @@ export const KeyboardComparison: Story = {
           )
         }
       >
-        <Typography level="text">Spiral 与原始 Radix 的键盘行为对照</Typography>
+        <Typography level="text">Spiral 键盘行为记录</Typography>
         <RadioGroup
           defaultValue="a"
           onValueChange={(value) => record(`Spiral value ${value}`)}
@@ -140,17 +139,6 @@ export const KeyboardComparison: Story = {
           <RadioGroupItem value="a" aria-label="Spiral A" />
           <RadioGroupItem value="b" aria-label="Spiral B" />
         </RadioGroup>
-        <RadioPrimitive.Root
-          defaultValue="a"
-          onValueChange={(value) => record(`Radix value ${value}`)}
-        >
-          <RadioPrimitive.Item value="a" aria-label="Radix A">
-            Radix A
-          </RadioPrimitive.Item>
-          <RadioPrimitive.Item value="b" aria-label="Radix B">
-            Radix B
-          </RadioPrimitive.Item>
-        </RadioPrimitive.Root>
         <RadioGroup
           defaultValue="a"
           direction="horizontal"

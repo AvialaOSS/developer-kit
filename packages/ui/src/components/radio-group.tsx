@@ -1,8 +1,14 @@
-import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import {
+  Radio as UiRadio,
+  RadioGroup as UiRadioGroup,
+  type RadioState,
+} from "@ui-sdk/react/radio";
 import {
   cloneElement,
+  createContext,
   forwardRef,
   isValidElement,
+  useContext,
   type ComponentPropsWithoutRef,
   type ReactElement,
   type ReactNode,
@@ -14,44 +20,94 @@ import { TypefacePair } from "./typeface";
 export type RadioGroupDirection = "vertical" | "horizontal";
 export type RadioInputVariant = "normal" | "card";
 
-export type RadioGroupProps = ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Root
+const RadioGroupDisabledContext = createContext(false);
+
+export type RadioGroupProps = Omit<
+  ComponentPropsWithoutRef<"div">,
+  "value" | "defaultValue" | "onChange"
 > & {
   /** Figma Radio Input Group `Direction` */
   direction?: RadioGroupDirection;
+  /** The checked radio's value. Pass it to control the group. */
+  value?: string | null;
+  /** The radio checked at first, when uncontrolled. */
+  defaultValue?: string | null;
+  /** Runs when the user picks a different radio. */
+  onValueChange?: (value: string) => void;
+  disabled?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  name?: string;
+  form?: string;
+  /** Whether arrow keys wrap from the last radio to the first. */
+  loop?: boolean;
+  orientation?: "horizontal" | "vertical";
 };
 
-export const RadioGroup = forwardRef<
-  React.ElementRef<typeof RadioGroupPrimitive.Root>,
-  RadioGroupProps
->(({ className, direction = "vertical", ...props }, ref) => (
-  <RadioGroupPrimitive.Root
-    className={cn("aviala-radio-group", className)}
-    data-direction={direction}
-    ref={ref}
-    {...props}
-  />
-));
-RadioGroup.displayName = RadioGroupPrimitive.Root.displayName;
+export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
+  (
+    {
+      className,
+      direction = "vertical",
+      orientation,
+      disabled,
+      onValueChange,
+      ...props
+    },
+    ref
+  ) => (
+    <RadioGroupDisabledContext.Provider value={disabled ?? false}>
+      <UiRadioGroup
+        ref={ref}
+        className={cn("aviala-radio-group", className)}
+        data-direction={direction}
+        aria-orientation={orientation}
+        disabled={disabled}
+        onValueChange={
+          onValueChange ? (value) => onValueChange(value ?? "") : undefined
+        }
+        {...props}
+      />
+    </RadioGroupDisabledContext.Provider>
+  )
+);
+RadioGroup.displayName = "RadioGroup";
 
-export type RadioGroupItemProps = ComponentPropsWithoutRef<
-  typeof RadioGroupPrimitive.Item
->;
+export type RadioGroupItemProps = Omit<
+  ComponentPropsWithoutRef<"button">,
+  "value" | "type"
+> & {
+  /** What the group's value becomes when this radio is checked. */
+  value: string;
+  disabled?: boolean;
+};
 
-export const RadioGroupItem = forwardRef<
-  React.ElementRef<typeof RadioGroupPrimitive.Item>,
-  RadioGroupItemProps
->(({ className, ...props }, ref) => (
-  <RadioGroupPrimitive.Item
-    ref={ref}
-    className={cn("aviala-radio aviala-focus-ring", className)}
-    {...props}
-  >
-    <span aria-hidden className="aviala-radio__surface" />
-    <span aria-hidden className="aviala-radio__indicator" />
-  </RadioGroupPrimitive.Item>
-));
-RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName;
+export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>(
+  ({ className, value, disabled, ...props }, ref) => {
+    const groupDisabled = useContext(RadioGroupDisabledContext);
+
+    return (
+      <UiRadio
+        {...props}
+        ref={ref}
+        value={value}
+        disabled={disabled || groupDisabled}
+        className={cn("aviala-radio aviala-focus-ring", className)}
+        render={(elementProps: Record<string, any>, state: RadioState) => (
+          <button
+            {...elementProps}
+            data-state={state.checked ? "checked" : "unchecked"}
+            data-disabled={state.disabled ? "true" : undefined}
+          >
+            <span aria-hidden className="aviala-radio__surface" />
+            <span aria-hidden className="aviala-radio__indicator" />
+          </button>
+        )}
+      />
+    );
+  }
+);
+RadioGroupItem.displayName = "RadioGroupItem";
 
 function renderIcon(node: ReactNode): ReactNode {
   if (!node) return null;
@@ -88,10 +144,7 @@ export type RadioInputProps = Omit<RadioGroupItemProps, "children"> & {
   variant?: RadioInputVariant;
 };
 
-export const RadioInput = forwardRef<
-  React.ElementRef<typeof RadioGroupPrimitive.Item>,
-  RadioInputProps
->(
+export const RadioInput = forwardRef<HTMLButtonElement, RadioInputProps>(
   (
     {
       className,
