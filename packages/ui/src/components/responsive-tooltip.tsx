@@ -41,7 +41,7 @@ export interface ResponsiveTooltipProps {
   collisionPadding?: number;
   /** Show the caret arrow pointing at the trigger. */
   showArrow?: boolean;
-  /** Typography level for the content surface (default `text`). */
+  /** Typography level for the content surface (default `caption`). */
   level?: TooltipContentLevel;
   /**
    * Hover open delay on desktop, in ms (ignored on touch).
@@ -96,7 +96,7 @@ export function ResponsiveTooltip({
   sideOffset = 4,
   collisionPadding = 8,
   showArrow = true,
-  level = "text",
+  level = "caption",
   delayDuration = TOOLTIP_DELAY_DURATION,
   longPressMs = RESPONSIVE_TOOLTIP_LONG_PRESS_MS,
   open: openProp,

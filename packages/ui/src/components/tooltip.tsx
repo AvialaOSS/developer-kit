@@ -221,7 +221,7 @@ export type TooltipContentProps = Omit<
   showArrow?: boolean;
   /**
    * Typography level for the surface copy.
-   * Figma default is `text`; pass `caption` for explicitly compact copy.
+   * Defaults to `caption`; pass `text` for larger body-sized copy.
    */
   level?: TooltipContentLevel;
   leadingIcon?: ReactNode;
@@ -267,7 +267,7 @@ export const TooltipContent = forwardRef<
       onFocusOutside: _onFocusOutside,
       onInteractOutside: _onInteractOutside,
       showArrow = true,
-      level = "text",
+      level = "caption",
       leadingIcon,
       trailingIcon,
       style,
@@ -318,6 +318,10 @@ export const TooltipContent = forwardRef<
             "aviala-tooltip-content__surface",
             typographyVariants({ level })
           )}
+          style={{
+            color:
+              "var(--tooltip-content-fg, var(--tooltip-color-text-default))",
+          }}
         >
           {leadingIcon != null && (
             <span className="aviala-tooltip-content__icon" aria-hidden>
