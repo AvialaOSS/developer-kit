@@ -191,6 +191,9 @@ function SliderValueTooltip({
           "aviala-slider__value-tooltip__surface",
           typographyVariants({ level: "caption" })
         )}
+        style={{
+          color: "var(--tooltip-content-fg, var(--tooltip-color-text-default))",
+        }}
       >
         {children}
       </span>
