@@ -1,6 +1,20 @@
-import * as PopoverPrimitive from "@radix-ui/react-popover";
-import * as SelectPrimitive from "@radix-ui/react-select";
-import { createPortal } from "react-dom";
+import {
+  PopoverContent as UiPopoverContent,
+  type PopoverContentState,
+} from "@ui-sdk/react/popover";
+import {
+  Select as UiSelect,
+  SelectContent as UiSelectContent,
+  SelectGroup as UiSelectGroup,
+  SelectGroupLabel as UiSelectGroupLabel,
+  SelectItem as UiSelectItem,
+  SelectItemIndicator as UiSelectItemIndicator,
+  SelectItemText as UiSelectItemText,
+  SelectSeparator as UiSelectSeparator,
+  SelectTrigger as UiSelectTrigger,
+  SelectValue as UiSelectValue,
+  type SelectContentState,
+} from "@ui-sdk/react/select";
 import {
   DirectionArrowDownLight,
   DirectionArrowLeft,
@@ -47,6 +61,12 @@ import {
 import { cn } from "../lib/utils";
 import { useCloseSuppression } from "../lib/use-close-suppression";
 import { useOverlayPortalContainer } from "../overlay/overlay-container";
+import { Popover as SpiralPopover, PopoverAnchor } from "./popover";
+import {
+  closeOverlaySynchronously,
+  OverlayStateContext,
+  type OverlayStateHandle,
+} from "./overlay-state";
 import { spiralDebugId } from "../lib/spiral-debug";
 import { useResolvedControlError } from "./form-field-context";
 
@@ -155,15 +175,6 @@ type SelectSubMenuContextValue = {
 };
 
 const SelectSubMenuContext = createContext<SelectSubMenuContextValue | null>(
-  null
-);
-
-type SelectDismissContextValue = {
-  pointerDownCloseRef: React.MutableRefObject<boolean>;
-  triggerRef: React.MutableRefObject<HTMLButtonElement | null>;
-};
-
-const SelectDismissContext = createContext<SelectDismissContextValue | null>(
   null
 );
 
@@ -557,7 +568,7 @@ const selectFunctionIconSize =
 
 function SelectItemTrailingRadio() {
   return (
-    <SelectPrimitive.ItemIndicator
+    <UiSelectItemIndicator
       className="aviala-select-item__trailing-radio"
       aria-hidden
     >
@@ -566,13 +577,13 @@ function SelectItemTrailingRadio() {
         height={selectFunctionIconSize}
         aria-hidden
       />
-    </SelectPrimitive.ItemIndicator>
+    </UiSelectItemIndicator>
   );
 }
 
 function SelectItemTrailingCheckbox() {
   return (
-    <SelectPrimitive.ItemIndicator
+    <UiSelectItemIndicator
       className="aviala-select-item__trailing-checkbox"
       aria-hidden
     >
@@ -581,7 +592,7 @@ function SelectItemTrailingCheckbox() {
         height={selectFunctionIconSize}
         aria-hidden
       />
-    </SelectPrimitive.ItemIndicator>
+    </UiSelectItemIndicator>
   );
 }
 
@@ -687,60 +698,98 @@ function renderFunctionSlot(
   }
 }
 
-export type SelectProps = ComponentPropsWithoutRef<typeof SelectPrimitive.Root>;
+export type SelectProps = {
+  children?: ReactNode;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  disabled?: boolean;
+  required?: boolean;
+  name?: string;
+  form?: string;
+  autoComplete?: string;
+  modal?: boolean | "pointer";
+  /** Kept for API compatibility; direction is provided by Spiral's config. */
+  dir?: "ltr" | "rtl";
+};
+
+type SelectChangeDetails = {
+  reason: string;
+  cancel: () => void;
+};
 
 export function Select({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
   disabled,
+  value,
+  defaultValue,
+  onValueChange,
+  required,
+  name,
+  form,
+  autoComplete,
+  modal,
+  dir: _dir,
   ...props
 }: SelectProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isControlled = openProp !== undefined;
   const open = isControlled ? openProp : internalOpen;
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-
-  // `SelectContent.onCloseAutoFocus` reads the pointer-down flag after the close,
-  // so it must survive the closing render.
-  const { pointerDownCloseRef, shouldCommitOpenChange } = useCloseSuppression({
-    open,
-    disabled,
-    keepPointerDownFlagAfterClose: true,
+  const overlayState = useRef<OverlayStateHandle>({
+    content: null,
+    backdrop: null,
   });
 
-  const dismissContextValue = useMemo(
-    () => ({ pointerDownCloseRef, triggerRef }),
-    [pointerDownCloseRef]
-  );
+  const { shouldCommitOpenChange } = useCloseSuppression({ open, disabled });
 
   const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      if (!shouldCommitOpenChange(nextOpen)) return;
+    (nextOpen: boolean, details: SelectChangeDetails) => {
+      if (!shouldCommitOpenChange(nextOpen)) {
+        details.cancel();
+        return;
+      }
       if (!isControlled) {
         setInternalOpen(nextOpen);
       }
       onOpenChange?.(nextOpen);
+      // Flip the imperative exit state before @ui-sdk/core measures the
+      // animation. Controlled exits are committed by React first.
+      if (!nextOpen && !isControlled) closeOverlaySynchronously(overlayState);
     },
     [isControlled, onOpenChange, shouldCommitOpenChange]
   );
 
   return (
-    <SelectDismissContext.Provider value={dismissContextValue}>
-      <SelectPrimitive.Root
+    <OverlayStateContext.Provider value={overlayState}>
+      <UiSelect
         open={open}
         onOpenChange={handleOpenChange}
         disabled={disabled}
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={(nextValue) => {
+          // Spiral's public contract exposes a selected string, never null.
+          if (nextValue != null) onValueChange?.(String(nextValue));
+        }}
+        required={required}
+        name={name}
+        form={form}
+        autoComplete={autoComplete}
+        modal={modal ?? true}
         {...props}
       />
-    </SelectDismissContext.Provider>
+    </OverlayStateContext.Provider>
   );
 }
-export const SelectValue = SelectPrimitive.Value;
-export const SelectGroup = SelectPrimitive.Group;
+export const SelectValue = UiSelectValue;
+export const SelectGroup = UiSelectGroup;
 
 const SELECT_MENU_ITEM_DISPLAY_NAMES = new Set([
-  SelectPrimitive.Item.displayName,
   "SelectItem",
   "SelectSubItem",
   "SelectItemPeople",
@@ -810,8 +859,9 @@ function wrapUngroupedSelectItems(children: ReactNode): ReactNode {
   return wrapped.length === 1 ? wrapped[0] : wrapped;
 }
 
-export type SelectTriggerProps = ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Trigger
+export type SelectTriggerProps = Omit<
+  ComponentPropsWithoutRef<"button">,
+  "value"
 > & {
   size?: SelectSize;
   allRound?: boolean;
@@ -821,10 +871,12 @@ export type SelectTriggerProps = ComponentPropsWithoutRef<
   expandIcon?: ReactNode;
   placeholder?: string;
   error?: boolean;
+  /** Kept for API compatibility with the former Radix trigger. */
+  asChild?: boolean;
 };
 
 export const SelectTrigger = forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Trigger>,
+  HTMLButtonElement,
   SelectTriggerProps
 >(
   (
@@ -837,167 +889,212 @@ export const SelectTrigger = forwardRef<
       expandIcon,
       placeholder,
       error,
+      asChild: _asChild,
       ...props
     },
     ref
   ) => {
-    const dismissContext = useContext(SelectDismissContext);
     const resolvedError = useResolvedControlError(error);
 
     return (
-      <SelectPrimitive.Trigger
-        ref={(node) => {
-          if (dismissContext) {
-            dismissContext.triggerRef.current = node;
-          }
-          if (typeof ref === "function") {
-            ref(node);
-          } else if (ref) {
-            ref.current = node;
-          }
-        }}
-        className={cn("aviala-select-trigger aviala-focus-ring", className)}
-        data-size={size}
-        data-all-round={allRound ? "true" : "false"}
-        data-error={resolvedError ? "true" : undefined}
-        aria-invalid={resolvedError || undefined}
-        {...spiralDebugId("select.trigger")}
+      <UiSelectTrigger
         {...props}
-      >
-        {renderSlotIcon(
-          leftIcon,
-          "aviala-select-trigger__slot",
-          "select.trigger.icon-left",
-          "var(--input-slot-icon-size, var(--select-input-size-icon-width))"
-        )}
-        <span className="aviala-select-trigger__field">
-          <SelectPrimitive.Value
-            placeholder={placeholder}
-            className={cn(
-              "aviala-select-trigger__value",
-              typographyVariants({ level: "text" })
-            )}
-            {...spiralDebugId("select.trigger.value")}
-          />
-        </span>
-        {renderSlotIcon(
-          rightIcon,
-          "aviala-select-trigger__slot",
-          "select.trigger.icon-right",
-          "var(--input-slot-icon-size, var(--select-input-size-icon-width))"
-        )}
-        <SelectPrimitive.Icon asChild>
-          <span
-            className="aviala-select-trigger__expand"
-            aria-hidden
-            style={
-              expandIcon
-                ? iconSlotCssVarStyle(
-                    expandIcon,
-                    "--input-slot-icon-size",
-                    "text",
-                    true
-                  )
-                : undefined
-            }
-            {...spiralDebugId("select.trigger.expand")}
+        ref={ref}
+        render={(
+          elementProps: Record<string, any>,
+          state: { open: boolean }
+        ) => (
+          <button
+            {...elementProps}
+            className={cn("aviala-select-trigger aviala-focus-ring", className)}
+            data-size={size}
+            data-all-round={allRound ? "true" : "false"}
+            data-state={state.open ? "open" : "closed"}
+            data-error={resolvedError ? "true" : undefined}
+            aria-invalid={resolvedError || undefined}
+            {...spiralDebugId("select.trigger")}
           >
-            {expandIcon ?? (
-              <DirectionArrowDownLight
-                className="aviala-select-trigger__expand-icon"
-                width="var(--input-slot-icon-size, var(--select-input-size-icon-width))"
-                height="var(--input-slot-icon-size, var(--select-input-size-icon-width))"
-                aria-hidden
-              />
+            {renderSlotIcon(
+              leftIcon,
+              "aviala-select-trigger__slot",
+              "select.trigger.icon-left",
+              "var(--input-slot-icon-size, var(--select-input-size-icon-width))"
             )}
-          </span>
-        </SelectPrimitive.Icon>
-      </SelectPrimitive.Trigger>
+            <span className="aviala-select-trigger__field">
+              <UiSelectValue
+                placeholder={placeholder}
+                className={cn(
+                  "aviala-select-trigger__value",
+                  typographyVariants({ level: "text" })
+                )}
+                {...spiralDebugId("select.trigger.value")}
+              />
+            </span>
+            {renderSlotIcon(
+              rightIcon,
+              "aviala-select-trigger__slot",
+              "select.trigger.icon-right",
+              "var(--input-slot-icon-size, var(--select-input-size-icon-width))"
+            )}
+            <span
+              className="aviala-select-trigger__expand"
+              aria-hidden
+              style={
+                expandIcon
+                  ? iconSlotCssVarStyle(
+                      expandIcon,
+                      "--input-slot-icon-size",
+                      "text",
+                      true
+                    )
+                  : undefined
+              }
+              {...spiralDebugId("select.trigger.expand")}
+            >
+              {expandIcon ?? (
+                <DirectionArrowDownLight
+                  className="aviala-select-trigger__expand-icon"
+                  width="var(--input-slot-icon-size, var(--select-input-size-icon-width))"
+                  height="var(--input-slot-icon-size, var(--select-input-size-icon-width))"
+                  aria-hidden
+                />
+              )}
+            </span>
+          </button>
+        )}
+      />
     );
   }
 );
-SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
+SelectTrigger.displayName = "SelectTrigger";
 
-export type SelectContentProps = ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Content
-> & {
+export type SelectContentProps = ComponentPropsWithoutRef<"div"> & {
   /** Render without Portal — use inside nested overlays (e.g. ColorPicker popover). */
   portalled?: boolean;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+  arrowPadding?: number;
+  /** Kept for API compatibility with the former Radix content. */
+  position?: "item-aligned" | "popper";
+  onCloseAutoFocus?: (event: Event) => void;
+  onOpenAutoFocus?: (event: Event) => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  onPointerDownOutside?: (event: Event) => void;
+  onFocusOutside?: (event: Event) => void;
+  onInteractOutside?: (event: Event) => void;
+  avoidCollisions?: boolean;
+  collisionBoundary?: Element | null | Array<Element | null>;
+  sticky?: "partial" | "always";
+  hideWhenDetached?: boolean;
+  updatePositionStrategy?: "optimized" | "always";
+  onPlaced?: (element: HTMLElement) => void;
+  prioritizePosition?: boolean;
+  forceMount?: boolean;
+  asChild?: boolean;
 };
 
-export const SelectContent = forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Content>,
-  SelectContentProps
->(
+export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
   (
     {
       className,
       children,
-      position = "popper",
+      side,
+      align = "center",
       sideOffset = 8,
+      alignOffset,
+      collisionPadding,
+      arrowPadding,
       portalled = true,
-      onCloseAutoFocus,
       onKeyDown,
+      style,
+      position: _position,
+      onCloseAutoFocus: _onCloseAutoFocus,
+      onOpenAutoFocus: _onOpenAutoFocus,
+      onEscapeKeyDown: _onEscapeKeyDown,
+      onPointerDownOutside: _onPointerDownOutside,
+      onFocusOutside: _onFocusOutside,
+      onInteractOutside: _onInteractOutside,
+      avoidCollisions: _avoidCollisions,
+      collisionBoundary: _collisionBoundary,
+      sticky: _sticky,
+      hideWhenDetached: _hideWhenDetached,
+      updatePositionStrategy: _updatePositionStrategy,
+      onPlaced: _onPlaced,
+      prioritizePosition: _prioritizePosition,
+      forceMount: _forceMount,
+      asChild: _asChild,
       ...props
     },
     ref
   ) => {
     const overlayContainer = useOverlayPortalContainer();
+    const overlayState = useContext(OverlayStateContext);
     const subMenuLayer = useSelectSubMenuLayer();
-    const dismissContext = useContext(SelectDismissContext);
-
-    const handleCloseAutoFocus: NonNullable<
-      SelectContentProps["onCloseAutoFocus"]
-    > = (event) => {
-      onCloseAutoFocus?.(event);
-      if (event.defaultPrevented) {
-        if (dismissContext) {
-          dismissContext.pointerDownCloseRef.current = false;
+    const setContentRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        if (overlayState) overlayState.current.content = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
         }
-        return;
-      }
-      if (dismissContext?.pointerDownCloseRef.current) {
-        event.preventDefault();
-        dismissContext.triggerRef.current?.blur();
-        dismissContext.pointerDownCloseRef.current = false;
-      }
-    };
+      },
+      [overlayState, ref]
+    );
+    const contentStyle = {
+      // Bridge Radix Select's custom properties to the ones @ui-sdk/core sets.
+      "--radix-select-content-transform-origin": "var(--transform-origin)",
+      "--radix-select-content-available-width": "var(--available-width)",
+      "--radix-select-content-available-height": "var(--available-height)",
+      "--radix-select-trigger-width": "var(--anchor-width)",
+      ...style,
+    } as CSSProperties;
 
-    const content = (
+    return (
       <SelectSubMenuContext.Provider value={subMenuLayer}>
-        <SelectPrimitive.Content
-          ref={ref}
+        <UiSelectContent
+          ref={setContentRef}
           className={cn("aviala-select-content", className)}
-          position={position}
+          side={side}
+          align={align}
           sideOffset={sideOffset}
-          onCloseAutoFocus={handleCloseAutoFocus}
-          {...spiralDebugId("select.content")}
+          alignOffset={alignOffset}
+          collisionPadding={collisionPadding}
+          arrowPadding={arrowPadding}
+          alignItemWithTrigger={_position === "item-aligned"}
+          container={portalled ? overlayContainer : undefined}
+          style={contentStyle}
+          render={(
+            elementProps: Record<string, any>,
+            state: SelectContentState
+          ) => (
+            <div
+              {...elementProps}
+              data-state={state.open ? "open" : "closed"}
+              {...spiralDebugId("select.content")}
+              onKeyDown={(event) => {
+                onKeyDown?.(event);
+                handleMixedSelectPanelKeys(event, event.currentTarget);
+              }}
+            />
+          )}
           {...props}
-          onKeyDown={(event) => {
-            onKeyDown?.(event);
-            handleMixedSelectPanelKeys(event, event.currentTarget);
-          }}
         >
-          <SelectPrimitive.Viewport
+          <div
             className="aviala-select-viewport"
             {...spiralDebugId("select.content.viewport")}
           >
             {wrapUngroupedSelectItems(children)}
-          </SelectPrimitive.Viewport>
-        </SelectPrimitive.Content>
+          </div>
+        </UiSelectContent>
       </SelectSubMenuContext.Provider>
-    );
-
-    if (!portalled) return content;
-
-    return (
-      <SelectPrimitive.Portal container={overlayContainer}>
-        {content}
-      </SelectPrimitive.Portal>
     );
   }
 );
-SelectContent.displayName = SelectPrimitive.Content.displayName;
+SelectContent.displayName = "SelectContent";
 
 /** Search field composition; callers own filtering and empty-result content. */
 export type SelectSearchProps = InputProps;
@@ -1009,7 +1106,7 @@ export const SelectSearch = forwardRef<HTMLInputElement, SelectSearchProps>(
     useEffect(() => {
       const panel = inputRef.current?.closest(SELECT_PANEL_SELECTOR);
       const preserveEditingFocus = (event: Event) => {
-        // Radix may focus the panel when filtering unmounts its selected item.
+        // The select may focus the panel when filtering unmounts its selected item.
         if (event.target === panel && editingRef.current)
           inputRef.current?.focus();
       };
@@ -1041,7 +1138,7 @@ export const SelectSearch = forwardRef<HTMLInputElement, SelectSearchProps>(
           onKeyDown={(event) => {
             onKeyDown?.(event);
             if (event.defaultPrevented || event.key === "Escape") return;
-            // Do not feed input text, selection keys or IME events to Radix typeahead.
+            // Do not feed input text, selection keys or IME events to select typeahead.
             event.stopPropagation();
             if (
               event.nativeEvent.isComposing ||
@@ -1068,29 +1165,38 @@ export const SelectSearch = forwardRef<HTMLInputElement, SelectSearchProps>(
 );
 SelectSearch.displayName = "SelectSearch";
 
-export type SelectLabelProps = ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Label
->;
+export type SelectLabelProps = ComponentPropsWithoutRef<"div">;
 
-export const SelectLabel = forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Label>,
-  SelectLabelProps
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.Label
-    ref={ref}
-    className={cn(
-      "aviala-select-label",
-      typographyVariants({ level: "caption" }),
-      className
-    )}
-    {...props}
-  />
-));
-SelectLabel.displayName = SelectPrimitive.Label.displayName;
+export const SelectLabel = forwardRef<HTMLDivElement, SelectLabelProps>(
+  ({ className, ...props }, ref) => (
+    <UiSelectGroupLabel
+      {...props}
+      ref={ref}
+      render={(elementProps: Record<string, any>) => (
+        <div
+          {...elementProps}
+          className={cn(
+            "aviala-select-label",
+            typographyVariants({ level: "caption" }),
+            className
+          )}
+        />
+      )}
+    />
+  )
+);
+SelectLabel.displayName = "SelectLabel";
 
-export type SelectItemProps = ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Item
+export type SelectItemProps = Omit<
+  ComponentPropsWithoutRef<"div">,
+  "value"
 > & {
+  value: string;
+  disabled?: boolean;
+  /** Text the trigger shows and typeahead finds for non-text content. */
+  label?: string;
+  /** Former Radix name for `label`. */
+  textValue?: string;
   /** Figma Function variant (default Action Item) */
   itemFunction?: SelectItemFunction;
   /** Figma Type variant */
@@ -1114,14 +1220,15 @@ export type SelectItemProps = ComponentPropsWithoutRef<
   subtitle?: ReactNode;
 };
 
-export const SelectItem = forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Item>,
-  SelectItemProps
->(
+export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
   (
     {
       className,
       children,
+      value,
+      disabled,
+      label,
+      textValue,
       itemFunction = "action",
       layout = "default",
       leftIcon,
@@ -1155,14 +1262,14 @@ export const SelectItem = forwardRef<
 
     const textContent = isPeople ? (
       <span className="aviala-select-item__content">
-        <SelectPrimitive.ItemText
+        <UiSelectItemText
           className={cn(
             "aviala-select-item__text",
             typographyVariants({ level: textLevel })
           )}
         >
           {children}
-        </SelectPrimitive.ItemText>
+        </UiSelectItemText>
         {subtitle != null && subtitle !== false ? (
           <span
             className={cn(
@@ -1175,24 +1282,44 @@ export const SelectItem = forwardRef<
         ) : null}
       </span>
     ) : (
-      <SelectPrimitive.ItemText
+      <UiSelectItemText
         className={cn(
           "aviala-select-item__text",
           typographyVariants({ level: textLevel })
         )}
       >
         {children}
-      </SelectPrimitive.ItemText>
+      </UiSelectItemText>
     );
 
     return (
-      <SelectPrimitive.Item
-        ref={ref}
-        className={cn("aviala-select-item", className)}
-        data-layout={layout !== "default" ? layout : undefined}
-        data-function={itemFunction !== "action" ? itemFunction : undefined}
-        {...spiralDebugId("select.content.item")}
+      <UiSelectItem
+        value={value}
+        disabled={disabled}
+        label={
+          label ??
+          textValue ??
+          (typeof children === "string" || typeof children === "number"
+            ? String(children)
+            : undefined)
+        }
         {...props}
+        ref={ref}
+        render={(
+          elementProps: Record<string, any>,
+          state: { selected: boolean }
+        ) => (
+          <div
+            {...elementProps}
+            className={cn("aviala-select-item", className)}
+            data-state={state.selected ? "checked" : "unchecked"}
+            data-layout={layout !== "default" ? layout : undefined}
+            data-function={itemFunction !== "action" ? itemFunction : undefined}
+            {...spiralDebugId("select.content.item")}
+          >
+            {elementProps.children}
+          </div>
+        )}
       >
         {isFormLeading && itemFunction === "form-radio" ? (
           <SelectItemFormRadio />
@@ -1228,11 +1355,11 @@ export const SelectItem = forwardRef<
         ) : null}
 
         {renderFunctionSlot(itemFunction, layout, showTrailingFunction, icon)}
-      </SelectPrimitive.Item>
+      </UiSelectItem>
     );
   }
 );
-SelectItem.displayName = SelectPrimitive.Item.displayName;
+SelectItem.displayName = "SelectItem";
 
 export type SelectSubMenuProps = SelectSubMenuMarkerProps;
 
@@ -1313,10 +1440,15 @@ export const SelectSubItem = forwardRef<HTMLDivElement, SelectSubItemProps>(
     const subMenuId = useId();
     const rootRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
-    const [closedContent, setClosedContent] = useState<DocumentFragment>();
-    useEffect(() => {
-      setClosedContent(new DocumentFragment());
-    }, []);
+    const itemAnchorRef = useRef<HTMLButtonElement>(null);
+    const overlayState = useContext(OverlayStateContext);
+    const setFlyoutRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        contentRef.current = node;
+        if (overlayState) overlayState.current.content = node;
+      },
+      [overlayState]
+    );
 
     const rtl = useRtl();
     const direction = useDirection();
@@ -1470,6 +1602,7 @@ export const SelectSubItem = forwardRef<HTMLDivElement, SelectSubItemProps>(
 
     const itemRow = (
       <button
+        ref={itemAnchorRef}
         type="button"
         disabled={disabled}
         className={cn("aviala-select-item aviala-select-sub-item", className)}
@@ -1514,9 +1647,26 @@ export const SelectSubItem = forwardRef<HTMLDivElement, SelectSubItemProps>(
       </button>
     );
 
+    const flyoutAnchor = useMemo(
+      () => ({
+        getBoundingClientRect: () =>
+          itemAnchorRef.current?.getBoundingClientRect() ??
+          ({ x: 0, y: 0, width: 0, height: 0 } as DOMRect),
+      }),
+      []
+    );
+
+    const flyoutStyle = {
+      // Bridge Radix Popper's custom properties to the ones @ui-sdk/core sets.
+      "--radix-popover-content-transform-origin": "var(--transform-origin)",
+      "--radix-popover-content-available-width": "var(--available-width)",
+      "--radix-popover-content-available-height": "var(--available-height)",
+      "--radix-popover-trigger-width": "var(--anchor-width)",
+    } as CSSProperties;
+
     const flyout = (
-      <PopoverPrimitive.Content
-        ref={contentRef}
+      <UiPopoverContent
+        ref={setFlyoutRef}
         id={subMenuId}
         role="menu"
         className={cn(
@@ -1526,24 +1676,35 @@ export const SelectSubItem = forwardRef<HTMLDivElement, SelectSubItemProps>(
         side={side}
         align="center"
         sideOffset={sideOffset}
-        avoidCollisions
         collisionPadding={8}
-        data-exiting={exiting ? "true" : undefined}
-        onOpenAutoFocus={(event) => event.preventDefault()}
-        onCloseAutoFocus={(event) => event.preventDefault()}
+        anchor={flyoutAnchor}
+        initialFocus="none"
+        finalFocus="none"
+        container={portalled ? overlayContainer : undefined}
+        style={flyoutStyle}
         onPointerEnter={handleOpen}
         onPointerLeave={handlePointerLeave}
-        onPointerDownOutside={(event) => event.preventDefault()}
         onKeyDown={handleFlyoutKeyDown}
+        render={(
+          elementProps: Record<string, any>,
+          state: PopoverContentState
+        ) => (
+          <div
+            {...elementProps}
+            role="menu"
+            data-state={state.open ? "open" : "closed"}
+            data-exiting={exiting ? "true" : undefined}
+          />
+        )}
       >
         <div className="aviala-select-viewport aviala-select-sub-content__viewport">
           {wrapUngroupedSelectItems(subMenu.children)}
         </div>
-      </PopoverPrimitive.Content>
+      </UiPopoverContent>
     );
 
     return (
-      <PopoverPrimitive.Root open={open} modal={false}>
+      <SpiralPopover open={open} modal={false}>
         <div
           ref={(node) => {
             rootRef.current = node;
@@ -1557,20 +1718,10 @@ export const SelectSubItem = forwardRef<HTMLDivElement, SelectSubItemProps>(
           onPointerEnter={handleOpen}
           onPointerLeave={handlePointerLeave}
         >
-          <PopoverPrimitive.Anchor asChild>{itemRow}</PopoverPrimitive.Anchor>
-          {/* Keep Radix item text and native options registered without a hidden focusable panel. */}
-          {!open && !exiting && closedContent
-            ? createPortal(subMenu.children, closedContent)
-            : null}
-          {portalled ? (
-            <PopoverPrimitive.Portal container={overlayContainer}>
-              {flyout}
-            </PopoverPrimitive.Portal>
-          ) : (
-            flyout
-          )}
+          <PopoverAnchor asChild>{itemRow}</PopoverAnchor>
+          {flyout}
         </div>
-      </PopoverPrimitive.Root>
+      </SpiralPopover>
     );
   }
 );
@@ -1589,26 +1740,29 @@ SelectSubItemPeople.displayName = "SelectSubItemPeople";
 export type SelectItemPeopleProps = Omit<SelectItemProps, "layout">;
 
 export const SelectItemPeople = forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Item>,
+  HTMLDivElement,
   SelectItemPeopleProps
 >((props, ref) => <SelectItem ref={ref} layout="people" {...props} />);
 SelectItemPeople.displayName = "SelectItemPeople";
 
-export type SelectSeparatorProps = ComponentPropsWithoutRef<
-  typeof SelectPrimitive.Separator
->;
+export type SelectSeparatorProps = ComponentPropsWithoutRef<"div">;
 
 export const SelectSeparator = forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Separator>,
+  HTMLDivElement,
   SelectSeparatorProps
 >(({ className, ...props }, ref) => (
-  <SelectPrimitive.Separator
-    ref={ref}
-    className={cn("aviala-select-separator", className)}
+  <UiSelectSeparator
     {...props}
+    ref={ref}
+    render={(elementProps: Record<string, any>) => (
+      <div
+        {...elementProps}
+        className={cn("aviala-select-separator", className)}
+      />
+    )}
   />
 ));
-SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
+SelectSeparator.displayName = "SelectSeparator";
 
 /** Convenience wrapper matching Figma Select Menu Item Group */
 export type SelectItemGroupProps = {

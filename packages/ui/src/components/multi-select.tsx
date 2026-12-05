@@ -1,11 +1,18 @@
-import * as Popover from "@radix-ui/react-popover";
+import {
+  PopoverContent as UiPopoverContent,
+  type PopoverContentState,
+} from "@ui-sdk/react/popover";
 import { DirectionArrowDownLight, SymbolRight } from "@aviala-design/icons";
 import {
   forwardRef,
+  useCallback,
+  useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type HTMLAttributes,
 } from "react";
 import { useOverlayPortalContainer } from "../overlay/overlay-container";
@@ -15,6 +22,8 @@ import { resolveRovingIndex, resolveRovingMove } from "../lib/roving-focus";
 import { useLocaleMessages } from "../locale";
 import { Tag } from "./tag";
 import { Typography } from "./typography";
+import { Popover, PopoverAnchor, PopoverTrigger } from "./popover";
+import { OverlayStateContext } from "./overlay-state";
 import type { SelectSize } from "./select";
 
 export interface MultiSelectOption {
@@ -72,12 +81,46 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
         options.findIndex((item) => item.value === option.value) === index
     );
     const trigger = useRef<HTMLButtonElement>(null);
+    const anchorRef = useRef<HTMLDivElement>(null);
     const panel = useRef<HTMLDivElement>(null);
     const search = useRef({ text: "", time: 0 });
     const entryEdge = useRef<"first" | "last">("first");
     const id = useId();
     const container = useOverlayPortalContainer();
+    const overlayState = useContext(OverlayStateContext);
     const resolvedError = useResolvedControlError(error);
+    const setContentRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        if (overlayState) overlayState.current.content = node;
+      },
+      [overlayState]
+    );
+    const contentStyle = {
+      // Bridge Radix Popper's custom properties to the ones @ui-sdk/core sets.
+      "--radix-popover-content-transform-origin": "var(--transform-origin)",
+      "--radix-popover-content-available-width": "var(--available-width)",
+      "--radix-popover-content-available-height": "var(--available-height)",
+      "--radix-popover-trigger-width": "var(--anchor-width)",
+    } as CSSProperties;
+    const setAnchorRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        anchorRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
+    const anchor = useMemo(
+      () => ({
+        getBoundingClientRect: () =>
+          anchorRef.current?.getBoundingClientRect() ??
+          ({ x: 0, y: 0, width: 0, height: 0 } as DOMRect),
+      }),
+      []
+    );
     useEffect(() => {
       if (value !== undefined) return;
       const form = trigger.current?.form;
@@ -106,12 +149,36 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
           '[role="option"]:not([aria-disabled="true"])'
         ) ?? []
       );
+    // The field opens the popover without the SDK's trigger, so move focus
+    // into the list ourselves once the panel has mounted.
+    useEffect(() => {
+      if (!open || disabled) return;
+      search.current = { text: "", time: 0 };
+      const focusInitial = () => {
+        const rows = Array.from(
+          panel.current?.querySelectorAll<HTMLElement>(
+            '[role="option"]:not([aria-disabled="true"])'
+          ) ?? []
+        );
+        const target =
+          rows.find((row) => row.getAttribute("aria-selected") === "true") ??
+          rows[resolveRovingIndex(-1, rows.length, entryEdge.current)] ??
+          panel.current;
+        target?.focus();
+        entryEdge.current = "first";
+      };
+      focusInitial();
+      // The SDK may mount its popup a frame after the controlled open change.
+      if (typeof requestAnimationFrame === "undefined") return;
+      const frame = requestAnimationFrame(focusInitial);
+      return () => cancelAnimationFrame(frame);
+    }, [disabled, open]);
     return (
-      <Popover.Root open={open && !disabled} onOpenChange={setOpen}>
-        <Popover.Anchor asChild>
+      <Popover open={open && !disabled} onOpenChange={setOpen}>
+        <PopoverAnchor asChild>
           <div
             {...props}
-            ref={ref}
+            ref={setAnchorRef}
             role="group"
             aria-disabled={disabled || undefined}
             className={cn(
@@ -193,7 +260,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                 </Typography>
               )}
             </span>
-            <Popover.Trigger asChild>
+            <PopoverTrigger asChild>
               <button
                 ref={trigger}
                 type="button"
@@ -211,7 +278,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                   className="aviala-select-trigger__expand-icon"
                 />
               </button>
-            </Popover.Trigger>
+            </PopoverTrigger>
             {name &&
               selected.map((item) => (
                 <input
@@ -223,26 +290,26 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                 />
               ))}
           </div>
-        </Popover.Anchor>
-        <Popover.Portal container={container}>
-          <Popover.Content
-            className="aviala-select-content aviala-multi-select__content"
-            align="start"
-            sideOffset={4}
-            onOpenAutoFocus={(event) => {
-              event.preventDefault();
-              const rows = focusable();
-              search.current = { text: "", time: 0 };
-              (
-                rows.find(
-                  (row) => row.getAttribute("aria-selected") === "true"
-                ) ??
-                rows[resolveRovingIndex(-1, rows.length, entryEdge.current)] ??
-                panel.current
-              )?.focus();
-              entryEdge.current = "first";
-            }}
-          >
+        </PopoverAnchor>
+        <UiPopoverContent
+          ref={setContentRef}
+          className="aviala-select-content aviala-multi-select__content"
+          align="start"
+          sideOffset={4}
+          anchor={anchor}
+          container={container}
+          style={contentStyle}
+          initialFocus="none"
+          render={(
+            elementProps: Record<string, any>,
+            state: PopoverContentState
+          ) => (
+            <div
+              {...elementProps}
+              data-state={state.open ? "open" : "closed"}
+            />
+          )}
+        >
             <div
               ref={panel}
               id={id}
@@ -342,9 +409,8 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                 );
               })}
             </div>
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+        </UiPopoverContent>
+      </Popover>
     );
   }
 );

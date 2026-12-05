@@ -1,8 +1,19 @@
-import * as PopoverPrimitive from "@radix-ui/react-popover";
 import {
+  Popover as UiPopover,
+  PopoverContent as UiPopoverContent,
+  type PopoverContentState,
+} from "@ui-sdk/react/popover";
+import {
+  createContext,
   forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type MutableRefObject,
   type ReactNode,
 } from "react";
 import { spiralDebugId } from "../../lib/spiral-debug";
@@ -12,6 +23,12 @@ import {
   useOverlayPortalContainer,
 } from "../../overlay/overlay-container";
 import { useLocaleMessages } from "../../locale";
+import { PopoverTrigger } from "../popover";
+import {
+  closeOverlaySynchronously,
+  OverlayStateContext,
+  type OverlayStateHandle,
+} from "../overlay-state";
 import { ColorPickerArea } from "./color-picker-area";
 import {
   ColorPickerContext,
@@ -25,6 +42,20 @@ import {
   type UseColorPickerStateOptions,
 } from "./use-color-picker-state";
 import type { ColorFormat } from "./color-utils";
+
+type ColorPickerDismissHandlers = {
+  onPointerDownOutside?: (event: Event) => void;
+  onInteractOutside?: (event: Event) => void;
+};
+
+const ColorPickerDismissContext =
+  createContext<MutableRefObject<ColorPickerDismissHandlers> | null>(null);
+
+type ColorPickerChangeDetails = {
+  reason: string;
+  event?: Event;
+  cancel: () => void;
+};
 
 export type ColorPickerProps = UseColorPickerStateOptions & {
   children: ReactNode;
@@ -58,13 +89,50 @@ export function ColorPicker({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const [overlayScope, setOverlayScope] = useState<HTMLDivElement | null>(null);
   const open = controlledOpen ?? uncontrolledOpen;
+  const overlayState = useRef<OverlayStateHandle>({
+    content: null,
+    backdrop: null,
+  });
+  const dismissHandlers = useRef<ColorPickerDismissHandlers>({});
 
-  const handleOpenChange = (next: boolean) => {
-    if (disabled && next) return;
+  const handleOpenChange = (
+    next: boolean,
+    details: ColorPickerChangeDetails
+  ) => {
+    if (disabled && next) {
+      details.cancel();
+      return;
+    }
+    if (!next) {
+      // Spiral's ColorPicker content kept itself open when focus left it, and
+      // ignored outside presses inside a nested Select layer.
+      if (details.reason === "focus-out") {
+        details.cancel();
+        return;
+      }
+      if (details.reason === "outside-press") {
+        const event = details.event;
+        if (event) {
+          dismissHandlers.current.onPointerDownOutside?.(event);
+          dismissHandlers.current.onInteractOutside?.(event);
+          if (
+            event.defaultPrevented ||
+            isWithinSelectLayer(event.target)
+          ) {
+            details.cancel();
+            return;
+          }
+        }
+      }
+    }
     if (controlledOpen === undefined) {
       setUncontrolledOpen(next);
     }
     onOpenChange?.(next);
+    // Flip the imperative exit state before @ui-sdk/core measures the
+    // animation. Controlled exits are committed by React first.
+    if (!next && controlledOpen === undefined)
+      closeOverlaySynchronously(overlayState);
   };
 
   const state = useColorPickerState({
@@ -88,19 +156,23 @@ export function ColorPicker({
   return (
     <ThemeOverlayContainerProvider value={overlayScope}>
       <ColorPickerContextProvider value={contextValue}>
-        <PopoverPrimitive.Root
-          open={open}
-          onOpenChange={handleOpenChange}
-          modal={false}
-        >
-          <div
-            ref={setOverlayScope}
-            className={cn("inline-flex", className)}
-            {...spiralDebugId("color-picker")}
-          >
-            {children}
-          </div>
-        </PopoverPrimitive.Root>
+        <ColorPickerDismissContext.Provider value={dismissHandlers}>
+          <OverlayStateContext.Provider value={overlayState}>
+            <UiPopover
+              open={open}
+              onOpenChange={handleOpenChange}
+              modal={false}
+            >
+              <div
+                ref={setOverlayScope}
+                className={cn("inline-flex", className)}
+                {...spiralDebugId("color-picker")}
+              >
+                {children}
+              </div>
+            </UiPopover>
+          </OverlayStateContext.Provider>
+        </ColorPickerDismissContext.Provider>
       </ColorPickerContextProvider>
     </ThemeOverlayContainerProvider>
   );
@@ -122,8 +194,9 @@ function ColorPickerContextProvider({
   );
 }
 
-export type ColorPickerTriggerProps = ComponentPropsWithoutRef<
-  typeof PopoverPrimitive.Trigger
+export type ColorPickerTriggerProps = Omit<
+  ComponentPropsWithoutRef<"button">,
+  "value"
 > & {
   size?: "regular" | "big";
   allRound?: boolean;
@@ -154,7 +227,7 @@ export const ColorPickerTrigger = forwardRef<
     const { value, open, disabled } = useColorPickerContext();
 
     return (
-      <PopoverPrimitive.Trigger asChild>
+      <PopoverTrigger asChild>
         <button
           ref={ref}
           type="button"
@@ -205,7 +278,7 @@ export const ColorPickerTrigger = forwardRef<
             </span>
           )}
         </button>
-      </PopoverPrimitive.Trigger>
+      </PopoverTrigger>
     );
   }
 );
@@ -219,11 +292,31 @@ function isWithinSelectLayer(target: EventTarget | null) {
   );
 }
 
-export type ColorPickerContentProps = ComponentPropsWithoutRef<
-  typeof PopoverPrimitive.Content
-> & {
+export type ColorPickerContentProps = ComponentPropsWithoutRef<"div"> & {
   showEyedropper?: boolean;
   showPresets?: boolean;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+  arrowPadding?: number;
+  onPointerDownOutside?: (event: Event) => void;
+  onInteractOutside?: (event: Event) => void;
+  /** Kept for API compatibility; focus-out closes are already suppressed. */
+  onFocusOutside?: (event: Event) => void;
+  onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  forceMount?: boolean;
+  asChild?: boolean;
+  avoidCollisions?: boolean;
+  collisionBoundary?: Element | null | Array<Element | null>;
+  sticky?: "partial" | "always";
+  hideWhenDetached?: boolean;
+  updatePositionStrategy?: "optimized" | "always";
+  onPlaced?: (element: HTMLElement) => void;
+  prioritizePosition?: boolean;
 };
 
 export const ColorPickerContent = forwardRef<
@@ -233,54 +326,108 @@ export const ColorPickerContent = forwardRef<
   (
     {
       className,
+      side,
       align = "start",
       sideOffset = 8,
+      alignOffset,
+      collisionPadding,
+      arrowPadding,
+      style,
       showEyedropper = true,
       showPresets = true,
+      onPointerDownOutside,
+      onInteractOutside,
+      onFocusOutside: _onFocusOutside,
+      onOpenAutoFocus: _onOpenAutoFocus,
+      onCloseAutoFocus: _onCloseAutoFocus,
+      onEscapeKeyDown: _onEscapeKeyDown,
+      forceMount: _forceMount,
+      asChild: _asChild,
+      avoidCollisions: _avoidCollisions,
+      collisionBoundary: _collisionBoundary,
+      sticky: _sticky,
+      hideWhenDetached: _hideWhenDetached,
+      updatePositionStrategy: _updatePositionStrategy,
+      onPlaced: _onPlaced,
+      prioritizePosition: _prioritizePosition,
       ...props
     },
     ref
   ) => {
     const overlayContainer = useOverlayPortalContainer();
+    const overlayState = useContext(OverlayStateContext);
+    const dismissContext = useContext(ColorPickerDismissContext);
     const { presets, onPresetsChange, maxPresets, disabled } =
       useColorPickerContext();
+    useEffect(() => {
+      if (!dismissContext) return;
+      dismissContext.current = { onPointerDownOutside, onInteractOutside };
+      return () => {
+        dismissContext.current = {};
+      };
+    }, [dismissContext, onInteractOutside, onPointerDownOutside]);
+    const setContentRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        if (overlayState) overlayState.current.content = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [overlayState, ref]
+    );
+    const contentStyle = {
+      // Bridge Radix Popper's custom properties to the ones @ui-sdk/core sets.
+      "--radix-popover-content-transform-origin": "var(--transform-origin)",
+      "--radix-popover-content-available-width": "var(--available-width)",
+      "--radix-popover-content-available-height": "var(--available-height)",
+      "--radix-popover-trigger-width": "var(--anchor-width)",
+      ...style,
+    } as CSSProperties;
 
     return (
-      <PopoverPrimitive.Portal container={overlayContainer}>
-        <PopoverPrimitive.Content
-          ref={ref}
-          align={align}
-          sideOffset={sideOffset}
-          className={cn("aviala-color-picker-content", className)}
-          {...spiralDebugId("color-picker.content")}
-          onPointerDownOutside={(event) => {
-            if (isWithinSelectLayer(event.target)) event.preventDefault();
-          }}
-          onInteractOutside={(event) => {
-            if (isWithinSelectLayer(event.target)) event.preventDefault();
-          }}
-          onFocusOutside={(event) => event.preventDefault()}
-          {...props}
-        >
-          <div className="aviala-color-picker-panel">
-            <ColorPickerArea disabled={disabled} />
-            <ColorPickerSlider kind="hue" disabled={disabled} />
-            <ColorPickerSlider kind="alpha" disabled={disabled} />
-            <ColorPickerInputs
+      <UiPopoverContent
+        ref={setContentRef}
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
+        arrowPadding={arrowPadding}
+        container={overlayContainer}
+        className={cn("aviala-color-picker-content", className)}
+        style={contentStyle}
+        render={(
+          elementProps: Record<string, any>,
+          state: PopoverContentState
+        ) => (
+          <div
+            {...elementProps}
+            data-state={state.open ? "open" : "closed"}
+            {...spiralDebugId("color-picker.content")}
+          />
+        )}
+        {...props}
+      >
+        <div className="aviala-color-picker-panel">
+          <ColorPickerArea disabled={disabled} />
+          <ColorPickerSlider kind="hue" disabled={disabled} />
+          <ColorPickerSlider kind="alpha" disabled={disabled} />
+          <ColorPickerInputs
+            disabled={disabled}
+            showEyedropper={showEyedropper}
+          />
+          {showPresets ? (
+            <ColorPickerPresets
               disabled={disabled}
-              showEyedropper={showEyedropper}
+              presets={presets}
+              onPresetsChange={onPresetsChange}
+              maxPresets={maxPresets}
             />
-            {showPresets ? (
-              <ColorPickerPresets
-                disabled={disabled}
-                presets={presets}
-                onPresetsChange={onPresetsChange}
-                maxPresets={maxPresets}
-              />
-            ) : null}
-          </div>
-        </PopoverPrimitive.Content>
-      </PopoverPrimitive.Portal>
+          ) : null}
+        </div>
+      </UiPopoverContent>
     );
   }
 );

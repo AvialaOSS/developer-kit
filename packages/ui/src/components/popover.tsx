@@ -47,20 +47,33 @@ const PopoverAnchorContext = createContext<PopoverAnchorContextValue | null>(
   null
 );
 
+/**
+ * The anchor registered by `PopoverAnchor` inside the nearest Spiral Popover.
+ * Internal content components use it so they keep positioning against the
+ * composed anchor instead of the SDK's own trigger.
+ */
+export function usePopoverAnchor() {
+  return useContext(PopoverAnchorContext)?.anchor ?? null;
+}
+
+export type PopoverChangeDetails = Parameters<
+  NonNullable<PopoverOptions["onOpenChange"]>
+>[1];
+
 export type PopoverProps = Omit<PopoverOptions, "onOpenChange"> & {
   children?: ReactNode;
-  /** Radix-compatible callback: `@ui-sdk/react` also passes change details. */
-  onOpenChange?: (open: boolean) => void;
+  /**
+   * Radix-compatible callback. `@ui-sdk/react` also passes change details;
+   * call `details.cancel()` to refuse the change (for example a suppressed
+   * blur-initiated close).
+   */
+  onOpenChange?: (open: boolean, details: PopoverChangeDetails) => void;
 };
 
 /**
  * Controlled/uncontrolled wrapper around `@ui-sdk/react` Popover, plus the
  * Spiral `PopoverAnchor` registration that the SDK expresses as `anchor`.
  */
-type PopoverChangeDetails = Parameters<
-  NonNullable<PopoverOptions["onOpenChange"]>
->[1];
-
 export function Popover({
   modal = false,
   open,
@@ -84,7 +97,10 @@ export function Popover({
         details.cancel();
         return;
       }
-      onOpenChange?.(nextOpen);
+      onOpenChange?.(nextOpen, details);
+      // A handler that refused the change (a suppressed blur close) leaves
+      // the popup open, so the exit state must not be flipped.
+      if (details.canceled) return;
       // Flip the imperative exit state before @ui-sdk/core measures the
       // animation. Controlled exits are committed by React first.
       if (!nextOpen && !isControlled) closeOverlaySynchronously(overlayState);

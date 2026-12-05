@@ -1,17 +1,28 @@
-import * as PopoverPrimitive from "@radix-ui/react-popover";
+import {
+  PopoverContent as UiPopoverContent,
+  type PopoverContentState,
+} from "@ui-sdk/react/popover";
 import { TimeAndDateClock } from "@aviala-design/icons";
 import {
   forwardRef,
   useCallback,
+  useContext,
   useMemo,
   useState,
   type ButtonHTMLAttributes,
   type ComponentPropsWithoutRef,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/utils";
 import { useCloseSuppression } from "../../lib/use-close-suppression";
 import { useOverlayPortalContainer } from "../../overlay/overlay-container";
+import {
+  Popover,
+  PopoverTrigger,
+  type PopoverChangeDetails,
+} from "../popover";
+import { OverlayStateContext } from "../overlay-state";
 import { renderSlotIcon } from "../../lib/render-slot-icon";
 import { useLocaleMessages } from "../../locale";
 import { formatTimeValue } from "../date-picker/date-utils";
@@ -83,8 +94,11 @@ export function TimePicker({
   const { shouldCommitOpenChange } = useCloseSuppression({ open, disabled });
 
   const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      if (!shouldCommitOpenChange(nextOpen)) return;
+    (nextOpen: boolean, details?: PopoverChangeDetails) => {
+      if (!shouldCommitOpenChange(nextOpen)) {
+        details?.cancel();
+        return;
+      }
       if (!isOpenControlled) {
         setInternalOpen(nextOpen);
       }
@@ -107,13 +121,13 @@ export function TimePicker({
 
   return (
     <TimePickerProvider value={contextValue}>
-      <PopoverPrimitive.Root
+      <Popover
         open={open}
         onOpenChange={handleOpenChange}
         modal={false}
       >
         <div className={cn("inline-flex", className)}>{children}</div>
-      </PopoverPrimitive.Root>
+      </Popover>
     </TimePickerProvider>
   );
 }
@@ -173,7 +187,7 @@ export const TimePickerTrigger = forwardRef<
     const hasValue = formatted != null && formatted !== "";
 
     return (
-      <PopoverPrimitive.Trigger asChild>
+      <PopoverTrigger asChild>
         <button
           ref={ref}
           type="button"
@@ -209,20 +223,40 @@ export const TimePickerTrigger = forwardRef<
           </span>
           {renderSlotIcon(rightIcon, "aviala-timepicker-trigger__slot")}
         </button>
-      </PopoverPrimitive.Trigger>
+      </PopoverTrigger>
     );
   }
 );
 TimePickerTrigger.displayName = "TimePickerTrigger";
 
-export type TimePickerContentProps = ComponentPropsWithoutRef<
-  typeof PopoverPrimitive.Content
-> & {
+export type TimePickerContentProps = ComponentPropsWithoutRef<"div"> & {
   portalled?: boolean;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+  arrowPadding?: number;
+  /** Kept for API compatibility with the former Radix content. */
+  onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  onPointerDownOutside?: (event: Event) => void;
+  onFocusOutside?: (event: Event) => void;
+  onInteractOutside?: (event: Event) => void;
+  forceMount?: boolean;
+  asChild?: boolean;
+  avoidCollisions?: boolean;
+  collisionBoundary?: Element | null | Array<Element | null>;
+  sticky?: "partial" | "always";
+  hideWhenDetached?: boolean;
+  updatePositionStrategy?: "optimized" | "always";
+  onPlaced?: (element: HTMLElement) => void;
+  prioritizePosition?: boolean;
 };
 
 export const TimePickerContent = forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
+  HTMLDivElement,
   TimePickerContentProps
 >(
   (
@@ -230,30 +264,76 @@ export const TimePickerContent = forwardRef<
       className,
       children,
       portalled = true,
+      side,
       sideOffset = 8,
       align = "start",
+      alignOffset,
+      collisionPadding,
+      arrowPadding,
+      style,
+      onOpenAutoFocus: _onOpenAutoFocus,
+      onCloseAutoFocus: _onCloseAutoFocus,
+      onEscapeKeyDown: _onEscapeKeyDown,
+      onPointerDownOutside: _onPointerDownOutside,
+      onFocusOutside: _onFocusOutside,
+      onInteractOutside: _onInteractOutside,
+      forceMount: _forceMount,
+      asChild: _asChild,
+      avoidCollisions: _avoidCollisions,
+      collisionBoundary: _collisionBoundary,
+      sticky: _sticky,
+      hideWhenDetached: _hideWhenDetached,
+      updatePositionStrategy: _updatePositionStrategy,
+      onPlaced: _onPlaced,
+      prioritizePosition: _prioritizePosition,
       ...props
     },
     ref
   ) => {
     const overlayContainer = useOverlayPortalContainer();
-    const content = (
-      <PopoverPrimitive.Content
-        ref={ref}
+    const overlayState = useContext(OverlayStateContext);
+    const setContentRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        if (overlayState) overlayState.current.content = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [overlayState, ref]
+    );
+    const contentStyle = {
+      // Bridge Radix Popper's custom properties to the ones @ui-sdk/core sets.
+      "--radix-popover-content-transform-origin": "var(--transform-origin)",
+      "--radix-popover-content-available-width": "var(--available-width)",
+      "--radix-popover-content-available-height": "var(--available-height)",
+      "--radix-popover-trigger-width": "var(--anchor-width)",
+      ...style,
+    } as CSSProperties;
+
+    return (
+      <UiPopoverContent
+        ref={setContentRef}
         className={cn("aviala-timepicker-content", className)}
+        side={side}
         sideOffset={sideOffset}
         align={align}
+        alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
+        arrowPadding={arrowPadding}
+        container={portalled ? overlayContainer : undefined}
+        style={contentStyle}
+        render={(
+          elementProps: Record<string, any>,
+          state: PopoverContentState
+        ) => (
+          <div {...elementProps} data-state={state.open ? "open" : "closed"} />
+        )}
         {...props}
       >
         {children ?? <TimePickerPanel />}
-      </PopoverPrimitive.Content>
-    );
-
-    if (!portalled) return content;
-    return (
-      <PopoverPrimitive.Portal container={overlayContainer}>
-        {content}
-      </PopoverPrimitive.Portal>
+      </UiPopoverContent>
     );
   }
 );
