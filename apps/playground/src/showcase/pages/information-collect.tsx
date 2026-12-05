@@ -5,6 +5,7 @@ import {
 } from "@aviala-design/icons";
 import {
   Badge,
+  Button,
   CascaderField,
   Checkbox,
   CheckboxGroup,
@@ -37,11 +38,15 @@ import {
   Textarea,
   TimePickerField,
   Upload,
+  UploadList,
+  UploadListItem,
   useTheme,
   type DateRange,
+  type UploadListItemStatus,
+  type UploadListVariant,
 } from "@aviala-design/spiral";
 import { FormField } from "@aviala-design/spiral/form";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   categoryCascaderOptions,
   regionCascaderOptions,
@@ -69,6 +74,8 @@ const MINUTES = Array.from({ length: 60 }, (_, index) =>
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 
 type FormSize = "regular" | "big";
+
+const APPEARANCES = ["default", "outline", "no-background"] as const;
 
 /* ---------- shared samples ---------- */
 
@@ -538,6 +545,66 @@ function UploadSample({
   );
 }
 
+/** A live single-file list: uploading animates to success, error retries,
+ *  and remove clears the row until it is restored. */
+function UploadListSample({
+  variant,
+  status,
+}: {
+  variant: UploadListVariant;
+  status: UploadListItemStatus;
+}) {
+  const initialProgress = status === "uploading" ? 35 : 100;
+  const [item, setItem] = useState<{
+    status: UploadListItemStatus;
+    progress: number;
+  }>({ status, progress: initialProgress });
+  const [removed, setRemoved] = useState(false);
+
+  useEffect(() => {
+    if (item.status !== "uploading") return;
+    const timer = setInterval(() => {
+      setItem((prev) => {
+        if (prev.status !== "uploading") return prev;
+        const next = prev.progress + 15;
+        return next >= 100
+          ? { status: "success", progress: 100 }
+          : { status: "uploading", progress: next };
+      });
+    }, 700);
+    return () => clearInterval(timer);
+  }, [item.status]);
+
+  if (removed) {
+    return (
+      <Button
+        mode="noBackgroundCustom"
+        size="small"
+        onClick={() => {
+          setRemoved(false);
+          setItem({ status, progress: initialProgress });
+        }}
+      >
+        Restore file
+      </Button>
+    );
+  }
+
+  return (
+    <UploadList variant={variant} className="studio-matrix__upload-list">
+      <UploadListItem
+        fileName="brand-assets.fig"
+        description="2.4 MB"
+        status={item.status}
+        progress={item.progress}
+        onRetry={() => setItem({ status: "uploading", progress: 0 })}
+        onPreview={() => undefined}
+        onRemove={() => setRemoved(true)}
+      />
+    </UploadList>
+  );
+}
+
 function ColorSample({
   fluid,
   defaultValue,
@@ -944,6 +1011,7 @@ function DatePickerPage() {
             },
             {
               label: "range",
+              hint: "2px bottom range indicator",
               cells: (["regular", "big"] as const).map((size) => (
                 <DateSample key={size} size={size} mode="range" />
               )),
@@ -1078,7 +1146,7 @@ function InputPage() {
       kicker={KICKER}
       name="Input"
       zh="输入框"
-      description="Text entry with slots, badges and the shared focus ring."
+      description="Text entry with slots, badges, three appearances and the shared focus ring."
       uiSdk
     >
       <ShowcaseCard
@@ -1184,6 +1252,71 @@ function InputPage() {
           ]}
         />
       </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Appearance"
+        description="Default, outline and no-background shells — type, focus and hover to test each surface."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Input — appearance against size and state."
+          columns={["default", "outline", "no-background"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "regular",
+              cells: APPEARANCES.map((appearance) => (
+                <Input key={appearance} appearance={appearance} placeholder="Placeholder" />
+              )),
+            },
+            {
+              label: "big",
+              cells: APPEARANCES.map((appearance) => (
+                <Input
+                  key={appearance}
+                  appearance={appearance}
+                  size="big"
+                  defaultValue="Filled value"
+                />
+              )),
+            },
+            {
+              label: "allRound",
+              cells: APPEARANCES.map((appearance) => (
+                <Input
+                  key={appearance}
+                  appearance={appearance}
+                  allRound
+                  defaultValue="Rounded"
+                />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: APPEARANCES.map((appearance) => (
+                <Input
+                  key={appearance}
+                  appearance={appearance}
+                  disabled
+                  defaultValue="Disabled"
+                />
+              )),
+            },
+            {
+              label: "error",
+              cells: APPEARANCES.map((appearance) => (
+                <Input
+                  key={appearance}
+                  appearance={appearance}
+                  error
+                  defaultValue="Invalid"
+                />
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
     </PageShell>
   );
 }
@@ -1194,7 +1327,7 @@ function NumberInputPage() {
       kicker={KICKER}
       name="NumberInput"
       zh="数字输入"
-      description="Stepped numeric entry with min/max clamping, badges and a monospaced style."
+      description="Stepped numeric entry with three appearances, min/max clamping, badges and a monospaced style."
       uiSdk
     >
       <ShowcaseCard
@@ -1216,12 +1349,13 @@ function NumberInputPage() {
             },
             {
               label: "monospaced",
+              hint: "numberStyle",
               cells: (["regular", "big"] as const).map((size) => (
                 <NumberInput
                   key={size}
                   size={size}
                   defaultValue={19.99}
-                  inputStyle="monospaced"
+                  numberStyle="monospaced"
                 />
               )),
             },
@@ -1292,6 +1426,31 @@ function NumberInputPage() {
           ]}
         />
       </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Appearance × numberStyle"
+        description="Three shell appearances crossed with default and monospaced figures."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="NumberInput — appearance against numeric style."
+          columns={["default", "monospaced"]}
+          minWidth={480}
+          rows={APPEARANCES.map((appearance) => ({
+            label: appearance,
+            hint: "appearance",
+            cells: (["default", "monospaced"] as const).map((numberStyle) => (
+              <NumberInput
+                key={numberStyle}
+                appearance={appearance}
+                numberStyle={numberStyle}
+                defaultValue={numberStyle === "monospaced" ? 19.99 : 7}
+              />
+            )),
+          }))}
+        />
+      </ShowcaseCard>
     </PageShell>
   );
 }
@@ -1307,7 +1466,7 @@ function RadioGroupPage() {
     >
       <ShowcaseCard
         title="Variants × direction"
-        description="Normal rows and cards in vertical and horizontal groups, plus disabled."
+        description="Normal rows and cards in vertical and horizontal groups — the 2px gradient unselected ring shows in enabled and disabled states."
         span="full"
         align="start"
       >
@@ -1318,6 +1477,7 @@ function RadioGroupPage() {
           rows={[
             {
               label: "vertical",
+              hint: "2px gradient unselected ring",
               cells: [
                 <RadioSample key="normal" direction="vertical" />,
                 <RadioSample key="card" variant="card" direction="vertical" />,
@@ -1332,6 +1492,7 @@ function RadioGroupPage() {
             },
             {
               label: "disabled",
+              hint: "ring swaps to disabled tokens",
               cells: [
                 <RadioSample key="normal" disabled />,
                 <RadioSample key="card" variant="card" disabled />,
@@ -2004,7 +2165,7 @@ function UploadPage() {
       kicker={KICKER}
       name="Upload"
       zh="上传"
-      description="Button-style and large drop-zone uploads sharing one input contract."
+      description="Button-style and drop-zone uploads plus default and grouped file lists with live status."
     >
       <ShowcaseCard
         title="Styles × states"
@@ -2039,6 +2200,31 @@ function UploadPage() {
               ],
             },
           ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="File lists × status"
+        description="Default and grouped lists across uploading, success and error — retry, preview and remove are live."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="UploadList — variant against item status."
+          columns={["default", "grouped"]}
+          minWidth={560}
+          rows={(["uploading", "success", "error"] as const).map((status) => ({
+            label: status,
+            hint:
+              status === "uploading"
+                ? "animated progress bar"
+                : status === "error"
+                  ? "retry + remove"
+                  : "preview + remove",
+            cells: (["default", "grouped"] as const).map((variant) => (
+              <UploadListSample key={variant} variant={variant} status={status} />
+            )),
+          }))}
         />
       </ShowcaseCard>
     </PageShell>

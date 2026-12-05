@@ -50,7 +50,14 @@ const TYPOGRAPHY_LEVELS: TypographyLevel[] = [
   "subtitle",
   "text",
   "caption",
+  "footnote",
 ];
+
+/** Spec hints for the levels whose weight or metrics changed in v4. */
+const TYPOGRAPHY_LEVEL_HINTS: Partial<Record<TypographyLevel, string>> = {
+  title: "Medium weight",
+  footnote: "10px / 14px · Regular",
+};
 
 const TYPEFACE_PRESETS: TypefaceContent[] = [
   "allCustom",
@@ -302,11 +309,11 @@ function TypographyPage() {
       kicker={KICKER}
       name="Typography"
       zh="排版"
-      description="The seven-level type scale shared by every Spiral component."
+      description="The eight-level type scale shared by every Spiral component."
     >
       <ShowcaseCard
         title="Levels × content"
-        description="Display through caption, with text and tabular numeric content."
+        description="Display through footnote, with text and tabular numeric content."
         span="full"
         align="start"
       >
@@ -316,6 +323,7 @@ function TypographyPage() {
           minWidth={520}
           rows={TYPOGRAPHY_LEVELS.map((level) => ({
             label: level,
+            hint: TYPOGRAPHY_LEVEL_HINTS[level],
             cells: [
               <Typography key="text" level={level} content="text">
                 The quick brown fox jumps over the lazy dog.
@@ -340,6 +348,7 @@ function TypographyPage() {
           minWidth={520}
           rows={TYPOGRAPHY_LEVELS.map((level) => ({
             label: level,
+            hint: TYPOGRAPHY_LEVEL_HINTS[level],
             cells: [
               <div key="text" className="studio-matrix__surface">
                 <Typography level={level} content="text" tone="white">

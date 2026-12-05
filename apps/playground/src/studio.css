@@ -2085,6 +2085,13 @@
   width: 100%;
 }
 
+/* Keep file-list demos readable inside a matrix cell rather than stretching
+   to the full column width. Token-driven chrome only. */
+.studio-matrix__upload-list {
+  width: 100%;
+  max-width: 320px;
+}
+
 /* Constrained stage for horizontal-overflow demos (e.g. Segmentator). */
 .studio-matrix__stage {
   width: 100%;

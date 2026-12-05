@@ -60,6 +60,7 @@ const BADGE_STYLES = [
   "warning",
   "success",
   "normal",
+  "light",
 ] as const;
 
 const TOOLTIP_SIDES = ["top", "right", "bottom", "left"] as const;
@@ -237,12 +238,12 @@ function BadgePage() {
       kicker={KICKER}
       name="Badge"
       zh="徽章"
-      description="Compact status chips in six semantic tints, with filled and light surfaces."
+      description="Compact status chips in seven semantic styles, two sizes and filled or light surfaces."
       uiSdk
     >
       <ShowcaseCard
         title="Styles × surface"
-        description="Theme, info, fail, warning, success and neutral on secondary and primary fills."
+        description="Theme, info, fail, warning, success, normal and light on secondary and primary fills."
         span="full"
         align="start"
       >
@@ -252,6 +253,7 @@ function BadgePage() {
           minWidth={420}
           rows={BADGE_STYLES.map((style) => ({
             label: style,
+            hint: style === "light" ? "secondary surface only" : undefined,
             cells: [
               <Badge key="secondary" style={style}>
                 {style}
@@ -338,6 +340,90 @@ function BadgePage() {
                   1,284
                 </Badge>,
               ],
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Sizes"
+        description="Default and large padding at the caption and text levels."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Badge — size against level."
+          columns={["default", "large"]}
+          minWidth={420}
+          rows={(["caption", "text"] as const).map((level) => ({
+            label: level,
+            cells: [
+              <Badge key="default" level={level} style="theme">
+                Badge
+              </Badge>,
+              <Badge key="large" level={level} size="large" style="theme">
+                Badge
+              </Badge>,
+            ],
+          }))}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Line height fix"
+        description="Align the chip to the text or subtitle line, or turn the fix off."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Badge — lineHeightFix against level."
+          columns={["text", "subtitle", "off"]}
+          minWidth={480}
+          rows={(["caption", "text"] as const).map((level) => ({
+            label: level,
+            cells: (["text", "subtitle", "off"] as const).map((fix) => (
+              <Badge key={fix} level={level} style="info" lineHeightFix={fix}>
+                {fix}
+              </Badge>
+            )),
+          }))}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Icon color"
+        description="Left and right icons inherit the text color of each semantic style."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Badge — icon slot against semantic style."
+          columns={[...BADGE_STYLES]}
+          minWidth={820}
+          rows={[
+            {
+              label: "left icon",
+              cells: BADGE_STYLES.map((style) => (
+                <Badge
+                  key={style}
+                  style={style}
+                  leftIcon={<SymbolInformationCircle aria-hidden />}
+                >
+                  {style}
+                </Badge>
+              )),
+            },
+            {
+              label: "right icon",
+              cells: BADGE_STYLES.map((style) => (
+                <Badge
+                  key={style}
+                  style={style}
+                  rightIcon={<DirectionArrowRight aria-hidden />}
+                >
+                  {style}
+                </Badge>
+              )),
             },
           ]}
         />

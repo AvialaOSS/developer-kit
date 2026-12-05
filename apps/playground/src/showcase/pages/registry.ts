@@ -166,7 +166,7 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "Badge",
         "徽章",
         DISPLAY,
-        "Compact status chips in six semantic tints, with filled and light surfaces.",
+        "Compact status chips in seven semantic styles, two sizes and filled or light surfaces.",
         () => createElement(BadgePage)
       ),
       page(
@@ -292,7 +292,7 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "Input",
         "输入框",
         COLLECT,
-        "Text entry with slots, badges and the shared focus ring.",
+        "Text entry with slots, badges, three appearances and the shared focus ring.",
         () => createElement(InputPage),
         true
       ),
@@ -301,7 +301,7 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "NumberInput",
         "数字输入",
         COLLECT,
-        "Stepped numeric entry with min/max clamping, badges and a monospaced style.",
+        "Stepped numeric entry with three appearances, min/max clamping, badges and a monospaced style.",
         () => createElement(NumberInputPage),
         true
       ),
@@ -389,7 +389,7 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "Upload",
         "上传",
         COLLECT,
-        "Button-style and large drop-zone uploads sharing one input contract.",
+        "Button-style and drop-zone uploads plus default and grouped file lists with live status.",
         () => createElement(UploadPage),
         true
       ),
@@ -535,7 +535,7 @@ export const STUDIO_SECTIONS: StudioSection[] = [
         "Typography",
         "排版",
         SYSTEM,
-        "The seven-level type scale shared by every Spiral component.",
+        "The eight-level type scale shared by every Spiral component.",
         () => createElement(TypographyPage)
       ),
     ],
