@@ -1,39 +1,52 @@
 import { TooltipProvider } from "@aviala-design/spiral";
-import { useState } from "react";
-import type { StudioCategoryId } from "./showcase/categories";
+import { useEffect, useState } from "react";
 import { StudioHeader } from "./showcase/StudioHeader";
 import { StudioSidebar } from "./showcase/StudioSidebar";
-import { ActionsSection } from "./showcase/sections/ActionsSection";
-import { FormControlsSection } from "./showcase/sections/FormControlsSection";
-import { ListsTokensSection } from "./showcase/sections/ListsTokensSection";
-import { OverlaysSection } from "./showcase/sections/OverlaysSection";
-import { OverviewSection } from "./showcase/sections/OverviewSection";
-import { PickersSection } from "./showcase/sections/PickersSection";
+import { findStudioPage, OVERVIEW_PAGE } from "./showcase/pages/registry";
 
-function Section({ category }: { category: StudioCategoryId }) {
-  switch (category) {
-    case "actions":
-      return <ActionsSection />;
-    case "form":
-      return <FormControlsSection />;
-    case "pickers":
-      return <PickersSection />;
-    case "overlays":
-      return <OverlaysSection />;
-    case "lists":
-      return <ListsTokensSection />;
-    case "overview":
-    default:
-      return <OverviewSection />;
+const QUERY_KEY = "c";
+
+function readSlug(): string {
+  const params = new URLSearchParams(window.location.search);
+  return params.get(QUERY_KEY) ?? OVERVIEW_PAGE.slug;
+}
+
+function writeSlug(slug: string) {
+  const url = new URL(window.location.href);
+  if (slug === OVERVIEW_PAGE.slug) {
+    url.searchParams.delete(QUERY_KEY);
+  } else {
+    url.searchParams.set(QUERY_KEY, slug);
   }
+  window.history.pushState({ slug }, "", url);
 }
 
 export function App() {
-  const [category, setCategory] = useState<StudioCategoryId>("overview");
+  // Read the URL on first paint so a refresh or a shared link lands on the
+  // same component page.
+  const [slug, setSlug] = useState(readSlug);
 
-  const selectCategory = (next: StudioCategoryId) => {
-    setCategory(next);
+  useEffect(() => {
+    const onPopState = () => setSlug(readSlug());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const page = findStudioPage(slug);
+
+  useEffect(() => {
+    document.title = `${page.name} ${page.zh} · Spiral v4 Studio`;
+  }, [page.name, page.zh]);
+
+  useEffect(() => {
     window.scrollTo(0, 0);
+  }, [page.slug]);
+
+  const selectPage = (next: string) => {
+    const resolved = findStudioPage(next);
+    if (resolved.slug === page.slug) return;
+    writeSlug(resolved.slug);
+    setSlug(resolved.slug);
   };
 
   return (
@@ -41,14 +54,14 @@ export function App() {
       <div className="studio-root">
         <StudioHeader />
         <div className="studio-body">
-          <StudioSidebar value={category} onChange={selectCategory} />
+          <StudioSidebar value={page.slug} onChange={selectPage} />
           <main className="studio-main">
             <div className="studio-main__inner">
-              <Section category={category} />
+              {page.render()}
               <footer className="studio-footer">
                 <span>Spiral v4 Studio · @aviala-design/spiral</span>
                 <span className="studio-footer__meta">
-                  UI SDK core · Aviala tokens
+                  {page.name} {page.zh} · UI SDK core · Aviala tokens
                 </span>
               </footer>
             </div>

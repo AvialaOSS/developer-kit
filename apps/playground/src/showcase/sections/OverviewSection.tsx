@@ -77,7 +77,7 @@ export function OverviewSection() {
             </p>
             <div className="studio-hero__chips">
               {[
-                "28 demos",
+                "48 component pages",
                 "6 categories",
                 "Light / Dark",
                 "Default · Mobile",

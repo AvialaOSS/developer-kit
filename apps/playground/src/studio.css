@@ -127,7 +127,8 @@
 .studio-brand:focus-visible,
 .studio-segmented__button:focus-visible,
 .studio-nav__item:focus-visible,
-.studio-mobile-nav__item:focus-visible,
+.studio-nav__section:focus-visible,
+.studio-search__clear:focus-visible,
 .studio-preset:focus-visible,
 .studio-swatch-button:focus-visible {
   outline: 2px solid color-mix(in oklab, var(--ring) 55%, transparent);
@@ -580,41 +581,6 @@
   border-bottom: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
   background: color-mix(in oklab, var(--background) 86%, transparent);
   backdrop-filter: blur(14px);
-}
-
-.studio-mobile-nav__track {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 10px 16px;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent)
-    transparent;
-}
-
-.studio-mobile-nav__item {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
-  border-radius: 999px;
-  background: var(--card);
-  padding: 6px 12px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted-foreground);
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
-}
-
-.studio-mobile-nav__item[data-active="true"] {
-  border-color: transparent;
-  background: var(--foreground);
-  color: var(--background);
 }
 
 /* ---------- section header ---------- */
@@ -1403,7 +1369,6 @@
   .studio-segmented__button,
   .studio-icon-link,
   .studio-nav__item,
-  .studio-mobile-nav__item,
   .studio-preset,
   .studio-swatch-button {
     transition: none;
@@ -1411,5 +1376,561 @@
 
   .studio-swatch-button:hover {
     transform: none;
+  }
+}
+
+/* ---------- per-component pages ---------- */
+
+/* Bilingual page title */
+.studio-title-zh {
+  margin-inline-start: 10px;
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+
+/* Sidebar head, search and grouped navigation */
+.studio-sidebar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.studio-sidebar__head .studio-sidebar__label {
+  padding: 0;
+}
+
+.studio-sidebar__total {
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.studio-search {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in oklab, var(--muted) 42%, transparent);
+  padding: 0 8px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.studio-search:focus-within {
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+.studio-search__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.studio-search__input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--foreground);
+  outline: none;
+}
+
+.studio-search__input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.studio-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.studio-search__clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 2px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.studio-search__clear:hover {
+  background: color-mix(in oklab, var(--muted) 70%, transparent);
+  color: var(--foreground);
+}
+
+.studio-nav__group {
+  margin-top: 2px;
+}
+
+.studio-nav__section {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  padding: 7px 8px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.studio-nav__section:hover {
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+}
+
+.studio-nav__section .studio-nav__label {
+  font-weight: 600;
+}
+
+.studio-nav__section .studio-nav__count {
+  margin-inline-start: auto;
+}
+
+.studio-nav__chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  transition: transform 150ms ease;
+}
+
+.studio-nav__chevron[data-expanded="true"] {
+  transform: rotate(90deg);
+}
+
+.studio-nav__items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 8px;
+  margin-inline-start: 17px;
+  border-inline-start: 1px solid
+    color-mix(in oklab, var(--foreground) 8%, transparent);
+  padding-inline-start: 8px;
+}
+
+.studio-nav__item--component {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.studio-nav__item--overview {
+  margin-top: 4px;
+}
+
+.studio-nav__item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-nav__item-zh {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: color-mix(in oklab, var(--muted-foreground) 78%, transparent);
+}
+
+.studio-nav__item[data-active="true"] .studio-nav__item-zh {
+  color: var(--muted-foreground);
+}
+
+.studio-nav__empty {
+  margin: 12px 8px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.studio-mobile-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+.studio-mobile-nav__label {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.studio-mobile-nav__select {
+  min-width: 0;
+  flex: 1;
+  height: 32px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--card);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--foreground);
+  outline: none;
+}
+
+.studio-mobile-nav__select:focus-visible {
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+/* Avatar */
+.studio-avatar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.studio-avatar-row--levels {
+  gap: 16px;
+}
+
+.studio-avatar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tag / badge rows */
+.studio-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Table */
+.studio-table-demo {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.studio-table-demo .aviala-table {
+  min-width: 640px;
+}
+
+/* Video */
+.studio-video-shell {
+  width: 100%;
+  max-width: 640px;
+}
+
+.studio-video-shell .aviala-video {
+  width: 100%;
+}
+
+/* Rate */
+.studio-rate-stack {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ScrollPicker */
+.studio-scroll-picker-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Upload */
+.studio-upload-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Icons */
+.studio-icon-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.studio-icon-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in oklab, var(--muted) 32%, transparent);
+  padding: 12px 8px;
+  color: var(--foreground);
+}
+
+.studio-icon-cell .studio-mono {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+}
+
+/* Typeface */
+.studio-typeface-stack {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.studio-typeface-stack > * {
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 7%, transparent);
+  padding-bottom: 16px;
+}
+
+.studio-typeface-stack > *:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Scroll demos */
+.studio-scroll-demo {
+  width: 100%;
+  max-width: 420px;
+}
+
+.studio-scroll-demo__region {
+  height: 200px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--card);
+  padding: 8px 10px;
+}
+
+.studio-scroll-demo__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-scroll-demo__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in oklab, var(--muted) 32%, transparent);
+  padding: 8px 10px;
+}
+
+.studio-scroll-demo__row--tight {
+  padding: 6px 10px;
+}
+
+.studio-scroll-demo__horizontal {
+  max-width: 420px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--card);
+  padding: 8px 10px;
+}
+
+.studio-scroll-demo__chips {
+  display: flex;
+  gap: 8px;
+  padding-block: 2px;
+  white-space: nowrap;
+}
+
+.studio-scroll-demo__small {
+  max-width: 420px;
+  height: 170px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--card);
+  padding: 8px 10px;
+}
+
+/* Typography */
+.studio-typography-specimen {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.studio-typography-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 7%, transparent);
+  padding-bottom: 12px;
+}
+
+.studio-typography-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.studio-typography-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.studio-typography-inverse {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--foreground);
+  padding: 16px;
+  color: var(--background);
+}
+
+/* Alert / Feedback */
+.studio-alert-stack {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Progress */
+.studio-progress-stack {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.studio-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.studio-progress-row > .aviala-progress {
+  flex: 1 1 auto;
+}
+
+.studio-progress-live {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-progress-live__controls {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.studio-progress-live__controls .studio-row > .aviala-progress[data-shape="bar"] {
+  flex: 1 1 120px;
+}
+
+/* Anchor */
+.studio-anchor-demo {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Card */
+.studio-card-demo {
+  width: 100%;
+  max-width: 440px;
+}
+
+.studio-card-demo__select {
+  width: 150px;
+}
+
+/* Navigation */
+.studio-nav-demo {
+  width: 100%;
+  max-width: 280px;
+  border-radius: var(--radius-lg, 12px);
+}
+
+.studio-nav-demo--horizontal {
+  max-width: none;
+  width: 100%;
+}
+
+/* Pagehead */
+.studio-pagehead-demo {
+  width: 100%;
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--card);
+  padding: 16px;
+}
+
+/* Tab */
+.studio-tab-panel {
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in oklab, var(--muted) 38%, transparent);
+  padding: 12px 14px;
+}
+
+@media (min-width: 640px) {
+  .studio-upload-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .studio-icon-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .studio-sidebar {
+    width: 248px;
+  }
+
+  .studio-mobile-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-search,
+  .studio-nav__section,
+  .studio-nav__chevron {
+    transition: none;
   }
 }

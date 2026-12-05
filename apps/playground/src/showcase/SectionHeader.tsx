@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type SectionHeaderProps = {
   kicker: string;
-  title: string;
+  title: ReactNode;
   description: string;
   meta?: ReactNode;
 };
