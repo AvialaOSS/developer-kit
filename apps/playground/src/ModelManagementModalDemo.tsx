@@ -87,7 +87,7 @@ function ModelTaskRow({
   onValueChange: (value: string[], selectedOptions?: CascaderOption[]) => void;
 }) {
   return (
-    <Card className="w-full border border-[var(--border-border-normal-1,#f0efef)]">
+    <Card className="w-full border border-border">
       <CardHead
         slotType="select"
         icon={false}
@@ -122,26 +122,19 @@ export function ModelManagementModalDemo() {
   } as const;
 
   return (
-    <section className="rounded-lg border border-border bg-card p-4">
-      <h2 className="mb-3 text-lg font-semibold">Modal — 模型管理</h2>
-      <p className="mb-3 text-sm text-muted-foreground">
-        侧栏 Navigation + Typeface / Card / Cascader
-        组合示例（尽量还原产品管理弹窗）。
-      </p>
+    <Modal>
+      <ModalTrigger asChild>
+        <Button mode="primary">打开模型管理</Button>
+      </ModalTrigger>
 
-      <Modal>
-        <ModalTrigger asChild>
-          <Button mode="primary">打开模型管理</Button>
-        </ModalTrigger>
-
-        <ModalContent
-          size="large"
-          className="[--modal-content-width-large:760px]"
-          aria-describedby={undefined}
-        >
-          {/* Custom shell: sidebar + content (no full-width ModalHeader — matches product layout) */}
-          <div className="flex min-h-[440px] flex-1 overflow-hidden rounded-[inherit]">
-            <aside className="flex w-[168px] shrink-0 flex-col gap-[var(--gap-content-space,10px)] border-r border-[var(--border-border-normal-1,#f0efef)] bg-[var(--control-control-normal-lightbackground-1,#f0efef)] p-[var(--padding-default,8px)]">
+      <ModalContent
+        size="large"
+        className="[--modal-content-width-large:760px]"
+        aria-describedby={undefined}
+      >
+        {/* Custom shell: sidebar + content (no full-width ModalHeader — matches product layout) */}
+        <div className="flex min-h-[440px] flex-1 overflow-hidden rounded-[inherit]">
+          <aside className="flex w-[168px] shrink-0 flex-col gap-[var(--gap-content-space,10px)] border-r border-border bg-muted/50 p-[var(--padding-default,8px)]">
               <Navigation
                 direction="vertical"
                 background="none"
@@ -174,7 +167,7 @@ export function ModelManagementModalDemo() {
               </Navigation>
             </aside>
 
-            <div className="flex min-w-0 flex-1 flex-col bg-[var(--box-box-normal-background-whiteonly,#ffffff)]">
+            <div className="flex min-w-0 flex-1 flex-col bg-card">
               <div className="flex items-start gap-[var(--gap-content-space,10px)] px-[var(--padding-big,14px)] pt-[var(--padding-big,14px)] pb-[var(--padding-default,8px)]">
                 <div className="min-w-0 flex-1">
                   <ModalTitle className="sr-only">模型管理</ModalTitle>
@@ -223,7 +216,7 @@ export function ModelManagementModalDemo() {
                 ) : (
                   <Stack
                     gap="content"
-                    className="rounded-[var(--border-radius-big,12px)] border border-[var(--border-border-normal-1,#f0efef)] p-[var(--padding-big,14px)]"
+                    className="rounded-[var(--border-radius-big,12px)] border border-border p-[var(--padding-big,14px)]"
                   >
                     <Typography level="subtitle">
                       {NAV_ITEMS.find((item) => item.id === navId)?.label}
@@ -237,7 +230,6 @@ export function ModelManagementModalDemo() {
             </div>
           </div>
         </ModalContent>
-      </Modal>
-    </section>
+    </Modal>
   );
 }

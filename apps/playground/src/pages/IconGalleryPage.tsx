@@ -87,7 +87,7 @@ function previewColorClass(mode: PreviewColorMode): string {
     case "black":
       return "text-foreground";
     case "white":
-      return "text-[var(--text-text-normal-text-white,#fefcfc)]";
+      return "text-background";
     case "inherit":
       return "text-inherit";
   }
@@ -96,7 +96,7 @@ function previewColorClass(mode: PreviewColorMode): string {
 function previewSurfaceClass(mode: PreviewColorMode): string {
   switch (mode) {
     case "white":
-      return "bg-[var(--text-text-normal-text-black,#343333)]";
+      return "bg-foreground";
     case "inherit":
       return "bg-muted";
     default:

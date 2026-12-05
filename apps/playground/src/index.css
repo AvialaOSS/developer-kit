@@ -8,3 +8,22 @@
     font: inherit;
   }
 }
+
+@layer components {
+  /* Dot-grid stage used by every showcase card. Token-driven so it stays
+     crisp in every mode and preset — no literal colors. */
+  .studio-stage {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--border) 55%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 16px 16px;
+    background-position: -1px -1px;
+  }
+
+  .studio-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--border) 80%, transparent)
+      transparent;
+  }
+}
