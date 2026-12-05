@@ -1,4 +1,4 @@
-/* Slider / Upload / ScrollPicker — Figma Information Collect */
+/* Slider / Radio / Upload / ScrollPicker — Figma Information Collect */
 
 /* —— Slider (384:21585) ——
  * Default: 6px track, 14px white thumb + 8px core.
@@ -135,6 +135,11 @@
       var(--slider-size-thumb-shadow-1-radius)
       var(--slider-size-thumb-shadow-1-spread)
       var(--slider-color-thumb-shadow-1),
+    var(--slider-size-thumb-shadow-near-offset-x)
+      var(--slider-size-thumb-shadow-near-offset-y)
+      var(--slider-size-thumb-shadow-near-radius)
+      var(--slider-size-thumb-shadow-near-spread)
+      var(--slider-color-thumb-shadow-near),
     var(--slider-size-thumb-shadow-2-offset-x)
       var(--slider-size-thumb-shadow-2-offset-y)
       var(--slider-size-thumb-shadow-2-radius)
@@ -323,6 +328,53 @@
   transition: none;
 }
 
+/* —— Radio unselected ring ——
+ * 2px gradient ring (border-box) around the inner fill (padding-box),
+ * replacing the former flat solid border. Disabled swaps both gradients
+ * to the *-disabled tokens. */
+.aviala-radio[data-state="unchecked"] {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(
+        var(
+          --radio-bg-unchecked,
+          var(--radio-color-unselected-background-default)
+        ),
+        var(
+          --radio-bg-unchecked,
+          var(--radio-color-unselected-background-default)
+        )
+      )
+      padding-box,
+    linear-gradient(
+        180deg,
+        var(--radio-color-unselected-border-top-default),
+        var(--radio-color-unselected-border-bottom-default)
+      )
+      border-box;
+}
+
+.aviala-radio[data-state="unchecked"]:disabled {
+  background:
+    linear-gradient(
+        var(
+          --radio-bg-unchecked,
+          var(--radio-color-unselected-background-disabled)
+        ),
+        var(
+          --radio-bg-unchecked,
+          var(--radio-color-unselected-background-disabled)
+        )
+      )
+      padding-box,
+    linear-gradient(
+        180deg,
+        var(--radio-color-unselected-border-top-disabled),
+        var(--radio-color-unselected-border-bottom-disabled)
+      )
+      border-box;
+}
+
 /* —— Upload (527:56238 / 527:56237) —— */
 .aviala-upload-layout {
   display: inline-flex;
@@ -490,6 +542,103 @@
   );
 }
 
+/* —— UploadList / UploadListItem —— */
+.aviala-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--upload-list-size-gap);
+  width: 100%;
+}
+
+.aviala-upload-list[data-variant="grouped"] {
+  overflow: hidden;
+  border: var(--upload-list-size-grouped-stroke-width) solid
+    var(--upload-list-color-grouped-border-default);
+  border-radius: var(--upload-list-size-grouped-radius);
+  background-color: var(--upload-list-color-grouped-background-default);
+}
+
+.aviala-upload-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--upload-list-item-size-gap);
+}
+
+.aviala-upload-list[data-variant="grouped"] .aviala-upload-list-item {
+  padding-inline: var(--upload-list-item-size-grouped-padding-x-start)
+    var(--upload-list-item-size-content-grouped-padding-x-end);
+}
+
+.aviala-upload-list-item__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--upload-list-item-size-content-padding-y-start);
+  color: var(--upload-list-item-color-icon-default);
+}
+
+.aviala-upload-list-item__body {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.aviala-upload-list-item__content {
+  display: flex;
+  align-items: center;
+  gap: var(--upload-list-item-size-content-gap);
+  padding-block: var(--upload-list-item-size-content-padding-y-start)
+    var(--upload-list-item-size-content-padding-y-end);
+  border-top: var(--upload-list-item-size-content-stroke-width) solid
+    var(--upload-list-item-color-content-border-default);
+}
+
+/* First row in a list has no top hairline. */
+.aviala-upload-list
+  > .aviala-upload-list-item:first-child
+  .aviala-upload-list-item__content {
+  border-top: none;
+}
+
+.aviala-upload-list-item[data-status="uploading"]
+  .aviala-upload-list-item__content {
+  padding-block-end: var(
+    --upload-list-item-size-content-uploading-padding-y-end
+  );
+}
+
+.aviala-upload-list-item__head {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--gap-inside, 4px);
+}
+
+.aviala-upload-list-item .aviala-upload-list-item__title.aviala-typography {
+  color: var(--upload-list-item-color-text-default);
+  word-break: break-word;
+}
+
+.aviala-upload-list-item
+  .aviala-upload-list-item__description.aviala-typography {
+  color: var(--upload-list-item-color-description-default);
+  word-break: break-word;
+}
+
+.aviala-upload-list-item__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--button-group-size-button-slot-gap);
+}
+
+.aviala-upload-list-item__progress {
+  padding-block-end: var(--upload-list-item-size-content-padding-y-end);
+}
+
 /* —— ScrollPicker (579:88681) —— */
 .aviala-scroll-picker {
   display: flex;
@@ -507,13 +656,29 @@
   );
   overflow: hidden;
   border-radius: var(--scroll-picker-radius, var(--scroll-picker-size-radius));
-  border: var(--border-thickness-default, 1px) solid
-    var(--scroll-picker-border, var(--scroll-picker-color-border));
+  border: none;
   background-color: var(
     --scroll-picker-bg,
     var(--scroll-picker-color-background)
   );
-  box-shadow: var(--scroll-picker-shadow);
+  box-shadow: var(
+    --scroll-picker-shadow,
+    var(--scroll-picker-effect-shadow-ambient-offset-x, 0px)
+      var(--scroll-picker-effect-shadow-ambient-offset-y, 8px)
+      var(--scroll-picker-effect-shadow-ambient-blur, 24px)
+      var(--scroll-picker-effect-shadow-ambient-spread, 0px)
+      var(--scroll-picker-effect-shadow-ambient-color, rgba(0, 0, 0, 0.06)),
+    var(--scroll-picker-effect-shadow-near-offset-x, 0px)
+      var(--scroll-picker-effect-shadow-near-offset-y, 3px)
+      var(--scroll-picker-effect-shadow-near-blur, 5px)
+      var(--scroll-picker-effect-shadow-near-spread, 0px)
+      var(--scroll-picker-effect-shadow-near-color, rgba(0, 0, 0, 0.04)),
+    var(--scroll-picker-effect-shadow-border-offset-x, 0px)
+      var(--scroll-picker-effect-shadow-border-offset-y, 0px)
+      var(--scroll-picker-effect-shadow-border-blur, 1px)
+      var(--scroll-picker-effect-shadow-border-spread, 0px)
+      var(--scroll-picker-effect-shadow-border-color, rgba(0, 0, 0, 0.25))
+  );
 }
 
 .aviala-scroll-picker-column {

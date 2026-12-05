@@ -59,7 +59,10 @@
   --_badge-icon-fg: var(--badge-color-caption-primary-icon-default);
 }
 .aviala-badge--level-caption.aviala-badge--secondary {
-  --_badge-icon-fg: var(--badge-color-caption-secondary-icon-default);
+  --_badge-icon-fg: var(
+    --_badge-caption-style-icon-fg,
+    var(--badge-color-caption-secondary-icon-default)
+  );
 }
 
 .aviala-badge--level-text {
@@ -80,7 +83,10 @@
   --_badge-icon-fg: var(--badge-color-text-primary-icon-default);
 }
 .aviala-badge--level-text.aviala-badge--secondary {
-  --_badge-icon-fg: var(--badge-color-text-secondary-icon-default);
+  --_badge-icon-fg: var(
+    --_badge-text-style-icon-fg,
+    var(--badge-color-text-secondary-icon-default)
+  );
 }
 
 .aviala-badge--level-caption.aviala-badge--lhf-off {
@@ -92,9 +98,22 @@
 .aviala-badge--level-text.aviala-badge--lhf-subtitle.aviala-badge--style-warning {
   --_badge-gap: var(--badge-size-text-align-to-subtitle-level-warning-gap);
 }
-/* Explicit caption-to-subtitle alignment is an existing API extension. */
-.aviala-badge--level-caption.aviala-badge--lhf-subtitle {
-  min-height: var(--line-height-middle, 1.375rem);
+/* LineHeightFix aligns the outer badge box to the target text line height. */
+.aviala-badge--lhf-text {
+  min-height: var(--badge-size-caption-align-to-text-level-height);
+}
+.aviala-badge--lhf-subtitle {
+  min-height: var(--badge-size-text-align-to-subtitle-level-height);
+}
+
+/* Size=Large swaps the inner surface padding to the level's large tokens. */
+.aviala-badge--size-large.aviala-badge--level-caption {
+  --_badge-px: var(--badge-size-caption-large-padding-x);
+  --_badge-py: var(--badge-size-caption-large-padding-y);
+}
+.aviala-badge--size-large.aviala-badge--level-text {
+  --_badge-px: var(--badge-size-text-large-padding-x);
+  --_badge-py: var(--badge-size-text-large-padding-y);
 }
 
 .aviala-badge--style-theme.aviala-badge--primary {
@@ -107,6 +126,12 @@
   --_badge-bg: var(--badge-color-theme-secondary-background-default);
   --_badge-caption-fg: var(--badge-color-caption-theme-secondary-text-default);
   --_badge-text-fg: var(--badge-color-text-theme-secondary-text-default);
+  --_badge-caption-style-icon-fg: var(
+    --badge-color-caption-theme-secondary-icon-default
+  );
+  --_badge-text-style-icon-fg: var(
+    --badge-color-text-theme-secondary-icon-default
+  );
 }
 
 .aviala-badge--style-info.aviala-badge--primary {
@@ -123,6 +148,12 @@
     --badge-color-caption-infomation-secondary-text-default
   );
   --_badge-text-fg: var(--badge-color-text-infomation-secondary-text-default);
+  --_badge-caption-style-icon-fg: var(
+    --badge-color-caption-infomation-secondary-icon-default
+  );
+  --_badge-text-style-icon-fg: var(
+    --badge-color-text-infomation-secondary-icon-default
+  );
 }
 
 .aviala-badge--style-fail.aviala-badge--primary {
@@ -135,6 +166,12 @@
   --_badge-bg: var(--badge-color-fail-secondary-background-default);
   --_badge-caption-fg: var(--badge-color-caption-fail-secondary-text-default);
   --_badge-text-fg: var(--badge-color-text-fail-secondary-text-default);
+  --_badge-caption-style-icon-fg: var(
+    --badge-color-caption-fail-secondary-icon-default
+  );
+  --_badge-text-style-icon-fg: var(
+    --badge-color-text-fail-secondary-icon-default
+  );
 }
 
 .aviala-badge--style-warning.aviala-badge--primary {
@@ -149,6 +186,12 @@
     --badge-color-caption-warning-secondary-text-default
   );
   --_badge-text-fg: var(--badge-color-text-warning-secondary-text-default);
+  --_badge-caption-style-icon-fg: var(
+    --badge-color-caption-warning-secondary-icon-default
+  );
+  --_badge-text-style-icon-fg: var(
+    --badge-color-text-warning-secondary-icon-default
+  );
 }
 
 .aviala-badge--style-success.aviala-badge--primary {
@@ -163,6 +206,12 @@
     --badge-color-caption-success-secondary-text-default
   );
   --_badge-text-fg: var(--badge-color-text-success-secondary-text-default);
+  --_badge-caption-style-icon-fg: var(
+    --badge-color-caption-success-secondary-icon-default
+  );
+  --_badge-text-style-icon-fg: var(
+    --badge-color-text-success-secondary-icon-default
+  );
 }
 
 .aviala-badge--style-normal.aviala-badge--primary {
@@ -175,4 +224,24 @@
   --_badge-bg: var(--badge-color-normal-secondary-background-default);
   --_badge-caption-fg: var(--badge-color-caption-normal-secondary-text-default);
   --_badge-text-fg: var(--badge-color-text-normal-secondary-text-default);
+  --_badge-caption-style-icon-fg: var(
+    --badge-color-caption-normal-secondary-icon-default
+  );
+  --_badge-text-style-icon-fg: var(
+    --badge-color-text-normal-secondary-icon-default
+  );
+}
+
+/* Style=Light — secondary-only surface; icon follows the light text tokens
+   even if `primary` is passed (no light primary tokens exist). */
+.aviala-badge--style-light {
+  --_badge-bg: var(--badge-color-light-secondary-background-default);
+  --_badge-caption-fg: var(--badge-color-caption-light-secondary-text-default);
+  --_badge-text-fg: var(--badge-color-text-light-secondary-text-default);
+}
+.aviala-badge--style-light.aviala-badge--level-caption {
+  --_badge-icon-fg: var(--badge-color-caption-light-secondary-icon-default);
+}
+.aviala-badge--style-light.aviala-badge--level-text {
+  --_badge-icon-fg: var(--badge-color-text-light-secondary-icon-default);
 }

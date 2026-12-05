@@ -25,16 +25,21 @@
   color: var(--tooltip-content-fg, var(--tooltip-color-text-default));
   box-shadow: var(
     --tooltip-content-shadow,
-    var(--tooltip-effect-shadow-offset-x)
-      var(--tooltip-effect-shadow-large-offset-y)
-      var(--tooltip-effect-shadow-large-blur)
-      var(--tooltip-effect-shadow-spread)
-      var(--tooltip-effect-shadow-large-color),
-    var(--tooltip-effect-shadow-offset-x)
-      var(--tooltip-effect-shadow-small-offset-y)
-      var(--tooltip-effect-shadow-small-blur)
-      var(--tooltip-effect-shadow-spread)
-      var(--tooltip-effect-shadow-small-color)
+    var(--tooltip-effect-shadow-ambient-offset-x, 0px)
+      var(--tooltip-effect-shadow-ambient-offset-y, 8px)
+      var(--tooltip-effect-shadow-ambient-blur, 24px)
+      var(--tooltip-effect-shadow-ambient-spread, 0px)
+      var(--tooltip-effect-shadow-ambient-color, rgba(0, 0, 0, 0.06)),
+    var(--tooltip-effect-shadow-near-offset-x, 0px)
+      var(--tooltip-effect-shadow-near-offset-y, 3px)
+      var(--tooltip-effect-shadow-near-blur, 5px)
+      var(--tooltip-effect-shadow-near-spread, 0px)
+      var(--tooltip-effect-shadow-near-color, rgba(0, 0, 0, 0.04)),
+    var(--tooltip-effect-shadow-border-offset-x, 0px)
+      var(--tooltip-effect-shadow-border-offset-y, 0px)
+      var(--tooltip-effect-shadow-border-blur, 1px)
+      var(--tooltip-effect-shadow-border-spread, 0px)
+      var(--tooltip-effect-shadow-border-color, rgba(0, 0, 0, 0.25))
   );
   padding: var(--tooltip-content-py, var(--tooltip-size-padding-y))
     var(--tooltip-content-px, var(--tooltip-size-padding-x));

@@ -49,6 +49,13 @@
   color: var(--typography-caption-fg);
 }
 
+.aviala-typography--footnote {
+  font-size: var(--size-size-tiny, 10px);
+  line-height: var(--line-height-line-height-tiny, 14px);
+  font-weight: var(--font-weight-regular, 400);
+  color: var(--typography-caption-fg);
+}
+
 .aviala-typography[data-content="text"].aviala-typography--display {
   font-weight: var(--typography-display-weight-text);
 }
@@ -77,11 +84,11 @@
 }
 
 .aviala-typography[data-content="text"].aviala-typography--title {
-  font-weight: var(--typography-title-weight-text);
+  font-weight: var(--font-weight-medium, 500);
 }
 
 .aviala-typography[data-content="number"].aviala-typography--title {
-  font-weight: var(--typography-title-weight-number);
+  font-weight: var(--font-weight-medium, 500);
   font-variant-numeric: tabular-nums;
 }
 
@@ -124,7 +131,8 @@
   color: var(--typography-body-fg-white);
 }
 
-.aviala-typography[data-tone="white"].aviala-typography--caption {
+.aviala-typography[data-tone="white"].aviala-typography--caption,
+.aviala-typography[data-tone="white"].aviala-typography--footnote {
   color: var(--typography-caption-fg-white);
 }
 

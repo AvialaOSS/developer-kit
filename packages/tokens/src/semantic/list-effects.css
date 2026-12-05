@@ -239,7 +239,6 @@ a.aviala-list-item {
   flex-direction: column;
   min-width: 0;
   gap: var(--list-item-size-title-gap);
-  border-radius: var(--list-item-size-title-radius);
 }
 
 .aviala-list-item__head

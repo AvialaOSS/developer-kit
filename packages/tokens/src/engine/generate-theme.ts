@@ -239,6 +239,13 @@ export function generateTheme(input: ThemeInput = {}): ThemeVars {
   syncAldModeTokens(vars, mode);
 
   // Line shadows for button depth (neutral, mode-independent).
+  setAldVar(vars, "special-effect/se-lineShadow-bottom", "rgba(0, 0, 0, 0.04)");
+  setAldVar(
+    vars,
+    "special-effect/se-lineShadow-bottomDeep",
+    "rgba(0, 0, 0, 0.08)"
+  );
+  setAldVar(vars, "special-effect/se-lineShadow-all", "rgba(0, 0, 0, 0.12)");
   setAldVar(vars, "special-effort/se-lineShadow-bottom", "rgba(0, 0, 0, 0.04)");
   setAldVar(
     vars,

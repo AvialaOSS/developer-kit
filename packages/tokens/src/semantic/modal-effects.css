@@ -42,15 +42,31 @@
   flex-direction: column;
   width: 100%;
   overflow: hidden;
-  border: var(--modal-size-stroke-width) solid
-    var(--modal-content-border, var(--modal-color-border-default));
+  border: none;
   border-radius: var(--modal-content-radius, var(--modal-size-radius));
   background-color: var(
     --modal-content-bg,
     var(--box-box-normal-background-whiteonly, #ffffff)
   );
   color: var(--modal-content-fg, var(--text-text-normal-text-black, #262525));
-  box-shadow: var(--modal-content-shadow, 0 8px 24px 2px rgba(0, 0, 0, 0.06));
+  box-shadow: var(
+    --modal-content-shadow,
+    var(--modal-effect-shadow-ambient-offset-x, 0px)
+      var(--modal-effect-shadow-ambient-offset-y, 8px)
+      var(--modal-effect-shadow-ambient-blur, 24px)
+      var(--modal-effect-shadow-ambient-spread, 0px)
+      var(--modal-effect-shadow-ambient-color, rgba(0, 0, 0, 0.06)),
+    var(--modal-effect-shadow-near-offset-x, 0px)
+      var(--modal-effect-shadow-near-offset-y, 3px)
+      var(--modal-effect-shadow-near-blur, 5px)
+      var(--modal-effect-shadow-near-spread, 0px)
+      var(--modal-effect-shadow-near-color, rgba(0, 0, 0, 0.04)),
+    var(--modal-effect-shadow-border-offset-x, 0px)
+      var(--modal-effect-shadow-border-offset-y, 0px)
+      var(--modal-effect-shadow-border-blur, 1px)
+      var(--modal-effect-shadow-border-spread, 0px)
+      var(--modal-effect-shadow-border-color, rgba(0, 0, 0, 0.25))
+  );
 }
 
 .aviala-modal-content[data-state="open"] .aviala-modal-content__surface {

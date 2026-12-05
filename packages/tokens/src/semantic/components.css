@@ -153,7 +153,7 @@
   --input-disabled-opacity: var(--transparency-disable, 0.55);
   --input-icon-opacity: 1;
   --input-shadow: inset 0 -0.5px 0
-    var(--special-effort-se-lineshadow-bottom, rgba(0, 0, 0, 0.04));
+    var(--special-effect-se-lineshadow-bottom, rgba(0, 0, 0, 0.04));
   --_legacy-input-radius: var(--border-radius-small, 8px);
   --_legacy-input-radius-allround: var(--border-radius-allround, 99px);
   --_legacy-input-gap-regular: var(--gap-inside-space, 6px);
@@ -299,10 +299,8 @@
     --select-menu-radius,
     var(--_legacy-select-menu-radius)
   );
-  --cascader-menu-shadow: var(
-    --select-menu-shadow,
-    var(--_legacy-select-menu-shadow)
-  );
+  /* --cascader-menu-shadow now falls back to the unified 3-layer overlay
+     shadow in cascader-effects.css; the consumer hook stays available. */
   --cascader-menu-max-height: 400px;
   --cascader-menu-max-width: min(
     var(--radix-popover-content-available-width, 100vw),
@@ -603,10 +601,8 @@
     --select-menu-radius,
     var(--_legacy-select-menu-radius)
   );
-  --color-picker-panel-shadow: var(
-    --select-menu-shadow,
-    var(--_legacy-select-menu-shadow)
-  );
+  /* --color-picker-panel-shadow now falls back to the unified 3-layer overlay
+     shadow in color-picker-effects.css. */
   --_legacy-color-picker-panel-gap: var(--gap-content-space, 10px);
   --_legacy-color-picker-panel-px: var(--padding-default, 8px);
   --color-picker-thumb-border: var(--border-border-normal-3, #d6d5d4);
@@ -628,10 +624,8 @@
     --select-menu-radius,
     var(--_legacy-select-menu-radius)
   );
-  --datepicker-panel-shadow: var(
-    --select-menu-shadow,
-    var(--_legacy-select-menu-shadow)
-  );
+  /* --datepicker-panel-shadow now falls back to the unified 3-layer overlay
+     shadow in datepicker-effects.css (per DatePicker / TimePicker menu). */
   --datepicker-panel-px: var(--padding-default, 8px);
   --datepicker-panel-py: var(--padding-default, 8px);
   --datepicker-header-gap: 5px;
@@ -766,7 +760,8 @@
   --_legacy-modal-content-fg: var(--text-text-normal-text-black, #262525);
   --_legacy-modal-content-border: var(--border-border-normal-1, #f0efef);
   --_legacy-modal-content-radius: var(--border-radius-big, 12px);
-  --modal-content-shadow: var(--aviala-shadow-level4-with-line);
+  /* --modal-content-shadow now falls back to the unified 3-layer overlay
+     shadow in modal-effects.css. */
   --_legacy-modal-header-bg: var(--modal-content-bg);
   --_legacy-modal-header-pl: var(--padding-big, 14px);
   --_legacy-modal-header-pr: var(--padding-small, 6px);
@@ -804,7 +799,8 @@
   --_legacy-drawer-content-fg: var(--text-text-normal-text-black, #262525);
   --_legacy-drawer-content-border: var(--border-border-normal-1, #f0efef);
   --_legacy-drawer-content-radius: var(--border-radius-big, 12px);
-  --drawer-content-shadow: var(--aviala-shadow-level5);
+  /* --drawer-content-shadow now falls back to the unified 3-layer overlay
+     shadow in drawer-effects.css. */
   --_legacy-drawer-header-bg: var(--drawer-content-bg);
   --_legacy-drawer-header-pl: var(--padding-big, 14px);
   --_legacy-drawer-header-pr: var(--padding-small, 6px);
@@ -1000,7 +996,8 @@
   );
 
   /* Feedback — Figma Response And Feedback → Feedback (553:58620) */
-  --feedback-shadow: var(--aviala-shadow-level4-with-line);
+  /* --feedback-shadow now falls back to the ambient + near overlay shadow
+     in feedback-effects.css; the semantic colored border is kept. */
   --_legacy-feedback-radius-default: var(--border-radius-middle, 10px);
   --_legacy-feedback-radius-small: var(--border-radius-allround, 99px);
   --_legacy-feedback-body-gap: var(--gap-component-space, 8px);
@@ -1257,7 +1254,8 @@
   /* ScrollPicker — Figma Information Collect → ScrollPicker (579:88681) */
   --scroll-picker-width: 200px;
   --scroll-picker-height: 230px;
-  --scroll-picker-shadow: var(--aviala-shadow-level4-with-line);
+  /* --scroll-picker-shadow now falls back to the unified 3-layer overlay
+     shadow in information-collect-extras.css. */
   --scroll-picker-visible-count: 9;
 
   /* Breadcrumb — Figma Structure Navigation → Breadcrumb (622:7883) */

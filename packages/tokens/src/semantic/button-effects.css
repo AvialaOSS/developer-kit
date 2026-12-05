@@ -101,11 +101,11 @@
     transparent 36%
   );
   --_legacy-button-shadow-basic:
-    0 0 1px var(--special-effort-se-lineshadow-all, rgba(0, 0, 0, 0.12)),
+    0 0 1px var(--special-effect-se-lineshadow-all, rgba(0, 0, 0, 0.12)),
     inset 0 -1px 0
-      var(--special-effort-se-lineshadow-bottomdeep, rgba(0, 0, 0, 0.08));
+      var(--special-effect-se-lineshadow-bottomdeep, rgba(0, 0, 0, 0.08));
   --_legacy-button-shadow-light: inset 0 -0.5px 0
-    var(--special-effort-se-lineshadow-bottom, rgba(0, 0, 0, 0.04));
+    var(--special-effect-se-lineshadow-bottom, rgba(0, 0, 0, 0.04));
 
   --switch-checked-surface:
     linear-gradient(

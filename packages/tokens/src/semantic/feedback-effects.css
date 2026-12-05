@@ -6,8 +6,21 @@
   gap: var(--feedback-size-gap);
   padding: var(--feedback-size-padding-y) var(--feedback-size-padding-x);
   overflow: hidden;
+  /* Feedback keeps its semantic colored border; only the shadow unifies. */
   border: var(--feedback-size-stroke-width) solid transparent;
-  box-shadow: var(--feedback-shadow);
+  box-shadow: var(
+    --feedback-shadow,
+    var(--feedback-effect-shadow-ambient-offset-x, 0px)
+      var(--feedback-effect-shadow-ambient-offset-y, 8px)
+      var(--feedback-effect-shadow-ambient-blur, 24px)
+      var(--feedback-effect-shadow-ambient-spread, 0px)
+      var(--feedback-effect-shadow-ambient-color, rgba(0, 0, 0, 0.06)),
+    var(--feedback-effect-shadow-near-offset-x, 0px)
+      var(--feedback-effect-shadow-near-offset-y, 3px)
+      var(--feedback-effect-shadow-near-blur, 5px)
+      var(--feedback-effect-shadow-near-spread, 0px)
+      var(--feedback-effect-shadow-near-color, rgba(0, 0, 0, 0.04))
+  );
 }
 
 .aviala-feedback--size-default {
