@@ -12,8 +12,15 @@ import { Typography, type TypographyLevel } from "./typography";
 
 /** Figma Components → Information Display → Badge (166:137) */
 export type BadgeStyle =
-  "theme" | "info" | "fail" | "warning" | "success" | "normal";
+  | "theme"
+  | "info"
+  | "fail"
+  | "warning"
+  | "success"
+  | "normal"
+  | "light";
 export type BadgeLevel = "caption" | "text";
+export type BadgeSize = "default" | "large";
 export type BadgeLineHeightFix = "text" | "subtitle" | "off";
 
 const badgeVariants = cva("aviala-badge", {
@@ -25,10 +32,15 @@ const badgeVariants = cva("aviala-badge", {
       warning: "aviala-badge--style-warning",
       success: "aviala-badge--style-success",
       normal: "aviala-badge--style-normal",
+      light: "aviala-badge--style-light",
     },
     level: {
       caption: "aviala-badge--level-caption",
       text: "aviala-badge--level-text",
+    },
+    size: {
+      default: "",
+      large: "aviala-badge--size-large",
     },
     primary: {
       true: "aviala-badge--primary",
@@ -43,6 +55,7 @@ const badgeVariants = cva("aviala-badge", {
   defaultVariants: {
     style: "theme",
     level: "caption",
+    size: "default",
     primary: false,
     lineHeightFix: "text",
   },
@@ -87,12 +100,14 @@ function renderBadgeIcon(node: ReactNode): ReactNode {
 }
 
 export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "style"> &
-  Omit<VariantProps<typeof badgeVariants>, "lineHeightFix" | "primary"> & {
+  Omit<VariantProps<typeof badgeVariants>, "lineHeightFix" | "primary" | "size"> & {
     leftIcon?: ReactNode;
     rightIcon?: ReactNode;
     children: ReactNode;
     /** Figma `Primary` — filled primary surface vs secondary surface */
     primary?: boolean;
+    /** Figma `Size` — large uses the level's large padding tokens */
+    size?: BadgeSize;
     /**
      * Figma `LineHeightFix`.
      * - `true` / omitted: Caption → AlignToTextLevel, Text → AlignToSubtitleLevel
@@ -110,6 +125,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       rightIcon,
       style = "theme",
       level = "caption",
+      size = "default",
       primary = false,
       lineHeightFix,
       ...props
@@ -118,9 +134,14 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   ) => {
     const resolvedLevel = level ?? "caption";
     const resolvedStyle = style ?? "theme";
+    const resolvedSize = size ?? "default";
     const resolvedLhf = resolveLineHeightFix(resolvedLevel, lineHeightFix);
     const typographyLevel: TypographyLevel = resolvedLevel;
-    const tone = primary ? ("white" as const) : ("default" as const);
+    // Light only ships a secondary surface — keep its text on the dark token.
+    const tone =
+      primary && resolvedStyle !== "light"
+        ? ("white" as const)
+        : ("default" as const);
 
     return (
       <span
@@ -129,6 +150,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           badgeVariants({
             style: resolvedStyle,
             level: resolvedLevel,
+            size: resolvedSize,
             primary,
             lineHeightFix: resolvedLhf,
           }),
@@ -136,6 +158,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         )}
         data-style={resolvedStyle}
         data-level={resolvedLevel}
+        data-size={resolvedSize}
         data-primary={primary ? "true" : "false"}
         data-line-height-fix={resolvedLhf}
         {...props}

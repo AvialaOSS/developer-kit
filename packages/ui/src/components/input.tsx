@@ -17,6 +17,7 @@ import { useResolvedControlError } from "./form-field-context";
 /** Figma Components → Information Collect → BaseInput */
 export type InputSize = "regular" | "big";
 export type InputState = "empty" | "fill" | "typing";
+export type InputAppearance = "default" | "outline" | "no-background";
 
 function resolveInputState(
   value: string | number | readonly string[] | undefined,
@@ -34,9 +35,15 @@ const inputRootVariants = cva("aviala-input relative min-w-0 font-sans", {
       true: "w-full",
       false: "w-auto",
     },
+    appearance: {
+      default: "",
+      outline: "aviala-input--outline",
+      "no-background": "aviala-input--no-background",
+    },
   },
   defaultVariants: {
     fullWidth: true,
+    appearance: "default",
   },
 });
 
@@ -55,11 +62,13 @@ function renderBadgeArea(node: ReactNode): ReactNode {
 }
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> &
-  VariantProps<typeof inputRootVariants> & {
+  Omit<VariantProps<typeof inputRootVariants>, "appearance"> & {
     /** Figma `Size` */
     size?: InputSize;
     /** Figma `All-Round` */
     allRound?: boolean;
+    /** Figma `Appearance` — filled default, gradient outline, or no background */
+    appearance?: InputAppearance;
     leftIcon?: ReactNode;
     rightIcon?: ReactNode;
     /** Figma badge area — left slot inside BaseInput */
@@ -77,6 +86,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       className,
       size = "regular",
       allRound = false,
+      appearance = "default",
       leftIcon,
       rightIcon,
       leftBadge,
@@ -104,9 +114,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div
-        className={cn(inputRootVariants({ fullWidth }), className)}
+        className={cn(inputRootVariants({ fullWidth, appearance }), className)}
         data-input-kind="text"
         data-size={size}
+        data-appearance={appearance}
         data-all-round={allRound ? "true" : undefined}
         data-input-state={inputState}
         data-error={resolvedError ? "true" : undefined}

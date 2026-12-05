@@ -1,5 +1,11 @@
 # RadioGroup
 
+## [Unreleased]
+
+### Changed
+
+- 未选中圆环改为 2px 渐变描边：`--radio-color-unselected-border-top/bottom-default` 渐变 border-box 环包裹 `--radio-color-unselected-background-default` padding-box 内填充，替换原纯色边框；禁用态切换 `*-disabled` 渐变与背景 Token。
+
 ## 3.1.0
 
 ### Changed

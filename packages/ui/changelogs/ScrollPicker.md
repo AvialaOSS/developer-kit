@@ -1,5 +1,11 @@
 # ScrollPicker
 
+## [Unreleased]
+
+### Changed
+
+- 表面改用统一三层浮层阴影（`--scroll-picker-effect-shadow-ambient/near/border-*`），移除 1px 外边框；显式 `--scroll-picker-shadow` 覆盖仍优先。
+
 ## 3.1.0
 
 ### Fixed

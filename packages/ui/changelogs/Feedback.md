@@ -1,5 +1,11 @@
 # Feedback
 
+## [Unreleased]
+
+### Changed
+
+- 阴影更新为 `--feedback-effect-shadow-ambient-*` + `--feedback-effect-shadow-near-*` 两层浮层阴影；保留语义彩色边框，显式 `--feedback-shadow` 覆盖仍优先。
+
 ## 3.1.0
 
 ### Changed

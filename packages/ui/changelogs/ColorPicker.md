@@ -6,6 +6,10 @@
 
 - 点击浮层外部时焦点留在用户点击的位置，不再被拉回触发器；Esc 等键盘关闭仍会返回触发器。
 
+### Changed
+
+- 面板表面改用统一三层浮层阴影（`--color-picker-panel-effect-shadow-ambient/near/border-*`），移除 1px 外边框；显式 `--color-picker-panel-shadow` 覆盖仍优先。
+
 ## 3.1.0
 
 ### Fixed

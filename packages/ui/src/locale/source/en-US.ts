@@ -45,6 +45,9 @@ const enUS: Locale = {
     label: "Upload",
     title: "Drag the file here to upload the file",
     description: "Or click here to upload",
+    retry: "Retry",
+    remove: "Remove",
+    preview: "Preview",
   },
   Video: {
     play: "Play",

@@ -1,4 +1,10 @@
-import { GeneralUpload } from "@aviala-design/icons";
+import {
+  FilesNormalFile,
+  GeneralDelete,
+  GeneralRefresh,
+  GeneralUpload,
+  SymbolEye,
+} from "@aviala-design/icons";
 import {
   FileInput,
   FileInputDropzone,
@@ -13,10 +19,13 @@ import {
   type HTMLAttributes,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import { cn } from "../lib/utils";
 import { useLocaleMessages } from "../locale";
+import { Button } from "./button";
+import { Progress } from "./progress";
 import { Typeface } from "./typeface";
 import { Typography } from "./typography";
 
@@ -213,3 +222,170 @@ export const Upload = forwardRef<HTMLDivElement, UploadProps>(
   }
 );
 Upload.displayName = "Upload";
+
+/** Figma Components → Information Collect → UploadList */
+export type UploadListVariant = "default" | "grouped";
+export type UploadListItemStatus = "uploading" | "success" | "error";
+
+export type UploadListProps = HTMLAttributes<HTMLDivElement> & {
+  /** Figma `Type` — plain list vs grouped card surface */
+  variant?: UploadListVariant;
+};
+
+export const UploadList = forwardRef<HTMLDivElement, UploadListProps>(
+  ({ className, variant = "default", children, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn("aviala-upload-list", className)}
+      data-variant={variant ?? "default"}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+);
+UploadList.displayName = "UploadList";
+
+export type UploadListItemProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "title"
+> & {
+  /** Figma `State` — uploading shows the progress bar */
+  status?: UploadListItemStatus;
+  /** Primary line — file name */
+  fileName: ReactNode;
+  /** Secondary line — size / meta text */
+  description?: ReactNode;
+  /** Alias for `description`; `description` wins when both are passed. */
+  meta?: ReactNode;
+  /** 0–100, rendered while `status="uploading"` */
+  progress?: number;
+  /** Custom trailing action group — replaces the callback-driven buttons */
+  actions?: ReactNode;
+  onRetry?: (event: MouseEvent<HTMLButtonElement>) => void;
+  onRemove?: (event: MouseEvent<HTMLButtonElement>) => void;
+  onPreview?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** Leading file icon override — defaults to the catalog file icon */
+  icon?: ReactNode;
+};
+
+export const UploadListItem = forwardRef<HTMLDivElement, UploadListItemProps>(
+  (
+    {
+      className,
+      status = "success",
+      fileName,
+      description,
+      meta,
+      progress,
+      actions,
+      onRetry,
+      onRemove,
+      onPreview,
+      icon,
+      ...props
+    },
+    ref
+  ) => {
+    const locale = useLocaleMessages("Upload");
+    const resolvedStatus = status ?? "success";
+    const resolvedDescription = description ?? meta;
+    const iconSize =
+      "var(--upload-list-item-icon-size, var(--size-semilarge, 1.375rem))";
+
+    const defaultActions = (
+      <>
+        {resolvedStatus === "error" && onRetry ? (
+          <Button
+            mode="noBackgroundCustom"
+            size="regular"
+            iconOnly
+            aria-label={locale.retry ?? "Retry"}
+            leftIcon={<GeneralRefresh aria-hidden />}
+            onClick={onRetry}
+          />
+        ) : null}
+        {resolvedStatus === "success" && onPreview ? (
+          <Button
+            mode="noBackgroundCustom"
+            size="regular"
+            iconOnly
+            aria-label={locale.preview ?? "Preview"}
+            leftIcon={<SymbolEye aria-hidden />}
+            onClick={onPreview}
+          />
+        ) : null}
+        {onRemove ? (
+          <Button
+            mode="noBackgroundCustom"
+            size="regular"
+            iconOnly
+            aria-label={locale.remove ?? "Remove"}
+            leftIcon={<GeneralDelete aria-hidden />}
+            onClick={onRemove}
+          />
+        ) : null}
+      </>
+    );
+    const hasDefaultActions = Boolean(
+      (resolvedStatus === "error" && onRetry) ||
+        (resolvedStatus === "success" && onPreview) ||
+        onRemove
+    );
+    const trailing =
+      actions !== undefined
+        ? actions
+        : hasDefaultActions
+          ? defaultActions
+          : null;
+
+    return (
+      <div
+        ref={ref}
+        className={cn("aviala-upload-list-item", className)}
+        data-status={resolvedStatus}
+        {...props}
+      >
+        <span className="aviala-upload-list-item__icon" aria-hidden>
+          {icon ?? <FilesNormalFile width={iconSize} height={iconSize} />}
+        </span>
+        <div className="aviala-upload-list-item__body">
+          <div className="aviala-upload-list-item__content">
+            <div className="aviala-upload-list-item__head">
+              <Typography
+                level="text"
+                as="span"
+                className="aviala-upload-list-item__title"
+              >
+                {fileName}
+              </Typography>
+              {resolvedDescription != null ? (
+                <Typography
+                  level="caption"
+                  as="span"
+                  className="aviala-upload-list-item__description"
+                >
+                  {resolvedDescription}
+                </Typography>
+              ) : null}
+            </div>
+            {trailing != null ? (
+              <div className="aviala-upload-list-item__actions">
+                {trailing}
+              </div>
+            ) : null}
+          </div>
+          {resolvedStatus === "uploading" ? (
+            <Progress
+              className="aviala-upload-list-item__progress"
+              value={progress ?? 0}
+              shape="bar"
+              showLabel={false}
+            />
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+);
+UploadListItem.displayName = "UploadListItem";

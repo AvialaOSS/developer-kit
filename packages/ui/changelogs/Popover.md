@@ -6,6 +6,10 @@
 
 - 修复 `keepMounted` / `forceMount` 的浮层内容在打开首帧先播放退场动画导致的闪动：打开时同步写入 `data-state`。
 
+### Changed
+
+- 默认、主题与 tooltip 外观统一使用三层浮层阴影（`--popover-effect-shadow-ambient/near/border-*`，tooltip 外观消费 `--tooltip-effect-shadow-*`），移除默认外观的 1px 外轮廓；显式 `--popover-content-shadow` / `--tooltip-content-shadow` 覆盖仍优先。
+
 ## 3.1.0
 
 ### Changed

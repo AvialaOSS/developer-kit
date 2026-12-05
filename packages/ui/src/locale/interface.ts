@@ -49,6 +49,10 @@ export type LocaleUpload = {
   label: string;
   title: string;
   description: string;
+  /** Optional for compatibility with existing locale packs. */
+  retry?: string;
+  remove?: string;
+  preview?: string;
 };
 
 export type LocaleVideo = {

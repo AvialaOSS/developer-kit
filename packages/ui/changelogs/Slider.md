@@ -1,5 +1,11 @@
 # Slider
 
+## [Unreleased]
+
+### Changed
+
+- 拇指阴影升级为三层：`--slider-size-thumb-shadow-1-*` / `--slider-color-thumb-shadow-1`、新增 `--slider-size-thumb-shadow-near-*` / `--slider-color-thumb-shadow-near` 近距层与 `--slider-size-thumb-shadow-2-*` / `--slider-color-thumb-shadow-2` 描边层；显式 `--slider-thumb-shadow` 覆盖仍优先。
+
 ## 3.1.0
 
 ### Fixed

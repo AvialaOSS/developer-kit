@@ -1,5 +1,13 @@
 # Input
 
+## [Unreleased]
+
+### Added
+
+- 新增 `appearance` 属性并导出 `InputAppearance`（`default` | `outline` | `no-background`）；默认外观保持原填充表面与旧覆盖不变。
+- `outline` 消费 `--base-input-color-outline-*`：padding-box 填充叠加 border-box 2-stop 渐变描边，覆盖默认、悬浮、激活/焦点与禁用态。
+- `no-background` 默认/悬浮消费 `--base-input-color-no-background-background-*`，激活/焦点切换白底并叠加 primary 渐变描边。
+
 ## 3.1.0
 
 ### Fixed

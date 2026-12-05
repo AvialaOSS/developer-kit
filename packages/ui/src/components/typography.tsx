@@ -11,7 +11,8 @@ export type TypographyLevel =
   | "title"
   | "subtitle"
   | "text"
-  | "caption";
+  | "caption"
+  | "footnote";
 
 export type TypographyContent = "text" | "number";
 export type TypographyTone = "default" | "white";
@@ -26,6 +27,7 @@ export const typographyVariants = cva("aviala-typography", {
       subtitle: "aviala-typography--subtitle",
       text: "aviala-typography--text",
       caption: "aviala-typography--caption",
+      footnote: "aviala-typography--footnote",
     },
   },
   defaultVariants: {

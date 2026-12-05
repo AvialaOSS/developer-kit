@@ -58,6 +58,7 @@ export {
   inputRootVariants,
   type InputProps,
   type InputSize,
+  type InputAppearance,
 } from "./components/input";
 export {
   NumberInput,
@@ -106,6 +107,7 @@ export {
   type BadgeProps,
   type BadgeStyle,
   type BadgeLevel,
+  type BadgeSize,
   type BadgeLineHeightFix,
 } from "./components/badge";
 export {
@@ -472,8 +474,14 @@ export {
 } from "./components/slider";
 export {
   Upload,
+  UploadList,
+  UploadListItem,
   type UploadProps,
   type UploadStyle,
+  type UploadListProps,
+  type UploadListItemProps,
+  type UploadListVariant,
+  type UploadListItemStatus,
 } from "./components/upload";
 export {
   Video,

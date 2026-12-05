@@ -6,6 +6,11 @@
 
 - 点击浮层外部时不再把焦点交还给可编辑输入框，避免 `onFocus` 重新打开日历导致焦点环常驻；按 Esc、选择日期等关闭路径仍会把焦点还给触发器。
 
+### Changed
+
+- 日历菜单表面改用统一三层浮层阴影（`--date-picker-select-menu-effect-shadow-ambient/near/border-*`），移除 1px 外边框；显式 `--datepicker-panel-shadow` 覆盖仍优先。
+- 范围模式的激活态改用独立底部指示条：触发器输出 `data-mode`，打开/聚焦时以 `--date-picker-input-color-range-indicator-active` 与 `--date-picker-input-size-range-indicator-height` 渲染 2px 底部指示，替代整圈激活描边。
+
 ## 3.1.0
 
 ### Fixed

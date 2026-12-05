@@ -1,5 +1,17 @@
 # Badge
 
+## [Unreleased]
+
+### Added
+
+- 新增 `style="light"` 浅色样式，消费 `--badge-color-light-secondary-*` 背景、文字与图标 Token；light 仅有 secondary 表面，传入 `primary` 时文字保持深色。
+- 新增 `size` 属性（导出 `BadgeSize`：`default` | `large`），large 按字级消费 `--badge-size-{caption|text}-large-padding-x/y`；默认尺寸不输出额外类名。
+
+### Changed
+
+- LineHeightFix 外层最小高度改用 `--badge-size-caption-align-to-text-level-height` / `--badge-size-text-align-to-subtitle-level-height` Fix 高度 Token。
+- secondary 图标颜色按样式消费 `--badge-color-{level}-{style}-secondary-icon-default`，与文字配色一致；primary 图标沿用 `--badge-color-{level}-primary-icon-default`。
+
 ## 3.1.0
 
 ### Changed

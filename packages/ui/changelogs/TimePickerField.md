@@ -6,6 +6,10 @@
 
 - 点击浮层外部时不再把焦点强制移回触发器，关闭后焦点环随用户点击的位置正常释放；Esc 等键盘关闭仍会返回触发器。
 
+### Changed
+
+- 时间菜单表面改用统一三层浮层阴影（`--time-picker-select-menu-effect-shadow-ambient/near/border-*`），移除 1px 外边框；显式 `--datepicker-panel-shadow` 覆盖仍优先。
+
 ## 3.1.0
 
 ### Added

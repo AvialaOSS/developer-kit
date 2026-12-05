@@ -738,6 +738,7 @@ export const DatePickerTrigger = forwardRef<
               className
             )}
             data-size={size}
+            data-mode={mode}
             data-all-round={allRound ? "true" : "false"}
             data-state={open ? "open" : "closed"}
             data-error={resolvedError ? "true" : undefined}
@@ -776,6 +777,7 @@ export const DatePickerTrigger = forwardRef<
             className
           )}
           data-size={size}
+          data-mode={mode}
           data-all-round={allRound ? "true" : "false"}
           data-state={open ? "open" : "closed"}
           data-error={resolvedError ? "true" : undefined}

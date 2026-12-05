@@ -45,6 +45,9 @@ const zhCN: Locale = {
     label: "上传",
     title: "将文件拖到此处上传",
     description: "或点击此处上传",
+    retry: "重试",
+    remove: "删除",
+    preview: "预览",
   },
   Video: {
     play: "播放",

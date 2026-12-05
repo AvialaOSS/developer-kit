@@ -1,5 +1,11 @@
 # List
 
+## [Unreleased]
+
+### Fixed
+
+- 移除列表项标题上引用不存在 Token `--list-item-size-title-radius` 的圆角声明，title/head/content/last 结构与 Figma `List item` 对齐。
+
 ## 3.1.0
 
 ### Added

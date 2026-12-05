@@ -313,7 +313,12 @@ const components = [
   { key: "Progress", file: "components/progress.tsx", exportName: "Progress" },
   { key: "Scroll", file: "components/scroll.tsx", exportName: "Scroll" },
   { key: "Slider", file: "components/slider.tsx", exportName: "Slider" },
-  { key: "Upload", file: "components/upload.tsx", exportName: "Upload" },
+  {
+    key: "Upload",
+    file: "components/upload.tsx",
+    exportName: "Upload",
+    parts: [{ exportName: "UploadList" }, { exportName: "UploadListItem" }],
+  },
   { key: "Video", file: "components/video/video.tsx", exportName: "Video" },
   {
     key: "ScrollPicker",

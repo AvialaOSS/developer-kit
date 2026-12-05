@@ -24,7 +24,12 @@ import { spiralDebugId } from "../lib/spiral-debug";
 import { useLocaleMessages } from "../locale";
 import { typographyVariants } from "./typography";
 import { Badge } from "./badge";
-import { inputRootVariants, type InputSize, type InputState } from "./input";
+import {
+  inputRootVariants,
+  type InputAppearance,
+  type InputSize,
+  type InputState,
+} from "./input";
 import { useResolvedControlError } from "./form-field-context";
 
 /** Figma Components → Information Collect → NumberInput (197:3237) */
@@ -103,8 +108,12 @@ export type NumberInputProps = Omit<
   size?: InputSize;
   /** Figma `All-Round` */
   allRound?: boolean;
+  /** Figma `Appearance` — filled default, gradient outline, or no background */
+  appearance?: InputAppearance;
   /** Figma `Style` — Default vs Monospaced (tabular / light numeric) */
   inputStyle?: NumberInputStyle;
+  /** Alias for `inputStyle`; wins when both are passed. */
+  numberStyle?: NumberInputStyle;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   leftBadge?: ReactNode;
@@ -130,7 +139,9 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       className,
       size = "regular",
       allRound = false,
+      appearance = "default",
       inputStyle = "default",
+      numberStyle,
       leftIcon,
       rightIcon,
       leftBadge,
@@ -158,6 +169,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     ref
   ) => {
     const locale = useLocaleMessages("NumberInput");
+    const resolvedStyle = numberStyle ?? inputStyle;
     const [focused, setFocused] = useState(false);
     const [internalValue, setInternalValue] = useState(() =>
       defaultValue === undefined || defaultValue === null
@@ -203,7 +215,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         name={name}
         form={form}
         className={cn(
-          inputRootVariants({ fullWidth }),
+          inputRootVariants({ fullWidth, appearance }),
           "aviala-number-input",
           className
         )}
@@ -217,9 +229,10 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
               {...rootProps}
               data-size={size}
               data-input-kind="number"
+              data-appearance={appearance}
               data-all-round={allRound ? "true" : undefined}
               data-input-state={inputState}
-              data-input-style={inputStyle}
+              data-input-style={resolvedStyle}
               data-error={resolvedError ? "true" : undefined}
               data-disabled={state.disabled ? "true" : undefined}
               {...spiralDebugId("number-input")}
@@ -249,7 +262,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
               "aviala-number-input__input w-full min-w-0 border-0 bg-transparent p-0 text-[var(--input-fg,var(--text-text-normal-text-black))] outline-none",
               "disabled:cursor-not-allowed"
             )}
-            data-content={inputStyle === "monospaced" ? "number" : "text"}
+            data-content={resolvedStyle === "monospaced" ? "number" : "text"}
             onChange={onChange}
             onFocus={(event) => {
               setFocused(true);

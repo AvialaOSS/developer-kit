@@ -1,5 +1,12 @@
 # NumberInput
 
+## [Unreleased]
+
+### Added
+
+- 新增 `appearance` 属性（`InputAppearance`：`default` | `outline` | `no-background`），渐变描边与无背景表面消费 `--number-input-color-outline-*` / `--number-input-color-no-background-*` Token。
+- 新增 `numberStyle` 作为 `inputStyle` 的别名（`numberStyle ?? inputStyle`），两者同时传入时 `numberStyle` 优先；`inputStyle` 行为保持不变。
+
 ## 3.1.0
 
 ### Fixed

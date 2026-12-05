@@ -4,7 +4,7 @@ import { ThemeProvider, useTheme } from "../theme/theme-provider";
 import { Button } from "./button";
 import { parseProject } from "@aviala-design/tokens/project";
 import standardProject from "../../../tokens/source/theme-engine/ald.project.json";
-import { Upload } from "./upload";
+import { Upload, UploadList, UploadListItem } from "./upload";
 
 const meta: Meta<typeof Upload> = {
   title: "Information Collect/Upload",
@@ -112,4 +112,41 @@ export const Large: Story = {
 
 export const Disabled: Story = {
   args: { style: "default", disabled: true },
+};
+
+function UploadListCases({ variant }: { variant?: "default" | "grouped" }) {
+  return (
+    <UploadList variant={variant}>
+      <UploadListItem
+        status="uploading"
+        fileName="design-spec.pdf"
+        description="2.4 MB"
+        progress={45}
+        onRemove={() => {}}
+      />
+      <UploadListItem
+        status="success"
+        fileName="avatar.png"
+        description="1.1 MB"
+        onPreview={() => {}}
+        onRemove={() => {}}
+      />
+      <UploadListItem
+        status="error"
+        fileName="report.xlsx"
+        description="上传失败"
+        onRetry={() => {}}
+        onRemove={() => {}}
+      />
+    </UploadList>
+  );
+}
+
+export const List: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6" style={{ width: 420 }}>
+      <UploadListCases />
+      <UploadListCases variant="grouped" />
+    </div>
+  ),
 };

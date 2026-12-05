@@ -6,6 +6,10 @@
 
 - 修复悬浮打开时提示先播放退场动画再播放入场动画导致的闪动：打开时同步写入 `data-state`，首帧即进入入场动画。
 
+### Changed
+
+- 表面改用统一三层浮层阴影（`--tooltip-effect-shadow-ambient/near/border-*`）；显式 `--tooltip-content-shadow` 覆盖仍优先。
+
 ## 3.1.0
 
 ### Changed

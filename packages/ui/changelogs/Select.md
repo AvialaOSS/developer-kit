@@ -1,5 +1,11 @@
 # Select
 
+## [Unreleased]
+
+### Changed
+
+- 菜单表面改用统一三层浮层阴影（`--select-menu-effect-shadow-ambient/near/border-*`），移除 1px 外边框；子菜单浮层同步生效，显式 `--select-menu-shadow` 覆盖仍优先。
+
 ## 3.2.0
 
 ### Added
