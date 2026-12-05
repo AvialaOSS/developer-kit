@@ -38,16 +38,18 @@ export function App() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <div className="studio-root">
         <StudioHeader />
-        <div className="mx-auto w-full max-w-[1600px] lg:flex lg:items-start">
+        <div className="studio-body">
           <StudioSidebar value={category} onChange={selectCategory} />
-          <main className="min-w-0 flex-1">
-            <div className="mx-auto w-full max-w-5xl px-6 py-8 lg:py-10">
+          <main className="studio-main">
+            <div className="studio-main__inner">
               <Section category={category} />
-              <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5 text-[11px] text-muted-foreground">
+              <footer className="studio-footer">
                 <span>Spiral v4 Studio · @aviala-design/spiral</span>
-                <span className="font-mono">UI SDK core · Aviala tokens</span>
+                <span className="studio-footer__meta">
+                  UI SDK core · Aviala tokens
+                </span>
               </footer>
             </div>
           </main>

@@ -44,14 +44,14 @@ export function ListsTokensSection() {
         meta="4 showcases"
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="studio-grid">
         <ShowcaseCard
           title="List"
           description="Select, action and switch rows with shaped leading icons."
           tag="UI SDK"
           align="start"
         >
-          <List title="Workspace settings" className="w-full max-w-md">
+          <List title="Workspace settings" className="studio-list-shell">
             <ListItem
               itemType="select"
               leading="shaped"
@@ -65,7 +65,7 @@ export function ListsTokensSection() {
                     leftIcon={
                       <GeneralSetting width={13} height={13} aria-hidden />
                     }
-                    className="w-full"
+                    className="studio-fill"
                   />
                   <SelectContent portalled={false}>
                     <SelectItemGroup>
@@ -101,13 +101,13 @@ export function ListsTokensSection() {
           <Fieldset
             title="Account settings"
             description="A token-driven form section."
-            className="w-full max-w-md"
+            className="studio-list-shell"
           >
-            <div className="flex flex-col gap-4">
+            <div className="studio-stack">
               <FormField label="Display name" htmlFor={`${id}-name`}>
                 <Input id={`${id}-name`} defaultValue="Aviala User" />
               </FormField>
-              <div className="flex flex-wrap gap-2">
+              <div className="studio-row">
                 <Button mode="primary">Save</Button>
                 <Button mode="default">Cancel</Button>
               </div>
@@ -120,19 +120,14 @@ export function ListsTokensSection() {
           description="The semantic variables behind every surface."
           tag="Tokens"
         >
-          <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="studio-token-grid">
             {SEMANTIC_TOKENS.map((token) => (
-              <div
-                key={token}
-                className="overflow-hidden rounded-lg border border-border bg-card"
-              >
+              <div key={token} className="studio-token">
                 <div
-                  className="h-10 border-b border-border/60"
+                  className="studio-token__color"
                   style={{ background: `var(${token})` }}
                 />
-                <p className="truncate px-2 py-1.5 font-mono text-[10px] text-muted-foreground">
-                  {token}
-                </p>
+                <p className="studio-token__name">{token}</p>
               </div>
             ))}
           </div>
@@ -143,12 +138,12 @@ export function ListsTokensSection() {
           description="Browse and sync the generated Aviala icon set."
           tag="Icons"
         >
-          <div className="flex w-full flex-col items-start gap-4">
-            <p className="text-sm leading-relaxed text-muted-foreground">
+          <div className="studio-stack">
+            <p className="studio-copy">
               {iconCatalog.length} generated icons with live thickness and mode
               previews, plus the Figma sync console.
             </p>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="studio-link-row">
               <Link
                 href="/icons"
                 level="text"

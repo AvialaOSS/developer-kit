@@ -1,5 +1,11 @@
 # DatePickerField
 
+## [Unreleased]
+
+### Fixed
+
+- 点击浮层外部时不再把焦点交还给可编辑输入框，避免 `onFocus` 重新打开日历导致焦点环常驻；按 Esc、选择日期等关闭路径仍会把焦点还给触发器。
+
 ## 3.1.0
 
 ### Fixed

@@ -1,4 +1,9 @@
-import { createContext, useContext, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  type MutableRefObject,
+  type ReactNode,
+} from "react";
 
 /** Figma Components → Information Collect → TimePicker */
 export type TimePickerSize = "regular" | "big";
@@ -16,6 +21,8 @@ export type TimePickerContextValue = {
   showSeconds: boolean;
   value: TimePickerValue;
   setValue: (value: TimePickerValue) => void;
+  /** The trigger element, used to restore focus when the popover closes. */
+  triggerRef: MutableRefObject<HTMLElement | null>;
 };
 
 const TimePickerContext = createContext<TimePickerContextValue | null>(null);

@@ -1,4 +1,9 @@
-import { createContext, useContext, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  type MutableRefObject,
+  type ReactNode,
+} from "react";
 
 import type { DateRange } from "./date-utils";
 
@@ -32,6 +37,13 @@ export type DatePickerContextValue = {
   setActivePanel: (panel: DatePickerPanel) => void;
   timeValue: DatePickerTimeValue;
   setTimeValue: (value: DatePickerTimeValue) => void;
+  /** The element that opened the popover, used to restore focus on close. */
+  triggerRef: MutableRefObject<HTMLElement | null>;
+  /**
+   * Set when focus is being restored programmatically. The editable input
+   * consumes it so its `onFocus` does not immediately reopen the popover.
+   */
+  restoreFocusRef: MutableRefObject<boolean>;
 };
 
 const DatePickerContext = createContext<DatePickerContextValue | null>(null);

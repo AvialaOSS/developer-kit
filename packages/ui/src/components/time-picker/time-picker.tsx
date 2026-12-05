@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type ComponentPropsWithoutRef,
@@ -16,6 +17,7 @@ import {
 } from "react";
 import { cn } from "../../lib/utils";
 import { useCloseSuppression } from "../../lib/use-close-suppression";
+import { usePopupFocusReturn } from "../../lib/use-popup-focus-return";
 import { useOverlayPortalContainer } from "../../overlay/overlay-container";
 import {
   Popover,
@@ -92,6 +94,11 @@ export function TimePicker({
   );
 
   const { shouldCommitOpenChange } = useCloseSuppression({ open, disabled });
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const getTrigger = useCallback(() => triggerRef.current, []);
+  const { handleOpenChange: handlePopupFocusReturn } = usePopupFocusReturn({
+    getTrigger,
+  });
 
   const handleOpenChange = useCallback(
     (nextOpen: boolean, details?: PopoverChangeDetails) => {
@@ -102,9 +109,15 @@ export function TimePicker({
       if (!isOpenControlled) {
         setInternalOpen(nextOpen);
       }
+      handlePopupFocusReturn(nextOpen, details);
       onOpenChange?.(nextOpen);
     },
-    [isOpenControlled, onOpenChange, shouldCommitOpenChange]
+    [
+      handlePopupFocusReturn,
+      isOpenControlled,
+      onOpenChange,
+      shouldCommitOpenChange,
+    ]
   );
 
   const contextValue = useMemo(
@@ -115,8 +128,9 @@ export function TimePicker({
       showSeconds,
       value,
       setValue,
+      triggerRef,
     }),
-    [disabled, open, size, showSeconds, value, setValue]
+    [disabled, open, size, showSeconds, value, setValue, triggerRef]
   );
 
   return (
@@ -171,10 +185,22 @@ export const TimePickerTrigger = forwardRef<
       size: sizeContext,
       showSeconds,
       value,
+      triggerRef,
     } = useTimePickerContext();
     const size = sizeProp ?? sizeContext;
     const disabled = disabledProp ?? disabledContext;
     const resolvedError = useResolvedControlError(error);
+    const setRefs = useCallback(
+      (node: HTMLButtonElement | null) => {
+        triggerRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref, triggerRef]
+    );
     const resolvedPlaceholder = placeholder ?? locale.placeholder;
     const formatted =
       displayValue !== undefined
@@ -189,7 +215,7 @@ export const TimePickerTrigger = forwardRef<
     return (
       <PopoverTrigger asChild>
         <button
-          ref={ref}
+          ref={setRefs}
           type="button"
           className={cn(
             "aviala-timepicker-trigger aviala-focus-ring",
@@ -323,6 +349,7 @@ export const TimePickerContent = forwardRef<
         collisionPadding={collisionPadding}
         arrowPadding={arrowPadding}
         container={portalled ? overlayContainer : undefined}
+        finalFocus="none"
         style={contentStyle}
         render={(
           elementProps: Record<string, any>,

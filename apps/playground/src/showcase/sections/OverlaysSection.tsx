@@ -38,13 +38,13 @@ export function OverlaysSection() {
         meta="6 showcases"
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="studio-grid">
         <ShowcaseCard
           title="Tooltip"
           description="Four placements on the inverted caption surface."
           tag="Overlay"
         >
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="studio-row studio-row--center">
             {SIDES.map((side) => (
               <Tooltip key={side}>
                 <TooltipTrigger asChild>
@@ -65,12 +65,12 @@ export function OverlaysSection() {
           description="Three appearances: neutral, primary and tooltip skin."
           tag="Overlay"
         >
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="studio-row studio-row--center">
             <Popover>
               <PopoverTrigger asChild>
                 <Button mode="default">Neutral</Button>
               </PopoverTrigger>
-              <PopoverContent showArrow className="max-w-xs">
+              <PopoverContent showArrow className="studio-popover-sm">
                 Rich content panel with the same surface as the Select menu.
               </PopoverContent>
             </Popover>
@@ -100,9 +100,11 @@ export function OverlaysSection() {
         >
           <HoverPopover
             content={
-              <div className="flex flex-col gap-2 p-1">
-                <p className="text-sm">Rich preview with interactive content.</p>
-                <div className="flex gap-2">
+              <div className="studio-hover-preview">
+                <p className="studio-hover-preview__copy">
+                  Rich preview with interactive content.
+                </p>
+                <div className="studio-hover-preview__actions">
                   <Button mode="primary" size="small">
                     Action
                   </Button>
@@ -122,11 +124,11 @@ export function OverlaysSection() {
           description="Right, left and bottom sheets with composed footers."
           tag="Overlay"
         >
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="studio-row studio-row--center">
             {DRAWER_SIDES.map((position) => (
               <Drawer key={position}>
                 <DrawerTrigger asChild>
-                  <Button mode="default" className="capitalize">
+                  <Button mode="default" className="studio-capitalize">
                     {position}
                   </Button>
                 </DrawerTrigger>
@@ -199,9 +201,9 @@ export function OverlaysSection() {
           tag="Composed"
           align="start"
         >
-          <div className="flex w-full flex-col items-start gap-3">
+          <div className="studio-picker-stack">
             <ModelManagementModalDemo />
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="studio-overlay-note">
               A product-scale shell that keeps Modal, Navigation, Card and
               Cascader on the same theme.
             </p>

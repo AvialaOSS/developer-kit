@@ -29,16 +29,10 @@ function DemoRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-          {label}
-        </span>
-        {hint ? (
-          <span className="font-mono text-[11px] text-muted-foreground">
-            {hint}
-          </span>
-        ) : null}
+    <div className="studio-demo-row">
+      <div className="studio-demo-row__head">
+        <span className="studio-kicker">{label}</span>
+        {hint ? <span className="studio-mono">{hint}</span> : null}
       </div>
       {children}
     </div>
@@ -63,16 +57,16 @@ export function FormControlsSection() {
         meta="7 showcases"
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="studio-grid">
         <ShowcaseCard
           title="Slider"
           description="Single, range, large and vertical tracks with value tooltips."
           tag="Interactive"
-          className="lg:col-span-2"
+          span="full"
           align="start"
         >
-          <div className="grid w-full gap-8 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="flex flex-col gap-6">
+          <div className="studio-slider-grid">
+            <div className="studio-slider-column">
               <DemoRow label="Single" hint={`${single[0]}%`}>
                 <Slider
                   aria-label="Single value"
@@ -80,7 +74,7 @@ export function FormControlsSection() {
                   onValueChange={setSingle}
                   showValueTooltip
                   formatValueTooltip={(value) => `${value}%`}
-                  className="w-full"
+                  className="studio-fill"
                 />
               </DemoRow>
               <DemoRow label="Range" hint={`${range[0]}–${range[1]}%`}>
@@ -92,7 +86,7 @@ export function FormControlsSection() {
                   minStepsBetweenThumbs={2}
                   showValueTooltip
                   formatValueTooltip={(value) => `${value}%`}
-                  className="w-full"
+                  className="studio-fill"
                 />
               </DemoRow>
               <DemoRow label="Big" hint={`${big[0]}%`}>
@@ -101,15 +95,13 @@ export function FormControlsSection() {
                   size="big"
                   value={big}
                   onValueChange={setBig}
-                  className="w-full"
+                  className="studio-fill"
                 />
               </DemoRow>
             </div>
-            <div className="flex flex-col items-center gap-3">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Vertical
-              </span>
-              <div className="flex h-32 items-center">
+            <div className="studio-slider-vertical">
+              <span className="studio-kicker">Vertical</span>
+              <div className="studio-slider-vertical__track">
                 <Slider
                   aria-label="Vertical value"
                   orientation="vertical"
@@ -118,9 +110,7 @@ export function FormControlsSection() {
                   style={{ height: 112 }}
                 />
               </div>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {vertical[0]}
-              </span>
+              <span className="studio-mono">{vertical[0]}</span>
             </div>
           </div>
         </ShowcaseCard>
@@ -130,31 +120,28 @@ export function FormControlsSection() {
           description="Check, mixed, round and large states."
           tag="Stateful"
         >
-          <div className="grid w-full grid-cols-2 gap-x-5 gap-y-4 text-[13px]">
-            <div className="flex items-center gap-2.5">
+          <div className="studio-choice-grid">
+            <div className="studio-choice">
               <Checkbox id={`${id}-cb-default`} defaultChecked />
               <Label htmlFor={`${id}-cb-default`}>Checked</Label>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="studio-choice">
               <Checkbox id={`${id}-cb-empty`} />
               <Label htmlFor={`${id}-cb-empty`}>Unchecked</Label>
             </div>
-            <div className="flex items-center gap-2.5">
-              <Checkbox
-                id={`${id}-cb-mixed`}
-                defaultChecked="indeterminate"
-              />
+            <div className="studio-choice">
+              <Checkbox id={`${id}-cb-mixed`} defaultChecked="indeterminate" />
               <Label htmlFor={`${id}-cb-mixed`}>Mixed</Label>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="studio-choice">
               <Checkbox id={`${id}-cb-round`} round defaultChecked />
               <Label htmlFor={`${id}-cb-round`}>Round</Label>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="studio-choice">
               <Checkbox id={`${id}-cb-huge`} size="huge" defaultChecked />
               <Label htmlFor={`${id}-cb-huge`}>Huge</Label>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="studio-choice">
               <Checkbox id={`${id}-cb-disabled`} disabled defaultChecked />
               <Label htmlFor={`${id}-cb-disabled`}>Disabled</Label>
             </div>
@@ -166,8 +153,8 @@ export function FormControlsSection() {
           description="A single on/off decision, at two sizes."
           tag="Stateful"
         >
-          <div className="flex w-full flex-col gap-4 text-[13px]">
-            <div className="flex items-center justify-between gap-4">
+          <div className="studio-switch-list">
+            <div className="studio-switch-row">
               <Label htmlFor={`${id}-sw-auto`}>Auto save</Label>
               <Switch
                 id={`${id}-sw-auto`}
@@ -175,11 +162,11 @@ export function FormControlsSection() {
                 onCheckedChange={setAutoSave}
               />
             </div>
-            <div className="flex items-center justify-between gap-4">
+            <div className="studio-switch-row">
               <Label htmlFor={`${id}-sw-small`}>Small</Label>
               <Switch id={`${id}-sw-small`} size="small" defaultChecked />
             </div>
-            <div className="flex items-center justify-between gap-4">
+            <div className="studio-switch-row">
               <Label htmlFor={`${id}-sw-disabled`}>Disabled</Label>
               <Switch id={`${id}-sw-disabled`} defaultChecked disabled />
             </div>
@@ -191,15 +178,13 @@ export function FormControlsSection() {
           description="Standard rows and selectable cards."
           tag="Stateful"
         >
-          <div className="flex w-full flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Standard
-              </span>
+          <div className="studio-stack studio-stack--loose studio-fill">
+            <div className="studio-field">
+              <span className="studio-kicker">Standard</span>
               <RadioGroup
                 defaultValue="pro"
                 direction="vertical"
-                className="w-full"
+                className="studio-fill"
               >
                 <RadioInput
                   value="free"
@@ -215,10 +200,8 @@ export function FormControlsSection() {
                 />
               </RadioGroup>
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Card
-              </span>
+            <div className="studio-field">
+              <span className="studio-kicker">Card</span>
               <RadioGroup defaultValue="yearly" direction="vertical">
                 <RadioInput
                   value="monthly"
@@ -244,7 +227,7 @@ export function FormControlsSection() {
           description="A tactile segmented control with drag support."
           tag="Interactive"
         >
-          <div className="flex w-full flex-col items-center gap-5">
+          <div className="studio-actions-demo">
             <SegmentatorGroup value={view} onValueChange={setView}>
               <SegmentatorItem
                 value="overview"
@@ -271,9 +254,9 @@ export function FormControlsSection() {
           title="Input, group & textarea"
           description="Text entry with slots and shared focus rings."
           tag="UI SDK"
-          className="lg:col-span-2"
+          span="full"
         >
-          <div className="grid w-full gap-5 sm:grid-cols-2">
+          <div className="studio-input-grid">
             <FormField
               label="Email"
               htmlFor={`${id}-email`}
@@ -295,11 +278,11 @@ export function FormControlsSection() {
                   id={`${id}-amount`}
                   type="number"
                   placeholder="0.00"
-                  className="flex-1"
+                  className="studio-input-grow"
                 />
               </InputGroup>
             </FormField>
-            <div className="sm:col-span-2">
+            <div className="studio-input-grid__wide">
               <FormField
                 label="Bio"
                 htmlFor={`${id}-bio`}
@@ -320,10 +303,10 @@ export function FormControlsSection() {
           title="Form validation"
           description="FormField + react-hook-form + zod, wired to Spiral inputs."
           tag="Zod"
-          className="lg:col-span-2"
+          span="full"
           align="start"
         >
-          <div className="w-full max-w-sm">
+          <div className="studio-form-demo-shell">
             <FormValidationDemo />
           </div>
         </ShowcaseCard>

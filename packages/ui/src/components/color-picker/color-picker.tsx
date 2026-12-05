@@ -17,6 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import { spiralDebugId } from "../../lib/spiral-debug";
+import { usePopupFocusReturn } from "../../lib/use-popup-focus-return";
 import { cn } from "../../lib/utils";
 import {
   ThemeOverlayContainerProvider,
@@ -94,6 +95,11 @@ export function ColorPicker({
     backdrop: null,
   });
   const dismissHandlers = useRef<ColorPickerDismissHandlers>({});
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const getTrigger = useCallback(() => triggerRef.current, []);
+  const { handleOpenChange: handlePopupFocusReturn } = usePopupFocusReturn({
+    getTrigger,
+  });
 
   const handleOpenChange = (
     next: boolean,
@@ -128,6 +134,7 @@ export function ColorPicker({
     if (controlledOpen === undefined) {
       setUncontrolledOpen(next);
     }
+    handlePopupFocusReturn(next, details);
     onOpenChange?.(next);
     // Flip the imperative exit state before @ui-sdk/core measures the
     // animation. Controlled exits are committed by React first.
@@ -151,6 +158,7 @@ export function ColorPicker({
     presets,
     onPresetsChange,
     maxPresets,
+    triggerRef,
   };
 
   return (
@@ -224,12 +232,23 @@ export const ColorPickerTrigger = forwardRef<
   ) => {
     const locale = useLocaleMessages("ColorPicker");
     const resolvedPlaceholder = placeholder ?? locale.placeholder;
-    const { value, open, disabled } = useColorPickerContext();
+    const { value, open, disabled, triggerRef } = useColorPickerContext();
+    const setRefs = useCallback(
+      (node: HTMLButtonElement | null) => {
+        if (triggerRef) triggerRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref, triggerRef]
+    );
 
     return (
       <PopoverTrigger asChild>
         <button
-          ref={ref}
+          ref={setRefs}
           type="button"
           className={cn(
             "aviala-color-picker-trigger aviala-focus-ring",
@@ -397,6 +416,7 @@ export const ColorPickerContent = forwardRef<
         arrowPadding={arrowPadding}
         container={overlayContainer}
         className={cn("aviala-color-picker-content", className)}
+        finalFocus="none"
         style={contentStyle}
         render={(
           elementProps: Record<string, any>,

@@ -7,54 +7,43 @@ export type ShowcaseCardProps = {
   /** Small meta pill in the top-right of the card head. */
   tag?: string;
   children: ReactNode;
-  className?: string;
-  stageClassName?: string;
+  /** Column span in the surrounding Studio grid. */
+  span?: "full" | 2 | 3 | 4;
+  /** Extra stage height for denser demos. */
+  tall?: boolean;
   align?: "center" | "start";
 };
 
 /**
  * Studio card: a compact meta bar over a dot-grid stage. The stage is the
- * interactive canvas — demos should render here with generous breathing room.
+ * interactive canvas — demos render here with generous breathing room.
  */
 export function ShowcaseCard({
   title,
   description,
   tag,
   children,
-  className,
-  stageClassName,
+  span,
+  tall = false,
   align = "center",
 }: ShowcaseCardProps) {
   return (
-    <section
-      className={cn(
-        "flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm",
-        className
-      )}
-    >
-      <header className="flex items-start justify-between gap-3 border-b border-border/70 px-4 py-3">
-        <div className="min-w-0">
-          <h3 className="text-[13px] font-medium tracking-tight text-foreground">
-            {title}
-          </h3>
+    <section className="studio-card" data-span={span}>
+      <header className="studio-card__head">
+        <div className="studio-card__heading">
+          <h3 className="studio-card__title">{title}</h3>
           {description ? (
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {description}
-            </p>
+            <p className="studio-card__desc">{description}</p>
           ) : null}
         </div>
-        {tag ? (
-          <span className="mt-0.5 shrink-0 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-            {tag}
-          </span>
-        ) : null}
+        {tag ? <span className="studio-card__tag">{tag}</span> : null}
       </header>
       <div
         className={cn(
-          "studio-stage flex min-h-28 flex-1 justify-center p-6",
-          align === "start" ? "items-start" : "items-center",
-          stageClassName
+          "studio-card__stage studio-stage",
+          tall && "studio-card__stage--tall"
         )}
+        data-align={align}
       >
         {children}
       </div>

@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, type MutableRefObject } from "react";
 import type { ColorFormat, HSVA } from "./color-utils";
 import type { ColorPickerChangeMeta } from "./use-color-picker-state";
 
@@ -14,6 +14,8 @@ export type ColorPickerContextValue = {
   presets?: string[];
   onPresetsChange?: (presets: string[]) => void;
   maxPresets: number;
+  /** The trigger element, used to restore focus when the popover closes. */
+  triggerRef?: MutableRefObject<HTMLElement | null>;
 };
 
 export const ColorPickerContext = createContext<ColorPickerContextValue | null>(

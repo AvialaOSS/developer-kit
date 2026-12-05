@@ -29,7 +29,7 @@ export function FormValidationDemo() {
           alert(`Submitted:\n${JSON.stringify(values, null, 2)}`);
         })}
       >
-        <Stack gap="content" className="max-w-sm">
+        <Stack gap="content" className="studio-form">
           <FormField
             control={form.control}
             name="username"

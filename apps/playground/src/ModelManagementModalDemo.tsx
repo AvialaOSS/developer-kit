@@ -87,7 +87,7 @@ function ModelTaskRow({
   onValueChange: (value: string[], selectedOptions?: CascaderOption[]) => void;
 }) {
   return (
-    <Card className="w-full border border-border">
+    <Card className="studio-model-row">
       <CardHead
         slotType="select"
         icon={false}
@@ -95,7 +95,7 @@ function ModelTaskRow({
         description={description}
         select={
           <CascaderField
-            className="w-[200px]"
+            className="studio-model-select"
             options={MODEL_OPTIONS}
             value={value}
             onValueChange={onValueChange}
@@ -129,17 +129,17 @@ export function ModelManagementModalDemo() {
 
       <ModalContent
         size="large"
-        className="[--modal-content-width-large:760px]"
+        className="studio-model-modal"
         aria-describedby={undefined}
       >
         {/* Custom shell: sidebar + content (no full-width ModalHeader — matches product layout) */}
-        <div className="flex min-h-[440px] flex-1 overflow-hidden rounded-[inherit]">
-          <aside className="flex w-[168px] shrink-0 flex-col gap-[var(--gap-content-space,10px)] border-r border-border bg-muted/50 p-[var(--padding-default,8px)]">
-              <Navigation
-                direction="vertical"
-                background="none"
-                className="w-full"
-              >
+        <div className="studio-model-shell">
+          <aside className="studio-model-sidebar">
+            <Navigation
+              direction="vertical"
+              background="none"
+              className="studio-model-nav"
+            >
                 <NavigationBrand>
                   <NavigationBrandTitle
                     href="#"
@@ -167,10 +167,10 @@ export function ModelManagementModalDemo() {
               </Navigation>
             </aside>
 
-            <div className="flex min-w-0 flex-1 flex-col bg-card">
-              <div className="flex items-start gap-[var(--gap-content-space,10px)] px-[var(--padding-big,14px)] pt-[var(--padding-big,14px)] pb-[var(--padding-default,8px)]">
-                <div className="min-w-0 flex-1">
-                  <ModalTitle className="sr-only">模型管理</ModalTitle>
+            <div className="studio-model-main">
+              <div className="studio-model-header">
+                <div className="studio-model-header__copy">
+                  <ModalTitle className="studio-sr-only">模型管理</ModalTitle>
                   <Typeface
                     content="textTitle"
                     primary="模型"
@@ -181,7 +181,7 @@ export function ModelManagementModalDemo() {
                           href="#"
                           level="caption"
                           mode="noBackground"
-                          className="ml-1 inline align-baseline"
+                          className="studio-inline-link"
                           onClick={(event) => event.preventDefault()}
                         >
                           帮助文档
@@ -196,13 +196,13 @@ export function ModelManagementModalDemo() {
                     mode="noBackgroundCustom"
                     iconOnly
                     aria-label="关闭"
-                    className="aviala-modal__close shrink-0"
+                    className="aviala-modal__close studio-model-close"
                     leftIcon={<SymbolWrong aria-hidden />}
                   />
                 </ModalClose>
               </div>
 
-              <div className="flex min-h-0 flex-1 flex-col gap-[var(--gap-component-space,8px)] overflow-auto px-[var(--padding-big,14px)] pb-[var(--padding-big,14px)]">
+              <div className="studio-model-body">
                 {navId === "models" ? (
                   TASK_ROWS.map((row) => (
                     <ModelTaskRow
@@ -214,10 +214,7 @@ export function ModelManagementModalDemo() {
                     />
                   ))
                 ) : (
-                  <Stack
-                    gap="content"
-                    className="rounded-[var(--border-radius-big,12px)] border border-border p-[var(--padding-big,14px)]"
-                  >
+                  <Stack gap="content" className="studio-model-placeholder">
                     <Typography level="subtitle">
                       {NAV_ITEMS.find((item) => item.id === navId)?.label}
                     </Typography>

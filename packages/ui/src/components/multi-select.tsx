@@ -19,10 +19,16 @@ import { useOverlayPortalContainer } from "../overlay/overlay-container";
 import { useResolvedControlError } from "./form-field-context";
 import { cn } from "../lib/utils";
 import { resolveRovingIndex, resolveRovingMove } from "../lib/roving-focus";
+import { usePopupFocusReturn } from "../lib/use-popup-focus-return";
 import { useLocaleMessages } from "../locale";
 import { Tag } from "./tag";
 import { Typography } from "./typography";
-import { Popover, PopoverAnchor, PopoverTrigger } from "./popover";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverTrigger,
+  type PopoverChangeDetails,
+} from "./popover";
 import { OverlayStateContext } from "./overlay-state";
 import type { SelectSize } from "./select";
 
@@ -81,6 +87,17 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
         options.findIndex((item) => item.value === option.value) === index
     );
     const trigger = useRef<HTMLButtonElement>(null);
+    const getTrigger = useCallback(() => trigger.current, []);
+    const { handleOpenChange: handlePopupFocusReturn } = usePopupFocusReturn({
+      getTrigger,
+    });
+    const handleOpenChange = useCallback(
+      (nextOpen: boolean, details?: PopoverChangeDetails) => {
+        setOpen(nextOpen && !disabled);
+        handlePopupFocusReturn(nextOpen, details);
+      },
+      [disabled, handlePopupFocusReturn]
+    );
     const anchorRef = useRef<HTMLDivElement>(null);
     const panel = useRef<HTMLDivElement>(null);
     const search = useRef({ text: "", time: 0 });
@@ -174,7 +191,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       return () => cancelAnimationFrame(frame);
     }, [disabled, open]);
     return (
-      <Popover open={open && !disabled} onOpenChange={setOpen}>
+      <Popover open={open && !disabled} onOpenChange={handleOpenChange}>
         <PopoverAnchor asChild>
           <div
             {...props}
@@ -198,7 +215,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                 !(event.target as HTMLElement).closest("button")
               ) {
                 trigger.current?.focus();
-                setOpen(true);
+                handleOpenChange(true);
               }
             }}
             onKeyDown={(event) => {
@@ -212,7 +229,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 event.preventDefault();
                 entryEdge.current = event.key === "ArrowUp" ? "last" : "first";
-                setOpen(true);
+                handleOpenChange(true);
               }
               if (event.key === "Backspace" && !open) {
                 const last = selected
@@ -300,6 +317,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
           container={container}
           style={contentStyle}
           initialFocus="none"
+          finalFocus="none"
           render={(
             elementProps: Record<string, any>,
             state: PopoverContentState

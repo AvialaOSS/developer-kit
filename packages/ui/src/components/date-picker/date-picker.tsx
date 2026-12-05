@@ -26,6 +26,7 @@ import {
 } from "react";
 import { cn } from "../../lib/utils";
 import { useCloseSuppression } from "../../lib/use-close-suppression";
+import { usePopupFocusReturn } from "../../lib/use-popup-focus-return";
 import { useOverlayPortalContainer } from "../../overlay/overlay-container";
 import {
   Popover,
@@ -261,6 +262,28 @@ export function DatePicker(props: DatePickerProps) {
   const [focusedDay, setFocusedDay] = useState<Date | null>(null);
 
   const { shouldCommitOpenChange } = useCloseSuppression({ open, disabled });
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const restoreFocusRef = useRef(false);
+  const getTrigger = useCallback(() => triggerRef.current, []);
+  const markRestoreFocus = useCallback((target: HTMLElement) => {
+    if (typeof document === "undefined") return;
+    // An already-focused input fires no `onFocus`, so there is nothing to
+    // suppress — and leaving the flag set would swallow the next real focus.
+    if (document.activeElement === target) return;
+    restoreFocusRef.current = true;
+    // `focus()` runs right after this callback and the input consumes the flag
+    // in its `onFocus`. Clear it on the next task so a failed focus cannot
+    // swallow a later user focus.
+    window.setTimeout(() => {
+      restoreFocusRef.current = false;
+    }, 0);
+  }, []);
+  // Closing must not hand focus back to the editable input on an outside
+  // press: its `onFocus` would reopen the popover and keep the ring painted.
+  const { handleOpenChange: handlePopupFocusReturn } = usePopupFocusReturn({
+    getTrigger,
+    beforeRestore: markRestoreFocus,
+  });
 
   useEffect(() => {
     if (!open) {
@@ -288,9 +311,15 @@ export function DatePicker(props: DatePickerProps) {
       if (!isOpenControlled) {
         setInternalOpen(nextOpen);
       }
+      handlePopupFocusReturn(nextOpen, details);
       onOpenChange?.(nextOpen);
     },
-    [isOpenControlled, onOpenChange, shouldCommitOpenChange]
+    [
+      handlePopupFocusReturn,
+      isOpenControlled,
+      onOpenChange,
+      shouldCommitOpenChange,
+    ]
   );
 
   const commitSingle = useCallback(
@@ -501,6 +530,8 @@ export function DatePicker(props: DatePickerProps) {
       setActivePanel,
       timeValue,
       setTimeValue,
+      triggerRef,
+      restoreFocusRef,
     }),
     [
       activePanel,
@@ -622,6 +653,8 @@ export const DatePickerTrigger = forwardRef<
       enableTime,
       timeValue,
       commitTypedValue,
+      triggerRef,
+      restoreFocusRef,
     } = useDatePickerContext();
     const size = sizeProp ?? sizeContext;
     const disabled = disabledProp ?? disabledContext;
@@ -635,13 +668,22 @@ export const DatePickerTrigger = forwardRef<
     const setInputRefs = useCallback(
       (node: HTMLInputElement | null) => {
         inputRef.current = node;
+        triggerRef.current = node;
         if (typeof ref === "function") {
           ref(node);
         } else if (ref) {
           ref.current = node;
         }
       },
-      [ref]
+      [ref, triggerRef]
+    );
+
+    /** Non-editable triggers open from a button, which is its own anchor. */
+    const setTriggerRef = useCallback(
+      (node: HTMLButtonElement | null) => {
+        triggerRef.current = node;
+      },
+      [triggerRef]
     );
 
     const formatted =
@@ -689,6 +731,7 @@ export const DatePickerTrigger = forwardRef<
       return (
         <PopoverTrigger asChild>
           <button
+            ref={setTriggerRef}
             type="button"
             className={cn(
               "aviala-datepicker-trigger aviala-focus-ring",
@@ -766,6 +809,13 @@ export const DatePickerTrigger = forwardRef<
               spellCheck={false}
               onChange={(event) => setDraft(event.target.value)}
               onFocus={(event) => {
+                // Focus restored by the popover close must not reopen it.
+                if (restoreFocusRef.current) {
+                  restoreFocusRef.current = false;
+                  editingRef.current = false;
+                  onFocus?.(event);
+                  return;
+                }
                 editingRef.current = true;
                 openPicker();
                 onFocus?.(event);
@@ -791,6 +841,7 @@ export const DatePickerTrigger = forwardRef<
                   commitDraft();
                 }
                 if (event.key === "Escape") {
+                  editingRef.current = false;
                   setDraft(formattedText ?? "");
                   setOpen(false);
                 }
@@ -930,6 +981,7 @@ export const DatePickerContent = forwardRef<
         arrowPadding={arrowPadding}
         anchor={anchor ?? undefined}
         container={portalled ? overlayContainer : undefined}
+        finalFocus="none"
         style={contentStyle}
         render={(
           elementProps: Record<string, any>,

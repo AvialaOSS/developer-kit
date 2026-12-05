@@ -25,6 +25,7 @@ import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
   type KeyboardEvent,
+  type MutableRefObject,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -41,6 +42,7 @@ import { renderSlotIcon } from "../lib/render-slot-icon";
 import { focusRovingSibling, resolveRovingMove } from "../lib/roving-focus";
 import { cn } from "../lib/utils";
 import { useCloseSuppression } from "../lib/use-close-suppression";
+import { usePopupFocusReturn } from "../lib/use-popup-focus-return";
 import { useOverlayPortalContainer } from "../overlay/overlay-container";
 import { Popover, PopoverTrigger, type PopoverChangeDetails } from "./popover";
 import { OverlayStateContext } from "./overlay-state";
@@ -85,6 +87,8 @@ type CascaderContextValue = {
   getOptionsAtPath: (path: string[]) => CascaderOption[];
   isPathSelected: (path: string[]) => boolean;
   isPathExpanded: (path: string[]) => boolean;
+  /** The trigger element, used to restore focus when the popover closes. */
+  triggerRef: MutableRefObject<HTMLElement | null>;
 };
 
 const CascaderContext = createContext<CascaderContextValue | null>(null);
@@ -405,6 +409,11 @@ export function Cascader({
   const wasOpenRef = useRef(open);
 
   const { shouldCommitOpenChange } = useCloseSuppression({ open, disabled });
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const getTrigger = useCallback(() => triggerRef.current, []);
+  const { handleOpenChange: handlePopupFocusReturn } = usePopupFocusReturn({
+    getTrigger,
+  });
 
   // Only seed expansion when the panel opens. While open, `selectPath` /
   // `expandTo` own `activePath` — re-syncing on every `selectedPath` change
@@ -437,9 +446,15 @@ export function Cascader({
       if (!isOpenControlled) {
         setInternalOpen(nextOpen);
       }
+      handlePopupFocusReturn(nextOpen, details);
       onOpenChange?.(nextOpen);
     },
-    [isOpenControlled, onOpenChange, shouldCommitOpenChange]
+    [
+      handlePopupFocusReturn,
+      isOpenControlled,
+      onOpenChange,
+      shouldCommitOpenChange,
+    ]
   );
 
   const commitValue = useCallback(
@@ -506,6 +521,7 @@ export function Cascader({
           path.every((segment, index) => segment === expandedPrefix[index])
         );
       },
+      triggerRef,
     }),
     [
       activePath,
@@ -517,6 +533,7 @@ export function Cascader({
       selectPath,
       selectedPath,
       size,
+      triggerRef,
     ]
   );
 
@@ -580,10 +597,23 @@ export const CascaderTrigger = forwardRef<
       size: sizeContext,
       selectedPath,
       getOptionAtPath,
+      triggerRef,
     } = useCascaderContext();
     const size = sizeProp ?? sizeContext;
     const disabled = disabledProp ?? disabledContext;
     const resolvedError = useResolvedControlError(error);
+
+    const setRefs = useCallback(
+      (node: HTMLButtonElement | null) => {
+        triggerRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref, triggerRef]
+    );
 
     const labels = selectedPath
       .map(
@@ -607,7 +637,7 @@ export const CascaderTrigger = forwardRef<
     return (
       <PopoverTrigger asChild>
         <button
-          ref={ref}
+          ref={setRefs}
           type="button"
           className={cn("aviala-cascader-trigger aviala-focus-ring", className)}
           data-size={size}
@@ -768,6 +798,7 @@ export const CascaderContent = forwardRef<HTMLDivElement, CascaderContentProps>(
         collisionPadding={collisionPadding}
         arrowPadding={arrowPadding}
         container={portalled ? overlayContainer : undefined}
+        finalFocus="none"
         style={contentStyle}
         render={(
           elementProps: Record<string, any>,

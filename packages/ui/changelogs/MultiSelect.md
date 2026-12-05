@@ -1,5 +1,11 @@
 # MultiSelect
 
+## [Unreleased]
+
+### Fixed
+
+- 点击浮层外部时焦点留在用户点击的位置，不再被拉回触发器。
+
 ## 3.1.0
 
 ### Added

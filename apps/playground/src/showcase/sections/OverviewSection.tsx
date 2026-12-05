@@ -60,22 +60,22 @@ export function OverviewSection() {
 
   return (
     <div>
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-card">
-        <div aria-hidden className="studio-stage absolute inset-0 opacity-60" />
-        <div className="relative flex flex-col gap-8 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-2.5 py-1 text-[11px] text-muted-foreground backdrop-blur-sm">
-              <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+      <section className="studio-hero">
+        <div aria-hidden className="studio-stage studio-hero__wash" />
+        <div className="studio-hero__body">
+          <div className="studio-hero__copy">
+            <div className="studio-hero__badge">
+              <span aria-hidden className="studio-hero__badge-dot" />
               Spiral v4 Studio
             </div>
-            <h1 className="mt-4 max-w-xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="studio-hero__title">
               A quieter way to ship interfaces.
             </h1>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            <p className="studio-hero__desc">
               Every Spiral component on the UI SDK core — themed by the real
               Aviala token system, crisp in light and dark, and ready to test.
             </p>
-            <div className="mt-5 flex flex-wrap gap-1.5 text-[10px] text-muted-foreground">
+            <div className="studio-hero__chips">
               {[
                 "28 demos",
                 "6 categories",
@@ -83,26 +83,23 @@ export function OverviewSection() {
                 "Default · Mobile",
                 "UI SDK core",
               ].map((chip) => (
-                <span
-                  key={chip}
-                  className="rounded-full border border-border bg-background/60 px-2.5 py-1 backdrop-blur-sm"
-                >
+                <span key={chip} className="studio-chip">
                   {chip}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="shrink-0">
-            <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="studio-hero__palette">
+            <p className="studio-kicker studio-hero__palette-label">
               Live token palette
             </p>
-            <div className="flex items-center gap-1 rounded-xl border border-border bg-background/70 p-2 backdrop-blur-sm sm:gap-1.5">
+            <div className="studio-palette">
               {HERO_TOKENS.map((token) => (
                 <span
                   key={token}
                   title={token}
-                  className="h-14 w-5 rounded-md border border-border/60 sm:h-16 sm:w-6"
+                  className="studio-palette__swatch"
                   style={{ background: `var(${token})` }}
                 />
               ))}
@@ -111,16 +108,16 @@ export function OverviewSection() {
         </div>
       </section>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-6">
+      <div className="studio-grid--overview">
         <ShowcaseCard
           title="Button"
           description="The primary action surface, in every weight."
           tag="UI SDK"
-          className="md:col-span-4"
-          stageClassName="min-h-[176px]"
+          span={4}
+          tall
         >
-          <div className="flex w-full flex-col items-start gap-4">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="studio-stack studio-fill">
+            <div className="studio-row">
               <Button mode="primary">Create project</Button>
               <Button mode="second">Duplicate</Button>
               <Button mode="default">Preview</Button>
@@ -131,7 +128,7 @@ export function OverviewSection() {
                 leftIcon={<SymbolAdd width={14} height={14} aria-hidden />}
               />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="studio-row">
               <Button
                 mode="noBackground"
                 size="small"
@@ -153,19 +150,17 @@ export function OverviewSection() {
           title="Slider"
           description="Hover a thumb for the value tooltip."
           tag="Interactive"
-          className="md:col-span-2"
+          span={2}
         >
-          <div className="w-full">
-            <div className="mb-4 flex items-center justify-between">
+          <div className="studio-slider-card">
+            <div className="studio-volume-head">
               <GeneralVolumeMiddle
                 width={16}
                 height={16}
                 aria-hidden
-                className="text-muted-foreground"
+                className="studio-muted"
               />
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {volume[0]}%
-              </span>
+              <span className="studio-slider-value">{volume[0]}%</span>
             </div>
             <Slider
               aria-label="Volume"
@@ -173,7 +168,7 @@ export function OverviewSection() {
               onValueChange={setVolume}
               showValueTooltip
               formatValueTooltip={(value) => `${value}%`}
-              className="w-full"
+              className="studio-fill"
             />
           </div>
         </ShowcaseCard>
@@ -182,10 +177,10 @@ export function OverviewSection() {
           title="Switch & Checkbox"
           description="Quiet toggles with clear state."
           tag="Stateful"
-          className="md:col-span-2"
+          span={2}
         >
-          <div className="flex w-full flex-col gap-3">
-            <div className="flex items-center justify-between gap-4 text-[13px]">
+          <div className="studio-switch-list">
+            <div className="studio-switch-row">
               <span>Live preview</span>
               <Switch
                 checked={livePreview}
@@ -193,7 +188,7 @@ export function OverviewSection() {
                 aria-label="Live preview"
               />
             </div>
-            <div className="flex items-center justify-between gap-4 text-[13px]">
+            <div className="studio-switch-row">
               <span>Sync theme</span>
               <Checkbox
                 checked={syncTheme}
@@ -208,10 +203,10 @@ export function OverviewSection() {
           title="Select"
           description="Grouped options in a focused panel."
           tag="UI SDK"
-          className="md:col-span-2"
+          span={2}
         >
           <Select defaultValue="design">
-            <SelectTrigger placeholder="Team" className="w-44" />
+            <SelectTrigger placeholder="Team" className="studio-select-trigger" />
             <SelectContent>
               <SelectItemGroup label="Product">
                 <SelectItem value="design">Design</SelectItem>
@@ -226,9 +221,9 @@ export function OverviewSection() {
           title="Tooltip"
           description="Short, inverted hints on any control."
           tag="Overlay"
-          className="md:col-span-2"
+          span={2}
         >
-          <div className="flex items-center gap-2">
+          <div className="studio-row">
             {TOOL_ACTIONS.map((action) => (
               <Tooltip key={action.label}>
                 <TooltipTrigger asChild>
@@ -249,14 +244,12 @@ export function OverviewSection() {
           title="Date picker"
           description="Calendar and time in one keyboard-friendly field."
           tag="Picker"
-          className="md:col-span-4"
+          span={4}
         >
-          <div className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                Launch date
-              </span>
-              <span className="text-sm text-foreground">
+          <div className="studio-launch studio-fill">
+            <div className="studio-stack studio-stack--tight">
+              <span className="studio-kicker">Launch date</span>
+              <span className="studio-launch__value">
                 {date
                   ? date.toLocaleDateString("en-US", {
                       month: "long",
@@ -270,7 +263,7 @@ export function OverviewSection() {
               mode="single"
               value={date}
               onValueChange={setDate}
-              className="w-full sm:w-64"
+              className="studio-launch__picker"
               leftIcon={<TimeAndDateDate width={14} height={14} aria-hidden />}
             />
           </div>
@@ -280,16 +273,14 @@ export function OverviewSection() {
           title="Color picker"
           description="Pick from a panel bound to the theme."
           tag="Picker"
-          className="md:col-span-2"
+          span={2}
         >
-          <div className="flex flex-col items-center gap-3">
+          <div className="studio-color-demo studio-color-demo--centered">
             <ColorPicker value={accent} onChange={setAccent}>
-              <ColorPickerTrigger className="w-44" />
+              <ColorPickerTrigger className="studio-color-trigger" />
               <ColorPickerContent />
             </ColorPicker>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              {accent}
-            </span>
+            <span className="studio-color-value">{accent}</span>
           </div>
         </ShowcaseCard>
       </div>

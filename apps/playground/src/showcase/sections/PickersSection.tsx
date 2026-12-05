@@ -69,24 +69,22 @@ export function PickersSection() {
         meta="6 showcases"
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="studio-grid">
         <ShowcaseCard
           title="Select"
           description="Grouped options, nested menus and people rows."
           tag="UI SDK"
-          className="lg:col-span-2"
+          span="full"
           align="start"
         >
-          <div className="grid w-full gap-5 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Grouped + submenu
-              </span>
+          <div className="studio-picker-grid">
+            <div className="studio-field">
+              <span className="studio-kicker">Grouped + submenu</span>
               <Select defaultValue="us">
                 <SelectTrigger
                   placeholder="Country"
                   leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
-                  className="w-full"
+                  className="studio-fill"
                 />
                 <SelectContent>
                   <SelectItemGroup label="Regions" showDivider>
@@ -111,12 +109,10 @@ export function PickersSection() {
               </Select>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                People
-              </span>
+            <div className="studio-field">
+              <span className="studio-kicker">People</span>
               <Select defaultValue="alex">
-                <SelectTrigger placeholder="Assign to" className="w-full" />
+                <SelectTrigger placeholder="Assign to" className="studio-fill" />
                 <SelectContent>
                   <SelectItemGroup>
                     <SelectItemPeople
@@ -153,16 +149,16 @@ export function PickersSection() {
           tag="Interactive"
           align="start"
         >
-          <div className="flex w-full flex-col gap-3">
+          <div className="studio-picker-stack">
             <MultiSelect
               options={TEAM_OPTIONS}
               value={teams}
               onValueChange={setTeams}
               placeholder="Select teams"
               aria-label="Teams"
-              className="w-full"
+              className="studio-fill"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="studio-note">
               {teams.length} selected · use Backspace to remove the last tag
             </p>
           </div>
@@ -174,11 +170,9 @@ export function PickersSection() {
           tag="UI SDK"
           align="start"
         >
-          <div className="flex w-full flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Region
-              </span>
+          <div className="studio-picker-stack">
+            <div className="studio-field">
+              <span className="studio-kicker">Region</span>
               <CascaderField
                 options={regionCascaderOptions}
                 defaultValue={["cn", "gd", "sz", "ns"]}
@@ -186,18 +180,16 @@ export function PickersSection() {
                 leftIcon={
                   <GeneralSetting width={14} height={14} aria-hidden />
                 }
-                className="w-full"
+                className="studio-fill"
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Category
-              </span>
+            <div className="studio-field">
+              <span className="studio-kicker">Category</span>
               <CascaderField
                 options={categoryCascaderOptions}
                 defaultValue={["digital", "phones", "flagship"]}
                 placeholder="Select category"
-                className="w-full"
+                className="studio-fill"
               />
             </div>
           </div>
@@ -207,37 +199,31 @@ export function PickersSection() {
           title="Date picker"
           description="Single, range and date-time, with typed input."
           tag="Picker"
-          className="lg:col-span-2"
+          span="full"
           align="start"
         >
-          <div className="grid w-full gap-5 sm:grid-cols-3">
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Single
-              </span>
+          <div className="studio-picker-grid">
+            <div className="studio-field">
+              <span className="studio-kicker">Single</span>
               <DatePickerField
                 mode="single"
                 value={date}
                 onValueChange={setDate}
                 leftIcon={<TimeAndDateDate width={14} height={14} aria-hidden />}
-                className="w-full"
+                className="studio-fill"
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Range
-              </span>
+            <div className="studio-field">
+              <span className="studio-kicker">Range</span>
               <DatePickerField
                 mode="range"
                 value={range}
                 onValueChange={setRange}
-                className="w-full"
+                className="studio-fill"
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Date + time
-              </span>
+            <div className="studio-field">
+              <span className="studio-kicker">Date + time</span>
               <DatePickerField
                 mode="single"
                 enableTime
@@ -246,7 +232,7 @@ export function PickersSection() {
                 leftIcon={
                   <TimeAndDateClock width={14} height={14} aria-hidden />
                 }
-                className="w-full"
+                className="studio-fill"
               />
             </div>
           </div>
@@ -258,29 +244,25 @@ export function PickersSection() {
           tag="Picker"
           align="start"
         >
-          <div className="flex w-full flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Hours & minutes
-              </span>
+          <div className="studio-picker-stack">
+            <div className="studio-field">
+              <span className="studio-kicker">Hours & minutes</span>
               <TimePickerField
                 value={time}
                 onValueChange={setTime}
                 leftIcon={
                   <TimeAndDateClock width={14} height={14} aria-hidden />
                 }
-                className="w-40"
+                className="studio-time-trigger-sm"
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                With seconds
-              </span>
+            <div className="studio-field">
+              <span className="studio-kicker">With seconds</span>
               <TimePickerField
                 showSeconds
                 value={timeWithSeconds}
                 onValueChange={setTimeWithSeconds}
-                className="w-44"
+                className="studio-time-trigger-md"
               />
             </div>
           </div>
@@ -292,14 +274,12 @@ export function PickersSection() {
           tag="Picker"
           align="start"
         >
-          <div className="flex w-full flex-col items-start gap-3">
+          <div className="studio-color-demo">
             <ColorPicker value={accent} onChange={setAccent}>
-              <ColorPickerTrigger className="w-full max-w-xs" />
+              <ColorPickerTrigger className="studio-color-trigger--fluid" />
               <ColorPickerContent />
             </ColorPicker>
-            <p className="font-mono text-[11px] text-muted-foreground">
-              {accent}
-            </p>
+            <p className="studio-color-value">{accent}</p>
           </div>
         </ShowcaseCard>
       </div>
