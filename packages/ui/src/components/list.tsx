@@ -23,6 +23,7 @@ import { Switch, type SwitchProps } from "./switch";
 import { Typeface } from "./typeface";
 import { typographyVariants } from "./typography";
 import { cn } from "../lib/utils";
+import { focusRovingSibling, resolveRovingMove } from "../lib/roving-focus";
 import { useLocaleMessages } from "../locale";
 
 /** Figma List item `Type` variant (738:148304, 647:87555) */
@@ -73,9 +74,33 @@ export type ListGroupProps = HTMLAttributes<HTMLDivElement> & {
 
 /** Figma List card container — rounded white surface for items */
 export const ListGroup = forwardRef<HTMLDivElement, ListGroupProps>(
-  ({ className, children, appearance, ...props }, ref) => {
+  ({ className, children, appearance, onKeyDown, ...props }, ref) => {
     const inheritedAppearance = useContext(ListAppearanceContext);
     const resolvedAppearance = appearance ?? inheritedAppearance;
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const move = resolveRovingMove(event.key, "vertical");
+      if (!move) return;
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        !target.classList.contains("aviala-list-item")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      focusRovingSibling(
+        event.currentTarget,
+        target,
+        move,
+        '.aviala-list-item[data-interactive="true"]',
+        { loop: false }
+      );
+    };
+
     return (
       <ListAppearanceContext.Provider value={resolvedAppearance}>
         <div
@@ -83,6 +108,7 @@ export const ListGroup = forwardRef<HTMLDivElement, ListGroupProps>(
           className={cn("aviala-list-group", className)}
           role="list"
           data-appearance={resolvedAppearance}
+          onKeyDown={handleKeyDown}
           {...props}
         >
           {children}
@@ -360,7 +386,11 @@ export const ListItem = forwardRef<HTMLDivElement, ListItemProps>(
       }
     };
 
-    const sharedClassName = cn("aviala-list-item", className);
+    const sharedClassName = cn(
+      "aviala-list-item",
+      isInteractive && !disabled && "aviala-focus-ring",
+      className
+    );
     const sharedData = {
       "data-appearance": appearance ?? inheritedAppearance,
       "data-leading": leading,

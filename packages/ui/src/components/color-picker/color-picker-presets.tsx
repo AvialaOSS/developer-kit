@@ -1,6 +1,7 @@
 import { SymbolAdd } from "@aviala-design/icons";
 import { Button } from "../button";
 import { spiralDebugId } from "../../lib/spiral-debug";
+import { focusRovingSibling, resolveRovingMove } from "../../lib/roving-focus";
 import { cn } from "../../lib/utils";
 import { parseColor } from "./color-utils";
 import { ColorPickButton } from "./color-pick-button";
@@ -37,9 +38,37 @@ export function ColorPickerPresets({
     onPresetsChange(next);
   };
 
+  const normalizedValue = value != null ? parseColor(value).toHex() : null;
+  const selectedIndex =
+    normalizedValue != null
+      ? presets.findIndex((c) => parseColor(c).toHex() === normalizedValue)
+      : -1;
+  const focusableIndex = selectedIndex >= 0 ? selectedIndex : 0;
+
   return (
     <div
       className={cn("aviala-color-picker-presets", className)}
+      onKeyDown={(event) => {
+        if (event.defaultPrevented || isDisabled) return;
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const move = resolveRovingMove(event.key, "both");
+        if (!move) return;
+        const target = event.target;
+        if (
+          !(target instanceof HTMLElement) ||
+          !target.classList.contains("aviala-color-pick-button")
+        ) {
+          return;
+        }
+        event.preventDefault();
+        focusRovingSibling(
+          event.currentTarget,
+          target,
+          move,
+          ".aviala-color-pick-button",
+          { loop: true }
+        );
+      }}
       {...spiralDebugId("color-picker.content.presets")}
     >
       <Button
@@ -55,18 +84,21 @@ export function ColorPickerPresets({
       >
         <SymbolAdd aria-hidden />
       </Button>
-      {presets.map((color) => (
-        <ColorPickButton
-          key={color}
-          color={color}
-          selected={
-            value != null &&
-            parseColor(value).toHex() === parseColor(color).toHex()
-          }
-          disabled={isDisabled}
-          onClick={() => setValue?.(color, { source: "preset" })}
-        />
-      ))}
+      {presets.map((color, index) => {
+        const isSelected =
+          normalizedValue != null &&
+          parseColor(color).toHex() === normalizedValue;
+        return (
+          <ColorPickButton
+            key={color}
+            color={color}
+            tabIndex={index === focusableIndex ? 0 : -1}
+            selected={isSelected}
+            disabled={isDisabled}
+            onClick={() => setValue?.(color, { source: "preset" })}
+          />
+        );
+      })}
     </div>
   );
 }

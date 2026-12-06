@@ -1639,7 +1639,6 @@
   box-sizing: border-box;
   /* Match wheel-option metrics; only color/opacity differ for the selected band. */
   padding: 0 var(--padding-small, 6px);
-  font: inherit;
   line-height: var(--line-height-line-height-regular, 1.125rem);
   color: var(
     --datepicker-day-fg-selected,
@@ -1657,12 +1656,12 @@
   box-shadow: none;
 }
 
-html[data-aviala-kbd]
+html[data-aviala-kbd]:not([data-aviala-focus-overlay])
   .aviala-datepicker-time__wheel-scroll:focus-visible
   .aviala-datepicker-time__wheel-option[data-selected="true"] {
-  outline: none;
-  animation: aviala-focus-ring-settle var(--focus-transition-duration, 250ms)
-    var(--focus-transition-easing, ease) forwards;
+  outline: var(--focus-ring-width, 2px) solid
+    var(--focus-ring-color, var(--ring, #ff5532));
+  outline-offset: -2px;
 }
 
 .aviala-datepicker-time__wheel-fade {
@@ -1857,7 +1856,6 @@ html[data-aviala-kbd]
   background: transparent;
   color: var(--datepicker-day-fg, var(--_legacy-datepicker-day-fg));
   padding: 0 var(--padding-small, 6px);
-  font: inherit;
   line-height: var(--line-height-line-height-regular, 1.125rem);
   opacity: var(--transparency-placeholder, 0.6);
   transition:

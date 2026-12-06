@@ -796,7 +796,6 @@
       var(--scroll-picker-item-size-padding-y)
     )
     var(--scroll-picker-item-px, var(--scroll-picker-item-size-padding-x));
-  font: inherit;
   color: var(
     --scroll-picker-item-fg-selected,
     var(--scroll-picker-item-color-selected-text-default)
@@ -849,12 +848,12 @@
   box-shadow: none;
 }
 
-html[data-aviala-kbd]
+html[data-aviala-kbd]:not([data-aviala-focus-overlay])
   .aviala-scroll-picker-column__scroll:focus-visible
   .aviala-scroll-picker-item[data-selected="true"] {
-  outline: none;
-  animation: aviala-focus-ring-settle var(--focus-transition-duration, 250ms)
-    var(--focus-transition-easing, ease) forwards;
+  outline: var(--focus-ring-width, 2px) solid
+    var(--focus-ring-color, var(--ring, #ff5532));
+  outline-offset: -2px;
 }
 
 .aviala-scroll-picker-column__scroll::-webkit-scrollbar {

@@ -25,6 +25,10 @@ import {
   WHEEL_STICKY_AMOUNT,
 } from "../../lib/sticky-wheel";
 import { typographyVariants } from "../typography";
+import {
+  createWheelTypeahead,
+  resolveWheelPageTarget,
+} from "../../lib/wheel-keyboard";
 
 const LOOP_SECTIONS = WHEEL_LOOP_SECTIONS;
 const MIDDLE_SECTION = WHEEL_LOOP_MIDDLE_SECTION;
@@ -105,10 +109,13 @@ export function DatePickerTimeWheelColumn({
   const wheelAccumIdleTimerRef = useRef<
     ReturnType<typeof setTimeout> | undefined
   >(undefined);
+  const typeaheadRef = useRef(createWheelTypeahead());
   const selectedValueRef = useRef(value);
   const measuredLayoutRef = useRef("");
 
   selectedValueRef.current = value;
+
+  useEffect(() => () => typeaheadRef.current.reset(), []);
 
   const repeatedValues = useMemo(() => {
     if (!loop) return [...values];
@@ -480,8 +487,37 @@ export function DatePickerTimeWheelColumn({
             )
           : values.length - 1;
         break;
-      default:
-        return;
+      case "PageUp":
+      case "PageDown":
+        targetRaw = resolveWheelPageTarget(
+          event.key,
+          currentRaw,
+          values.length,
+          loop,
+          LOOP_SECTIONS,
+          MIDDLE_SECTION
+        );
+        break;
+      default: {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const labels = values.map((item) => String(formatValue(item)));
+        const currentValueIdx = normalizeWheelIndex(currentRaw, values.length);
+        const matchIdx = typeaheadRef.current.push(
+          event.key,
+          labels,
+          currentValueIdx
+        );
+        if (matchIdx === null) return;
+        targetRaw = loop
+          ? nearestLoopIndex(
+              currentRaw,
+              matchIdx,
+              values.length,
+              LOOP_SECTIONS
+            )
+          : matchIdx;
+        break;
+      }
     }
 
     event.preventDefault();

@@ -27,6 +27,10 @@ import {
   WHEEL_STICKY_AMOUNT,
 } from "../lib/sticky-wheel";
 import { typographyVariants } from "./typography";
+import {
+  createWheelTypeahead,
+  resolveWheelPageTarget,
+} from "../lib/wheel-keyboard";
 
 const LOOP_SECTIONS = WHEEL_LOOP_SECTIONS;
 const MIDDLE_SECTION = WHEEL_LOOP_MIDDLE_SECTION;
@@ -141,10 +145,13 @@ export function ScrollPickerColumn<T = string>({
   const wheelAccumIdleTimerRef = useRef<
     ReturnType<typeof setTimeout> | undefined
   >(undefined);
+  const typeaheadRef = useRef(createWheelTypeahead());
   const selectedValueRef = useRef(value);
   const reactId = useId();
 
   selectedValueRef.current = value;
+
+  useEffect(() => () => typeaheadRef.current.reset(), []);
 
   const getIndex = useCallback(
     (candidate: T) => {
@@ -532,8 +539,42 @@ export function ScrollPickerColumn<T = string>({
             )
           : values.length - 1;
         break;
-      default:
-        return;
+      case "PageUp":
+      case "PageDown":
+        targetRaw = resolveWheelPageTarget(
+          event.key,
+          currentRaw,
+          values.length,
+          loop,
+          LOOP_SECTIONS,
+          MIDDLE_SECTION
+        );
+        break;
+      default: {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const labels = values.map((item) => {
+          const formatted = formatValue ? formatValue(item) : String(item);
+          return typeof formatted === "string" || typeof formatted === "number"
+            ? String(formatted)
+            : String(item);
+        });
+        const currentValueIdx = normalizeWheelIndex(currentRaw, values.length);
+        const matchIdx = typeaheadRef.current.push(
+          event.key,
+          labels,
+          currentValueIdx
+        );
+        if (matchIdx === null) return;
+        targetRaw = loop
+          ? nearestLoopIndex(
+              currentRaw,
+              matchIdx,
+              values.length,
+              LOOP_SECTIONS
+            )
+          : matchIdx;
+        break;
+      }
     }
 
     event.preventDefault();

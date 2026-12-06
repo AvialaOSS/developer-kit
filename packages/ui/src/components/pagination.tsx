@@ -15,6 +15,7 @@ import {
 } from "react";
 import { useRtl } from "../config";
 import { cn } from "../lib/utils";
+import { focusRovingSibling, resolveRovingMove } from "../lib/roving-focus";
 import { interpolate, useLocaleMessages } from "../locale";
 import { Button } from "./button";
 import { Input } from "./input";
@@ -174,6 +175,31 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(
                 <div
                   className="aviala-pagination__pages aviala-segmentator-group"
                   data-mode="tiled"
+                  onKeyDown={(event) => {
+                    if (event.defaultPrevented) return;
+                    if (event.metaKey || event.ctrlKey || event.altKey) return;
+                    const move = resolveRovingMove(
+                      event.key,
+                      "horizontal",
+                      rtl
+                    );
+                    if (!move) return;
+                    const active = document.activeElement;
+                    if (
+                      !(active instanceof HTMLElement) ||
+                      !event.currentTarget.contains(active)
+                    ) {
+                      return;
+                    }
+                    event.preventDefault();
+                    focusRovingSibling(
+                      event.currentTarget,
+                      active,
+                      move,
+                      ":scope > button",
+                      { loop: false }
+                    );
+                  }}
                 >
                   {pages.map((item, index) =>
                     item === "ellipsis" ? (
@@ -187,6 +213,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(
                         <PopoverTrigger asChild>
                           <button
                             type="button"
+                            tabIndex={-1}
                             data-mode="tiled"
                             data-selected="false"
                             className={cn(
@@ -232,6 +259,7 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(
                       <button
                         key={item}
                         type="button"
+                        tabIndex={item === currentPage ? 0 : -1}
                         data-mode="tiled"
                         className={cn(
                           "aviala-segmentator-item aviala-focus-ring",

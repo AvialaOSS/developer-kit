@@ -176,3 +176,23 @@ test("DatePicker/TimePicker closed triggers do not paint active bg on focus and 
     /\.aviala-datepicker-day\[data-range-pos="(?:head|middle|last)"\]::(?:before|after)/
   );
 });
+
+test("ScrollPicker clip item inherits typography size and focus-effects uses spatial overlay + outline fallback", () => {
+  const extrasCss = readFileSync(
+    new URL("../src/semantic/information-collect-extras.css", import.meta.url),
+    "utf8"
+  );
+  assert.doesNotMatch(
+    extrasCss,
+    /\.aviala-scroll-picker-column__clip-item\.aviala-typography\s*\{[^}]*?font:\s*inherit;/
+  );
+
+  const focusCss = readFileSync(
+    new URL("../src/semantic/focus-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(focusCss, /\.aviala-focus-overlay\s*\{[^}]*?position:\s*fixed;/);
+  assert.match(focusCss, /scroll-margin-block:\s*var\(--focus-scroll-margin-block\);/);
+  assert.match(focusCss, /outline:\s*var\(--focus-ring-width\)\s+solid/);
+  assert.doesNotMatch(focusCss, /@keyframes\s+aviala-focus-ring-settle/);
+});

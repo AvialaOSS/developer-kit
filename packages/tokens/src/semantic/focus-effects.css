@@ -1,53 +1,122 @@
-/* Keyboard focus ring - opt-in via `.aviala-focus-ring`.
-   Requires `html[data-aviala-kbd]` (set by initKeyboardFocus) so rings do not
-   appear when menus programmatically focus items after a pointer open.
-   Animated box-shadow: 12px → 3px, 250ms. */
+/* Keyboard focus ring — Spatial Focus Overlay + CSS outline fallback.
+   Requires `html[data-aviala-kbd]` (managed by initKeyboardFocus) so rings do not
+   appear on pointer interaction or when typing text inside an input. */
 
 :root {
-  --focus-ring-width-start: var(--size-small, 12px);
-  --focus-ring-width-end: var(--border-thickness-large, 3px);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-halo-width: 3px;
   --focus-ring-color: var(--ring, var(--border-border-theme-primary, #ff5532));
-  --focus-transition-duration: 250ms;
-  --focus-transition-easing: ease;
+  --focus-ring-halo-color: color-mix(
+    in srgb,
+    var(--focus-ring-color) 20%,
+    transparent
+  );
+  --focus-transition-duration: 220ms;
+  --focus-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus-scroll-margin-block: 72px;
+  --focus-scroll-margin-inline: 24px;
 }
 
-/* Suppress native outline always; custom ring only for keyboard modality */
+.aviala-focus-ring,
+.aviala-input,
+.aviala-textarea {
+  scroll-margin-block: var(--focus-scroll-margin-block);
+  scroll-margin-inline: var(--focus-scroll-margin-inline);
+}
+
+/* Suppress native outline; custom overlay or outline handles keyboard focus */
 .aviala-focus-ring:focus,
 .aviala-focus-ring:focus-visible,
 .aviala-focus-ring:has(:focus-visible) {
   outline: none;
 }
 
-html[data-aviala-kbd] .aviala-focus-ring:focus-visible,
-html[data-aviala-kbd] .aviala-focus-ring:has(:focus-visible) {
-  animation: aviala-focus-ring-settle var(--focus-transition-duration)
-    var(--focus-transition-easing) forwards;
+html[data-aviala-focus-overlay] :focus,
+html[data-aviala-focus-overlay] :focus-visible {
+  outline: none;
 }
 
-@keyframes aviala-focus-ring-settle {
-  from {
-    box-shadow: 0 0 0 var(--focus-ring-width-start) var(--focus-ring-color);
-  }
-  to {
-    box-shadow: 0 0 0 var(--focus-ring-width-end) var(--focus-ring-color);
-  }
+/* Spatial Focus Ring Overlay (singleton rendered by initKeyboardFocus) */
+.aviala-focus-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483640;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: var(--focus-ring-width) solid var(--focus-ring-color);
+  box-shadow: 0 0 0 var(--focus-ring-halo-width) var(--focus-ring-halo-color);
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, width, height, opacity;
+}
+
+.aviala-focus-overlay[data-visible="true"] {
+  opacity: 1;
+}
+
+.aviala-focus-overlay[data-motion="glide"] {
+  transition:
+    transform var(--focus-transition-duration) var(--focus-transition-easing),
+    width var(--focus-transition-duration) var(--focus-transition-easing),
+    height var(--focus-transition-duration) var(--focus-transition-easing),
+    border-radius var(--focus-transition-duration) var(--focus-transition-easing),
+    opacity 140ms ease;
+}
+
+.aviala-focus-overlay[data-motion="pop"] {
+  transition:
+    opacity 150ms ease,
+    transform 160ms var(--focus-transition-easing);
+}
+
+.aviala-focus-overlay[data-motion="track"] {
+  transition: opacity 140ms ease;
+}
+
+.aviala-focus-overlay[data-motion="snap"],
+.aviala-focus-overlay[data-motion="reduced"] {
+  transition: none;
+}
+
+/* Pure CSS outline fallback when Spatial Focus Overlay is not mounted */
+html[data-aviala-kbd]:not([data-aviala-focus-overlay])
+  .aviala-focus-ring:focus-visible,
+html[data-aviala-kbd]:not([data-aviala-focus-overlay])
+  .aviala-focus-ring:has(:focus-visible):not(
+    :has(.aviala-focus-ring:focus-visible)
+  ) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-aviala-kbd] .aviala-focus-ring:focus-visible,
-  html[data-aviala-kbd] .aviala-focus-ring:has(:focus-visible) {
+  .aviala-focus-overlay,
+  .aviala-focus-overlay[data-motion] {
+    transition: none;
     animation: none;
-    box-shadow: 0 0 0 var(--focus-ring-width-end) var(--focus-ring-color);
   }
 
-  /* Wheel selected-item proxy rings (overflow clips the listbox ring) */
-  html[data-aviala-kbd]
+  html[data-aviala-kbd]:not([data-aviala-focus-overlay])
+    .aviala-focus-ring:focus-visible,
+  html[data-aviala-kbd]:not([data-aviala-focus-overlay])
+    .aviala-focus-ring:has(:focus-visible):not(
+      :has(.aviala-focus-ring:focus-visible)
+    ) {
+    animation: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  html[data-aviala-kbd]:not([data-aviala-focus-overlay])
     .aviala-datepicker-time__wheel-scroll:focus-visible
     .aviala-datepicker-time__wheel-option[data-selected="true"],
-  html[data-aviala-kbd]
+  html[data-aviala-kbd]:not([data-aviala-focus-overlay])
     .aviala-scroll-picker-column__scroll:focus-visible
     .aviala-scroll-picker-item[data-selected="true"] {
     animation: none;
-    box-shadow: 0 0 0 var(--focus-ring-width-end) var(--focus-ring-color);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: -2px;
   }
 }
