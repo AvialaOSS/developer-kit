@@ -1,7 +1,8 @@
 const KBD_ATTR = "data-aviala-kbd";
 const OVERLAY_ATTR = "data-aviala-focus-overlay";
 const OVERLAY_CLASS = "aviala-focus-overlay";
-const MAX_GLIDE_DISTANCE_PX = 520;
+const CLEANUP_KEY = "__avialaKeyboardFocusCleanup__";
+const MAX_GLIDE_DISTANCE_PX = 900;
 
 const TEXT_INPUT_TYPES = new Set([
   "",
@@ -121,6 +122,19 @@ export type FocusRingGeometry = {
   borderRadius: string;
 };
 
+function isSameFocusRingGeometry(
+  a: FocusRingGeometry,
+  b: FocusRingGeometry
+): boolean {
+  return (
+    Math.abs(a.x - b.x) < 0.5 &&
+    Math.abs(a.y - b.y) < 0.5 &&
+    Math.abs(a.width - b.width) < 0.5 &&
+    Math.abs(a.height - b.height) < 0.5 &&
+    a.borderRadius === b.borderRadius
+  );
+}
+
 function concentricRadius(r: number, offset: number, maxRadius: number): number {
   const base = Number.isFinite(r) && r > 0 ? r + offset : 4;
   return Math.max(0, Math.min(base, maxRadius));
@@ -221,6 +235,17 @@ export function initKeyboardFocus(): void {
   if (typeof window === "undefined" || installed) return;
   installed = true;
 
+  const globalStore = window as unknown as Record<
+    string,
+    (() => void) | undefined
+  >;
+  globalStore[CLEANUP_KEY]?.();
+  document
+    .querySelectorAll(`.${OVERLAY_CLASS}`)
+    .forEach((node) => node.remove());
+
+  const controller = new AbortController();
+  const { signal } = controller;
   const root = document.documentElement;
   let kbdActive = false;
   let overlay: HTMLDivElement | null = null;
@@ -230,6 +255,7 @@ export function initKeyboardFocus(): void {
   let rafId = 0;
   let pendingMode: "focus" | "track" | null = null;
   let resizeObserver: ResizeObserver | null = null;
+  let ignoreInitialResize = false;
 
   const ensureOverlay = (): HTMLDivElement | null => {
     if (!document.body) return null;
@@ -292,14 +318,28 @@ export function initKeyboardFocus(): void {
     const offset = readFocusOffset();
     const geom = computeFocusRingGeometry(rect, radii, offset);
 
+    if (
+      overlayVisible &&
+      target === currentTarget &&
+      lastGeometry &&
+      isSameFocusRingGeometry(geom, lastGeometry)
+    ) {
+      return;
+    }
+
     if (target !== currentTarget) {
       detachResizeObserver();
       if (typeof ResizeObserver !== "undefined") {
         resizeObserver =
           resizeObserver ??
           new ResizeObserver(() => {
+            if (ignoreInitialResize) {
+              ignoreInitialResize = false;
+              return;
+            }
             scheduleSync("track");
           });
+        ignoreInitialResize = true;
         resizeObserver.observe(target);
       }
     }
@@ -325,21 +365,21 @@ export function initKeyboardFocus(): void {
         applyGeometry(el, geom);
         el.dataset.visible = "true";
       } else {
-        const startGeom = computeFocusRingGeometry(rect, radii, offset + 7);
+        const startGeom = computeFocusRingGeometry(rect, radii, offset + 10);
         el.dataset.motion = "snap";
         el.dataset.visible = "false";
         applyGeometry(el, startGeom);
-        void el.offsetWidth;
+        void getComputedStyle(el).transform;
         el.dataset.motion = "pop";
         applyGeometry(el, geom);
         el.dataset.visible = "true";
       }
     } else {
-      const startGeom = computeFocusRingGeometry(rect, radii, offset + 7);
+      const startGeom = computeFocusRingGeometry(rect, radii, offset + 10);
       el.dataset.motion = "snap";
       el.dataset.visible = "false";
       applyGeometry(el, startGeom);
-      void el.offsetWidth;
+      void getComputedStyle(el).transform;
       el.dataset.motion = "pop";
       applyGeometry(el, geom);
       el.dataset.visible = "true";
@@ -398,38 +438,57 @@ export function initKeyboardFocus(): void {
       }
       setKeyboard(true);
     },
-    true
+    { capture: true, signal }
   );
 
-  window.addEventListener("pointerdown", () => setKeyboard(false), true);
+  window.addEventListener("pointerdown", () => setKeyboard(false), {
+    capture: true,
+    signal,
+  });
   window.addEventListener("touchstart", () => setKeyboard(false), {
     capture: true,
     passive: true,
+    signal,
   });
-  window.addEventListener("blur", () => setKeyboard(false));
+  window.addEventListener("blur", () => setKeyboard(false), { signal });
 
   window.addEventListener(
     "focusin",
     () => {
       if (kbdActive) scheduleSync("focus");
     },
-    true
+    { capture: true, signal }
   );
   window.addEventListener(
     "focusout",
     () => {
       if (kbdActive) scheduleSync("focus");
     },
-    true
+    { capture: true, signal }
   );
   window.addEventListener(
     "scroll",
     () => {
       if (kbdActive && overlayVisible) scheduleSync("track");
     },
-    true
+    { capture: true, signal }
   );
-  window.addEventListener("resize", () => {
-    if (kbdActive && overlayVisible) scheduleSync("track");
-  });
+  window.addEventListener(
+    "resize",
+    () => {
+      if (kbdActive && overlayVisible) scheduleSync("track");
+    },
+    { signal }
+  );
+
+  globalStore[CLEANUP_KEY] = () => {
+    controller.abort();
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    detachResizeObserver();
+    overlay?.remove();
+    overlay = null;
+  };
 }
