@@ -1012,7 +1012,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .aviala-segmentator-item[data-selected="false"]:hover:not(:disabled) {
+  .aviala-segmentator-group:not([data-pressing="true"]):not([data-dragging="true"])
+    .aviala-segmentator-item[data-selected="false"]:hover:not(:disabled) {
     background-color: var(
       --segmentator-item-hover-bg,
       var(--_segmentator-hover-bg)
@@ -1020,7 +1021,8 @@
   }
 }
 
-.aviala-segmentator-item[data-selected="false"]:active:not(:disabled) {
+.aviala-segmentator-group:not([data-pressing="true"]):not([data-dragging="true"])
+  .aviala-segmentator-item[data-selected="false"]:active:not(:disabled) {
   background-color: var(
     --segmentator-item-active-bg,
     var(--_segmentator-active-bg)
@@ -1214,7 +1216,9 @@
 
 /* Sticky drag preview: highlight follows the near item (and un-highlight the old selection). */
 .aviala-segmentator-item[data-drag-preview="true"] {
+  background-color: transparent;
   color: var(--segmentator-selected-fg, var(--_segmentator-selected-text));
+  transition: color 0.15s ease;
 }
 
 .aviala-segmentator-group[data-pressing="true"]
@@ -1225,6 +1229,7 @@
   .aviala-segmentator-item[data-selected="true"]:not(
     [data-drag-preview="true"]
   ) {
+  background-color: var(--_segmentator-default-bg);
   color: var(--segmentator-fg, var(--_segmentator-text));
 }
 

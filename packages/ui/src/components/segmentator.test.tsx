@@ -121,4 +121,16 @@ describe("Segmentator normal appearance CSS", () => {
       /\.aviala-segmentator-group\[data-overflowing="true"\]\s*\{[\s\S]*?overflow-x:\s*auto;/
     );
   });
+
+  it("hides unselected hover/active fills during press/drag so the thumb is never covered", () => {
+    expect(css).toMatch(
+      /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\[data-dragging="true"\]\)\s*\.aviala-segmentator-item\[data-selected="false"\]:hover:not\(:disabled\)/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\[data-dragging="true"\]\)\s*\.aviala-segmentator-item\[data-selected="false"\]:active:not\(:disabled\)/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-item\[data-drag-preview="true"\]\s*\{[\s\S]*?background-color:\s*transparent;/
+    );
+  });
 });
