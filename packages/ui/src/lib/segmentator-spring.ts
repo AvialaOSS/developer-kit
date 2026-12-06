@@ -171,7 +171,7 @@ export function computeDetentDragThumb(
 
   const delta = pointerMainCoord - activeMainCenter;
   const half = Math.max(mainDim / 2, 1);
-  const maxTug = Math.min(7, mainDim * 0.18);
+  const maxTug = Math.min(5, mainDim * 0.14);
   const edgeBaseTug = Math.tanh(0.85) * maxTug;
 
   let mainOffset = 0;
@@ -184,9 +184,12 @@ export function computeDetentDragThumb(
   if (atLeadingEdge || atTrailingEdge) {
     const extra = delta < 0 ? delta + half : delta - half;
     const baseTug = delta < 0 ? -edgeBaseTug : edgeBaseTug;
+    const maxEdgeOvershoot = unclipped
+      ? Math.min(12, mainDim * 0.22)
+      : Math.min(5, mainDim * 0.1);
     mainOffset =
-      baseTug + rubberBand(extra, mainDim, unclipped ? 0.45 : 0.25);
-    edgeStretch = Math.min(0.1, (Math.abs(extra) / Math.max(mainDim, 1)) * 0.08);
+      baseTug + rubberBand(extra, maxEdgeOvershoot, unclipped ? 0.35 : 0.22);
+    edgeStretch = Math.min(0.06, (Math.abs(extra) / Math.max(mainDim, 1)) * 0.05);
   } else {
     const normalized = Math.max(-1.5, Math.min(1.5, delta / half));
     mainOffset = Math.tanh(normalized * 0.85) * maxTug;
@@ -198,9 +201,9 @@ export function computeDetentDragThumb(
 
   const crossOffset = unclipped
     ? Math.max(
-        -5,
+        -4,
         Math.min(
-          5,
+          4,
           rubberBand(
             pointerCrossCoord - activeCrossCenter,
             Math.max(crossDim, 28),

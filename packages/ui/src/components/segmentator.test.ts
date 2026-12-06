@@ -100,7 +100,7 @@ describe("segmentator iOS spring physics", () => {
     expect(tugged!.crossed).toBe(false);
     expect(tugged!.width).toBe(60);
     expect(tugged!.x).toBeGreaterThan(4);
-    expect(tugged!.x).toBeLessThanOrEqual(11);
+    expect(tugged!.x).toBeLessThanOrEqual(9);
     expect(tugged!.y).toBeGreaterThan(4);
     expect(tugged!.scaleX).toBeGreaterThanOrEqual(1.05);
     expect(tugged!.scaleY).toBeGreaterThan(1.1);
@@ -147,6 +147,26 @@ describe("segmentator iOS spring physics", () => {
     expect(leading!.activeIndex).toBe(0);
     expect(leading!.x).toBeLessThan(4);
     expect(leading!.scaleX).toBeGreaterThan(1.05);
+
+    const extremeLeading = computeDetentDragThumb({
+      items: boxes,
+      pointerMainCoord: -500,
+      pointerCrossCoord: 18,
+      currentActiveIndex: 0,
+      direction: "horizontal",
+      unclipped: true,
+    });
+    expect(Math.abs(extremeLeading!.x - boxes[0].x)).toBeLessThanOrEqual(16);
+
+    const extremeTrailing = computeDetentDragThumb({
+      items: boxes,
+      pointerMainCoord: 800,
+      pointerCrossCoord: 18,
+      currentActiveIndex: 2,
+      direction: "horizontal",
+      unclipped: true,
+    });
+    expect(Math.abs(extremeTrailing!.x - boxes[2].x)).toBeLessThanOrEqual(16);
   });
 
   it("converges stepSpring cleanly to target", () => {
