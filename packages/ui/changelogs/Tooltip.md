@@ -5,6 +5,7 @@
 ### Fixed
 
 - 修复悬浮打开时提示先播放退场动画再播放入场动画导致的闪动：打开时同步写入 `data-state`，首帧即进入入场动画。
+- 修复 `OverlayArrowHost` 在 `side="left"` / `side="right"` 时清空 `style.top` 导致箭头纵向偏移错位的问题，保留定位层写入的沿边居中偏移。
 
 ### Changed
 

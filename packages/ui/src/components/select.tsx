@@ -20,6 +20,7 @@ import {
   DirectionArrowLeft,
   DirectionArrowRight,
   SymbolRight,
+  SymbolRightCircle,
   UsersUserCircle,
   type AvialaIconProps,
   type IconLevel,
@@ -555,6 +556,7 @@ function SelectItemFormCheckbox() {
     <span className="aviala-select-item__form-checkbox" aria-hidden>
       <SymbolRight
         className="aviala-select-item__form-checkbox-icon"
+        thickness="Medium"
         width={12}
         height={12}
         aria-hidden
@@ -573,6 +575,7 @@ function SelectItemTrailingRadio() {
       aria-hidden
     >
       <SymbolRight
+        thickness="Medium"
         width={selectFunctionIconSize}
         height={selectFunctionIconSize}
         aria-hidden
@@ -587,7 +590,8 @@ function SelectItemTrailingCheckbox() {
       className="aviala-select-item__trailing-checkbox"
       aria-hidden
     >
-      <SymbolRight
+      <SymbolRightCircle
+        thickness="Medium"
         width={selectFunctionIconSize}
         height={selectFunctionIconSize}
         aria-hidden
@@ -685,6 +689,7 @@ function renderFunctionSlot(
         </span>
       );
     case "simple":
+      return null;
     case "action":
     default:
       return (
@@ -1205,7 +1210,7 @@ export type SelectItemProps = Omit<
   label?: string;
   /** Former Radix name for `label`. */
   textValue?: string;
-  /** Figma Function variant (default Action Item) */
+  /** Figma Function variant (default Radio — single-select indicator) */
   itemFunction?: SelectItemFunction;
   /** Figma Type variant */
   layout?: SelectItemLayout;
@@ -1237,7 +1242,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
       disabled,
       label,
       textValue,
-      itemFunction = "action",
+      itemFunction = "radio",
       layout = "default",
       leftIcon,
       showLeftIcon = false,
@@ -1322,7 +1327,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
             className={cn("aviala-select-item", className)}
             data-state={state.selected ? "checked" : "unchecked"}
             data-layout={layout !== "default" ? layout : undefined}
-            data-function={itemFunction !== "action" ? itemFunction : undefined}
+            data-function={itemFunction}
             {...spiralDebugId("select.content.item")}
           >
             {elementProps.children}
@@ -1407,7 +1412,7 @@ export const SelectSubItem = forwardRef<HTMLDivElement, SelectSubItemProps>(
     {
       className,
       children,
-      itemFunction = "action",
+      itemFunction = "radio",
       layout = "default",
       leftIcon,
       showLeftIcon = false,
@@ -1615,7 +1620,7 @@ export const SelectSubItem = forwardRef<HTMLDivElement, SelectSubItemProps>(
         disabled={disabled}
         className={cn("aviala-select-item aviala-select-sub-item", className)}
         data-layout={layout !== "default" ? layout : undefined}
-        data-function={itemFunction !== "action" ? itemFunction : undefined}
+        data-function={itemFunction}
         data-state={open ? "open" : undefined}
         data-highlighted={open ? "" : undefined}
         data-disabled={disabled ? "" : undefined}

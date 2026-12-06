@@ -22,6 +22,12 @@ import {
   type RefObject,
 } from "react";
 import { cloneAvialaIconElement } from "../lib/clone-aviala-icon";
+import {
+  interpolateContinuousThumb,
+  pickReleaseItemIndex,
+  stepSpring,
+  type SegmentatorItemBox,
+} from "../lib/segmentator-spring";
 import { cn } from "../lib/utils";
 import { useThemeLayoutKey } from "../theme/theme-provider";
 import { typographyVariants } from "./typography";
@@ -86,11 +92,7 @@ export type SegmentatorThumbMetrics = {
   height: number;
 };
 
-const SEGMENTATOR_DRAG_THRESHOLD_PX = 4;
-/** Max finger-follow offset while stuck on an item (px), keeps drag feeling tactile. */
-const SEGMENTATOR_STICKY_OFFSET_PX = 10;
-/** If a drag update jumps farther than this, animate instead of teleporting. */
-const SEGMENTATOR_DRAG_ANIMATE_JUMP_PX = 6;
+const SEGMENTATOR_DRAG_THRESHOLD_PX = 3;
 const SEGMENTATOR_HAPTIC_PRESS_PATTERN = [20, 30, 15] as const;
 const SEGMENTATOR_HAPTIC_SELECT_MS = 16;
 
@@ -130,12 +132,16 @@ type SegmentatorPointerDrag = {
   pointerId: number;
   startX: number;
   startY: number;
+  lastClientX: number;
+  lastClientY: number;
+  lastSampleTime: number;
+  velocityPxPerSec: number;
+  grabOffset: number;
   moved: boolean;
-  fallback: SegmentatorThumbMetrics;
+  items: HTMLButtonElement[];
+  itemBoxes: SegmentatorItemBox[];
+  activeIndex: number;
   previewValue: string | null;
-  lastMetrics?: SegmentatorThumbMetrics;
-  /** While settling onto a new item, keep writes animated so live offset can't cut the snap. */
-  snapUntil?: number;
   cleanupWindowListeners?: () => void;
 };
 
@@ -152,7 +158,9 @@ function buildThumbStyle(): CSSProperties {
 }
 
 export function isSegmentatorDragPointer(pointerType: string): boolean {
-  if (pointerType === "touch" || pointerType === "pen") return true;
+  if (pointerType === "touch" || pointerType === "pen" || pointerType === "mouse") {
+    return true;
+  }
   if (typeof window === "undefined") return false;
   return window.matchMedia("(hover: none), (pointer: coarse)").matches;
 }
@@ -221,8 +229,12 @@ function offsetRelativeTo(
   const scaleY =
     ancestor.offsetHeight > 0 ? groupRect.height / ancestor.offsetHeight : 1;
   return {
-    x: scaleX === 0 ? 0 : (elRect.left - groupRect.left) / scaleX,
-    y: scaleY === 0 ? 0 : (elRect.top - groupRect.top) / scaleY,
+    x:
+      (scaleX === 0 ? 0 : (elRect.left - groupRect.left) / scaleX) +
+      ancestor.scrollLeft,
+    y:
+      (scaleY === 0 ? 0 : (elRect.top - groupRect.top) / scaleY) +
+      ancestor.scrollTop,
   };
 }
 
@@ -231,10 +243,9 @@ function measureItemThumbMetrics(
   group: HTMLElement
 ): SegmentatorThumbMetrics {
   const { x, y } = offsetRelativeTo(item, group);
-  // Absolute thumb lives in the group's padding box — include scroll offsets.
   return {
-    x: x + group.scrollLeft,
-    y: y + group.scrollTop,
+    x,
+    y,
     width: item.offsetWidth,
     height: item.offsetHeight,
   };
@@ -257,130 +268,12 @@ function isSegmentatorOverflowing(group: HTMLElement | null): boolean {
   return group?.getAttribute("data-overflowing") === "true";
 }
 
-function findItemAtClientX(
-  items: HTMLButtonElement[],
-  clientX: number
-): HTMLButtonElement | null {
-  for (const item of items) {
-    const rect = item.getBoundingClientRect();
-    if (clientX >= rect.left && clientX <= rect.right) return item;
-  }
-
-  let nearest: HTMLButtonElement | null = null;
-  let minDistance = Number.POSITIVE_INFINITY;
-
-  for (const item of items) {
-    const rect = item.getBoundingClientRect();
-    const center = rect.left + rect.width / 2;
-    const distance = Math.abs(clientX - center);
-    if (distance < minDistance) {
-      minDistance = distance;
-      nearest = item;
-    }
-  }
-
-  return nearest;
-}
-
-function findItemAtClientY(
-  items: HTMLButtonElement[],
-  clientY: number
-): HTMLButtonElement | null {
-  for (const item of items) {
-    const rect = item.getBoundingClientRect();
-    if (clientY >= rect.top && clientY <= rect.bottom) return item;
-  }
-
-  let nearest: HTMLButtonElement | null = null;
-  let minDistance = Number.POSITIVE_INFINITY;
-
-  for (const item of items) {
-    const rect = item.getBoundingClientRect();
-    const center = rect.top + rect.height / 2;
-    const distance = Math.abs(clientY - center);
-    if (distance < minDistance) {
-      minDistance = distance;
-      nearest = item;
-    }
-  }
-
-  return nearest;
-}
-
-function getItemCenterX(item: HTMLButtonElement): number {
-  const rect = item.getBoundingClientRect();
-  return rect.left + rect.width / 2;
-}
-
-function getItemCenterY(item: HTMLButtonElement): number {
-  const rect = item.getBoundingClientRect();
-  return rect.top + rect.height / 2;
-}
-
-/**
- * Map finger onto the nearest item, with a small tactile offset while stuck.
- * Crossing items is a discrete jump in metrics — callers should animate those.
- * Edge limits only apply on the first/last item (outward side); mid-track sticky
- * offset stays free.
- */
-function computeDragThumbMetrics(
-  group: HTMLElement,
-  items: HTMLButtonElement[],
-  clientX: number,
-  clientY: number,
-  fallback: SegmentatorThumbMetrics,
-  direction: SegmentatorDirection
-): { metrics: SegmentatorThumbMetrics; item: HTMLButtonElement | null } {
-  if (items.length === 0) {
-    return { metrics: fallback, item: null };
-  }
-
-  const vertical = direction === "vertical";
-  const item = vertical
-    ? findItemAtClientY(items, clientY)
-    : findItemAtClientX(items, clientX);
-  if (!item) {
-    return { metrics: fallback, item: null };
-  }
-
-  const base = measureItemThumbMetrics(item, group);
-  const isFirst = item === items[0];
-  const isLast = item === items[items.length - 1];
-
-  if (vertical) {
-    const center = getItemCenterY(item);
-    const rawOffset = Math.max(
-      -SEGMENTATOR_STICKY_OFFSET_PX,
-      Math.min(SEGMENTATOR_STICKY_OFFSET_PX, clientY - center)
-    );
-    let y = base.y + rawOffset;
-    if (isFirst && y < base.y) y = base.y;
-    if (isLast && y > base.y) y = base.y;
-    return { metrics: { ...base, y }, item };
-  }
-
-  const center = getItemCenterX(item);
-  const rawOffset = Math.max(
-    -SEGMENTATOR_STICKY_OFFSET_PX,
-    Math.min(SEGMENTATOR_STICKY_OFFSET_PX, clientX - center)
-  );
-  let x = base.x + rawOffset;
-  if (isFirst && x < base.x) x = base.x;
-  if (isLast && x > base.x) x = base.x;
-
-  return {
-    metrics: {
-      ...base,
-      x,
-    },
-    item,
-  };
-}
-
 function applyThumbMetrics(
   el: HTMLSpanElement,
   metrics: SegmentatorThumbMetrics,
-  instant = false
+  instant = false,
+  scaleX = 1,
+  scaleY = 1
 ) {
   if (instant) {
     el.setAttribute("data-instant", "true");
@@ -391,24 +284,12 @@ function applyThumbMetrics(
   el.style.height = `${metrics.height}px`;
   el.style.setProperty("--segmentator-thumb-x", `${metrics.x}px`);
   el.style.setProperty("--segmentator-thumb-y", `${metrics.y}px`);
+  el.style.setProperty("--segmentator-thumb-scale", String(scaleX));
+  el.style.setProperty("--segmentator-thumb-scale-y", String(scaleY));
   if (instant) {
-    // Flush the instant paint, then leave data-instant on only if the caller
-    // keeps it (drag session). Default: clear so settle animations can run.
     void el.offsetWidth;
     el.removeAttribute("data-instant");
   }
-}
-
-/** Drag-follow write: keep transitions off for the whole gesture (no per-frame toggle). */
-function applyThumbMetricsLive(
-  el: HTMLSpanElement,
-  metrics: SegmentatorThumbMetrics
-) {
-  el.setAttribute("data-instant", "true");
-  el.style.width = `${metrics.width}px`;
-  el.style.height = `${metrics.height}px`;
-  el.style.setProperty("--segmentator-thumb-x", `${metrics.x}px`);
-  el.style.setProperty("--segmentator-thumb-y", `${metrics.y}px`);
 }
 
 export function metricsApproxEqual(
@@ -424,6 +305,30 @@ export function metricsApproxEqual(
   );
 }
 
+type SpringAxis = { pos: number; vel: number; target: number };
+
+type SpringEngineState = {
+  x: SpringAxis;
+  y: SpringAxis;
+  width: SpringAxis;
+  height: SpringAxis;
+  scaleX: SpringAxis;
+  scaleY: SpringAxis;
+  stiffness: number;
+  damping: number;
+  rafId: number | null;
+  lastTime: number;
+  initialized: boolean;
+};
+
+function createAxis(v = 0): SpringAxis {
+  return { pos: v, vel: 0, target: v };
+}
+
+function isAxisSettled(axis: SpringAxis, eps = 0.05): boolean {
+  return Math.abs(axis.pos - axis.target) < eps && Math.abs(axis.vel) < 0.5;
+}
+
 function useSegmentatorThumb(
   groupRef: RefObject<HTMLDivElement | null>,
   selectedValue: string | undefined,
@@ -435,8 +340,204 @@ function useSegmentatorThumb(
   const dragStateRef = useRef(dragState);
   const [thumb, setThumb] = useState<SegmentatorThumbMetrics | null>(null);
   const isInitialMount = useRef(true);
+  const onFrameRef = useRef<(() => void) | null>(null);
+
+  const springRef = useRef<SpringEngineState>({
+    x: createAxis(0),
+    y: createAxis(0),
+    width: createAxis(0),
+    height: createAxis(0),
+    scaleX: createAxis(1),
+    scaleY: createAxis(1),
+    stiffness: 420,
+    damping: 32,
+    rafId: null,
+    lastTime: 0,
+    initialized: false,
+  });
 
   dragStateRef.current = dragState;
+
+  const stopSpringLoop = useCallback(() => {
+    const s = springRef.current;
+    if (s.rafId !== null && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(s.rafId);
+      s.rafId = null;
+    }
+    const el = thumbElRef.current;
+    if (el) el.removeAttribute("data-spring");
+  }, []);
+
+  const ensureSpringRunning = useCallback(() => {
+    const s = springRef.current;
+    if (typeof requestAnimationFrame !== "function") return;
+    const el = thumbElRef.current;
+    if (el) el.setAttribute("data-spring", "true");
+    if (s.rafId !== null) return;
+
+    s.lastTime = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min((now - s.lastTime) / 1000, 1 / 30);
+      s.lastTime = now;
+
+      onFrameRef.current?.();
+
+      const { stiffness, damping } = s;
+      const scaleStiffness = Math.max(stiffness, 520);
+      const scaleDamping = 34;
+
+      const nx = stepSpring(s.x.pos, s.x.vel, s.x.target, stiffness, damping, dt);
+      const ny = stepSpring(s.y.pos, s.y.vel, s.y.target, stiffness, damping, dt);
+      const nw = stepSpring(
+        s.width.pos,
+        s.width.vel,
+        s.width.target,
+        stiffness,
+        damping,
+        dt
+      );
+      const nh = stepSpring(
+        s.height.pos,
+        s.height.vel,
+        s.height.target,
+        stiffness,
+        damping,
+        dt
+      );
+      const nsx = stepSpring(
+        s.scaleX.pos,
+        s.scaleX.vel,
+        s.scaleX.target,
+        scaleStiffness,
+        scaleDamping,
+        dt
+      );
+      const nsy = stepSpring(
+        s.scaleY.pos,
+        s.scaleY.vel,
+        s.scaleY.target,
+        scaleStiffness,
+        scaleDamping,
+        dt
+      );
+
+      s.x.pos = nx.pos;
+      s.x.vel = nx.vel;
+      s.y.pos = ny.pos;
+      s.y.vel = ny.vel;
+      s.width.pos = nw.pos;
+      s.width.vel = nw.vel;
+      s.height.pos = nh.pos;
+      s.height.vel = nh.vel;
+      s.scaleX.pos = nsx.pos;
+      s.scaleX.vel = nsx.vel;
+      s.scaleY.pos = nsy.pos;
+      s.scaleY.vel = nsy.vel;
+
+      const targetEl = thumbElRef.current;
+      const currentMetrics: SegmentatorThumbMetrics = {
+        x: s.x.pos,
+        y: s.y.pos,
+        width: Math.max(0, s.width.pos),
+        height: Math.max(0, s.height.pos),
+      };
+      metricsRef.current = currentMetrics;
+
+      if (targetEl) {
+        targetEl.style.width = `${currentMetrics.width}px`;
+        targetEl.style.height = `${currentMetrics.height}px`;
+        targetEl.style.setProperty("--segmentator-thumb-x", `${currentMetrics.x}px`);
+        targetEl.style.setProperty("--segmentator-thumb-y", `${currentMetrics.y}px`);
+        targetEl.style.setProperty(
+          "--segmentator-thumb-scale",
+          String(s.scaleX.pos)
+        );
+        targetEl.style.setProperty(
+          "--segmentator-thumb-scale-y",
+          String(s.scaleY.pos)
+        );
+      }
+
+      const settled =
+        !dragStateRef.current.pressing &&
+        !dragStateRef.current.active &&
+        isAxisSettled(s.x) &&
+        isAxisSettled(s.y) &&
+        isAxisSettled(s.width) &&
+        isAxisSettled(s.height) &&
+        isAxisSettled(s.scaleX, 0.002) &&
+        isAxisSettled(s.scaleY, 0.002);
+
+      if (settled) {
+        s.x.pos = s.x.target;
+        s.x.vel = 0;
+        s.y.pos = s.y.target;
+        s.y.vel = 0;
+        s.width.pos = s.width.target;
+        s.width.vel = 0;
+        s.height.pos = s.height.target;
+        s.height.vel = 0;
+        s.scaleX.pos = s.scaleX.target;
+        s.scaleX.vel = 0;
+        s.scaleY.pos = s.scaleY.target;
+        s.scaleY.vel = 0;
+        s.rafId = null;
+        if (targetEl) {
+          applyThumbMetrics(
+            targetEl,
+            {
+              x: s.x.target,
+              y: s.y.target,
+              width: s.width.target,
+              height: s.height.target,
+            },
+            true,
+            s.scaleX.target,
+            s.scaleY.target
+          );
+          targetEl.removeAttribute("data-spring");
+        }
+        return;
+      }
+
+      s.rafId = requestAnimationFrame(tick);
+    };
+
+    s.rafId = requestAnimationFrame(tick);
+  }, []);
+
+  const setSpringTargets = useCallback(
+    (
+      targets: {
+        x?: number;
+        y?: number;
+        width?: number;
+        height?: number;
+        scaleX?: number;
+        scaleY?: number;
+      },
+      options?: {
+        stiffness?: number;
+        damping?: number;
+        velX?: number;
+        velY?: number;
+      }
+    ) => {
+      const s = springRef.current;
+      if (targets.x !== undefined) s.x.target = targets.x;
+      if (targets.y !== undefined) s.y.target = targets.y;
+      if (targets.width !== undefined) s.width.target = targets.width;
+      if (targets.height !== undefined) s.height.target = targets.height;
+      if (targets.scaleX !== undefined) s.scaleX.target = targets.scaleX;
+      if (targets.scaleY !== undefined) s.scaleY.target = targets.scaleY;
+      if (options?.stiffness !== undefined) s.stiffness = options.stiffness;
+      if (options?.damping !== undefined) s.damping = options.damping;
+      if (options?.velX !== undefined) s.x.vel = options.velX;
+      if (options?.velY !== undefined) s.y.vel = options.velY;
+      ensureSpringRunning();
+    },
+    [ensureSpringRunning]
+  );
 
   const measureThumb = useCallback((): SegmentatorThumbMetrics | null => {
     const group = groupRef.current;
@@ -452,32 +553,37 @@ function useSegmentatorThumb(
 
   const syncThumb = useCallback(
     (metrics: SegmentatorThumbMetrics, instant = false) => {
-      metricsRef.current = metrics;
+      const s = springRef.current;
+      const el = thumbElRef.current;
+      if (instant || !s.initialized || !el) {
+        stopSpringLoop();
+        s.x = createAxis(metrics.x);
+        s.y = createAxis(metrics.y);
+        s.width = createAxis(metrics.width);
+        s.height = createAxis(metrics.height);
+        s.scaleX = createAxis(1);
+        s.scaleY = createAxis(1);
+        s.initialized = true;
+        metricsRef.current = metrics;
+        setThumb(metrics);
+        if (el) applyThumbMetrics(el, metrics, true, 1, 1);
+        return;
+      }
+
       setThumb(metrics);
-      const el = thumbElRef.current;
-      if (el) applyThumbMetrics(el, metrics, instant);
+      setSpringTargets(
+        {
+          x: metrics.x,
+          y: metrics.y,
+          width: metrics.width,
+          height: metrics.height,
+          scaleX: 1,
+          scaleY: 1,
+        },
+        { stiffness: 420, damping: 32 }
+      );
     },
-    []
-  );
-
-  /** Imperative-only write — safe during drag (avoids React style thrashing / flicker). */
-  const writeThumbMetrics = useCallback(
-    (metrics: SegmentatorThumbMetrics, instant = false) => {
-      metricsRef.current = metrics;
-      const el = thumbElRef.current;
-      if (el) applyThumbMetrics(el, metrics, instant);
-    },
-    []
-  );
-
-  /** Continuous drag follow — transitions stay disabled until gesture ends. */
-  const writeThumbMetricsLive = useCallback(
-    (metrics: SegmentatorThumbMetrics) => {
-      metricsRef.current = metrics;
-      const el = thumbElRef.current;
-      if (el) applyThumbMetricsLive(el, metrics);
-    },
-    []
+    [setSpringTargets, stopSpringLoop]
   );
 
   const remeasureThumb = useCallback(() => {
@@ -492,10 +598,21 @@ function useSegmentatorThumb(
   const onThumbRef = useCallback((node: HTMLSpanElement | null) => {
     thumbElRef.current = node;
     if (node && metricsRef.current && isInitialMount.current) {
-      applyThumbMetrics(node, metricsRef.current, true);
+      const m = metricsRef.current;
+      const s = springRef.current;
+      s.x = createAxis(m.x);
+      s.y = createAxis(m.y);
+      s.width = createAxis(m.width);
+      s.height = createAxis(m.height);
+      s.scaleX = createAxis(1);
+      s.scaleY = createAxis(1);
+      s.initialized = true;
+      applyThumbMetrics(node, m, true, 1, 1);
       isInitialMount.current = false;
     }
   }, []);
+
+  useEffect(() => () => stopSpringLoop(), [stopSpringLoop]);
 
   useLayoutEffect(() => {
     // Press/drag owns the thumb via writeThumbMetrics — do not sync from React here.
@@ -585,7 +702,6 @@ function useSegmentatorThumb(
 
     const onScroll = () => {
       syncSegmentatorOverflowing(group);
-      remeasureThumb();
     };
     group.addEventListener("scroll", onScroll, { passive: true });
 
@@ -625,7 +741,14 @@ function useSegmentatorThumb(
     return () => cancelAnimationFrame(frame);
   }, [layoutKey, remeasureThumb]);
 
-  return { thumb, onThumbRef, writeThumbMetrics, writeThumbMetricsLive };
+  return {
+    thumb,
+    onThumbRef,
+    springRef,
+    onFrameRef,
+    setSpringTargets,
+    syncThumb,
+  };
 }
 
 export type SegmentatorGroupProps = Omit<
@@ -674,8 +797,14 @@ function SegmentatorGroupRoot({
     pressing: false,
     active: false,
   });
-  const { thumb, onThumbRef, writeThumbMetrics, writeThumbMetricsLive } =
-    useSegmentatorThumb(groupRef, value, layoutKey, dragState);
+  const {
+    thumb,
+    onThumbRef,
+    springRef,
+    onFrameRef,
+    setSpringTargets,
+    syncThumb,
+  } = useSegmentatorThumb(groupRef, value, layoutKey, dragState);
 
   const elementRef = elementProps.ref as Ref<HTMLDivElement> | undefined;
   const mergedRef = useCallback(
@@ -692,6 +821,7 @@ function SegmentatorGroupRoot({
   const resetPointerInteraction = useCallback(() => {
     pointerDragRef.current?.cleanupWindowListeners?.();
     pointerDragRef.current = null;
+    onFrameRef.current = null;
     setDragState({ pressing: false, active: false });
     const group = groupRef.current;
     if (group) {
@@ -702,10 +832,62 @@ function SegmentatorGroupRoot({
     );
     if (thumbEl) {
       thumbEl.removeAttribute("data-pressing");
-      // Leave data-instant cleared so the settle animation can run.
       thumbEl.removeAttribute("data-instant");
     }
-  }, []);
+  }, [onFrameRef]);
+
+  const updateDragThumb = useCallback(
+    (clientX: number, clientY: number) => {
+      const group = groupRef.current;
+      const drag = pointerDragRef.current;
+      if (!group || !drag || drag.itemBoxes.length === 0) return;
+
+      const now = performance.now();
+      const dt = Math.max((now - drag.lastSampleTime) / 1000, 0.001);
+      const vertical = direction === "vertical";
+      const deltaCoord = vertical
+        ? clientY - drag.lastClientY
+        : clientX - drag.lastClientX;
+      const instantVel = deltaCoord / dt;
+      drag.velocityPxPerSec = drag.velocityPxPerSec * 0.65 + instantVel * 0.35;
+      drag.lastClientX = clientX;
+      drag.lastClientY = clientY;
+      drag.lastSampleTime = now;
+
+      const rect = group.getBoundingClientRect();
+      const pointerContentCoord = vertical
+        ? clientY - rect.top + group.scrollTop
+        : clientX - rect.left + group.scrollLeft;
+
+      const result = interpolateContinuousThumb(
+        drag.itemBoxes,
+        pointerContentCoord - drag.grabOffset,
+        direction
+      );
+      if (!result) return;
+
+      if (result.activeIndex !== drag.activeIndex) {
+        drag.activeIndex = result.activeIndex;
+        const item = drag.items[result.activeIndex];
+        drag.previewValue = item?.dataset.value ?? drag.previewValue;
+        triggerSegmentatorHaptic("select");
+        if (item) applyDragPreview(group, item);
+      }
+
+      setSpringTargets(
+        {
+          x: result.x,
+          y: result.y,
+          width: result.width,
+          height: result.height,
+          scaleX: result.scaleX * 0.97,
+          scaleY: result.scaleY * 0.95,
+        },
+        { stiffness: 680, damping: 42 }
+      );
+    },
+    [direction, setSpringTargets]
+  );
 
   const finishPointerInteraction = useCallback(
     (pointerId: number) => {
@@ -720,86 +902,65 @@ function SegmentatorGroupRoot({
         group.releasePointerCapture(pointerId);
       }
 
-      if (drag.moved) {
+      const vertical = direction === "vertical";
+      const s = springRef.current;
+      const currentCenter = vertical
+        ? s.y.pos + s.height.pos / 2
+        : s.x.pos + s.width.pos / 2;
+
+      if (drag.moved && drag.itemBoxes.length > 0) {
         consumeClickRef.current = true;
-        const nextValue = drag.previewValue ?? value;
-        if (nextValue) {
-          setValue(nextValue);
+        const releaseIdx = pickReleaseItemIndex(
+          drag.itemBoxes,
+          currentCenter,
+          drag.velocityPxPerSec,
+          direction
+        );
+        const targetBox = drag.itemBoxes[releaseIdx];
+        const targetValue =
+          drag.items[releaseIdx]?.dataset.value ?? drag.previewValue ?? value;
+        const releaseVel = Math.max(
+          -1800,
+          Math.min(1800, drag.velocityPxPerSec)
+        );
+        setSpringTargets(
+          {
+            x: targetBox.x,
+            y: targetBox.y,
+            width: targetBox.width,
+            height: targetBox.height,
+            scaleX: 1,
+            scaleY: 1,
+          },
+          {
+            stiffness: 420,
+            damping: 32,
+            ...(vertical ? { velY: releaseVel } : { velX: releaseVel }),
+          }
+        );
+        if (targetValue) setValue(targetValue);
+      } else {
+        setSpringTargets(
+          { scaleX: 1, scaleY: 1 },
+          { stiffness: 420, damping: 32 }
+        );
+        if (drag.previewValue && drag.previewValue !== value) {
+          consumeClickRef.current = true;
+          setValue(drag.previewValue);
         }
-      } else if (drag.previewValue && drag.previewValue !== value) {
-        consumeClickRef.current = true;
-        setValue(drag.previewValue);
       }
 
       resetPointerInteraction();
     },
-    [resetPointerInteraction, setValue, value, consumeClickRef]
-  );
-
-  const updateDragThumb = useCallback(
-    (clientX: number, clientY: number) => {
-      const group = groupRef.current;
-      const drag = pointerDragRef.current;
-      if (!group || !drag) return null;
-
-      const items = getEnabledSegmentatorItems(group);
-      if (items.length === 0) return null;
-
-      const fallback =
-        drag.fallback ??
-        (() => {
-          const selected = group.querySelector<HTMLButtonElement>(
-            '.aviala-segmentator-item[data-selected="true"]'
-          );
-          if (selected) return measureItemThumbMetrics(selected, group);
-          return measureItemThumbMetrics(items[0], group);
-        })();
-
-      const { metrics, item } = computeDragThumbMetrics(
-        group,
-        items,
-        clientX,
-        clientY,
-        fallback,
-        direction
-      );
-      const nextPreviewValue = item?.dataset.value ?? drag.previewValue;
-      const itemChanged =
-        !!nextPreviewValue && nextPreviewValue !== drag.previewValue;
-
-      if (itemChanged) {
-        triggerSegmentatorHaptic("select");
-        // Hold animated writes long enough for the cross-item settle to play.
-        drag.snapUntil = performance.now() + 540;
-        if (item) {
-          applyDragPreview(group, item);
-        }
-      }
-      drag.previewValue = nextPreviewValue;
-
-      const prev = drag.lastMetrics;
-      const jumpDistance = prev
-        ? Math.abs(metrics.x - prev.x) +
-          Math.abs(metrics.y - prev.y) +
-          Math.abs(metrics.width - prev.width) +
-          Math.abs(metrics.height - prev.height)
-        : Number.POSITIVE_INFINITY;
-      const settling = performance.now() < (drag.snapUntil ?? 0);
-      const shouldAnimate =
-        itemChanged ||
-        settling ||
-        jumpDistance >= SEGMENTATOR_DRAG_ANIMATE_JUMP_PX;
-
-      drag.lastMetrics = metrics;
-
-      if (shouldAnimate) {
-        writeThumbMetrics(metrics, false);
-      } else {
-        writeThumbMetricsLive(metrics);
-      }
-      return item;
-    },
-    [direction, writeThumbMetrics, writeThumbMetricsLive]
+    [
+      consumeClickRef,
+      direction,
+      resetPointerInteraction,
+      setSpringTargets,
+      setValue,
+      springRef,
+      value,
+    ]
   );
 
   const attachWindowDragListeners = useCallback(
@@ -862,8 +1023,7 @@ function SegmentatorGroupRoot({
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (disabled || !isSegmentatorDragPointer(event.pointerType)) return;
-    // When overflowing on the main axis, pan owns the gesture — keep tap-to-select only.
-    if (isSegmentatorOverflowing(groupRef.current)) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
 
     const pressedItem = getPressedItemFromTarget(event.target);
     if (!pressedItem) return;
@@ -871,8 +1031,33 @@ function SegmentatorGroupRoot({
     const group = groupRef.current;
     if (!group) return;
 
-    const metrics = measureItemThumbMetrics(pressedItem, group);
+    // On touch when overflowing, panning from an unselected item scrolls the strip.
+    if (
+      event.pointerType === "touch" &&
+      isSegmentatorOverflowing(group) &&
+      pressedItem.getAttribute("data-selected") !== "true"
+    ) {
+      return;
+    }
+
+    const items = getEnabledSegmentatorItems(group);
+    if (items.length === 0) return;
+    const itemBoxes = items.map((item) => measureItemThumbMetrics(item, group));
+    const pressedIndex = Math.max(0, items.indexOf(pressedItem));
+    const pressedBox = itemBoxes[pressedIndex];
     const pressedValue = pressedItem.dataset.value ?? value ?? null;
+
+    const vertical = direction === "vertical";
+    const rect = group.getBoundingClientRect();
+    const pointerContentCoord = vertical
+      ? event.clientY - rect.top + group.scrollTop
+      : event.clientX - rect.left + group.scrollLeft;
+
+    const isSelected = pressedItem.getAttribute("data-selected") === "true";
+    const pressedCenter = vertical
+      ? pressedBox.y + pressedBox.height / 2
+      : pressedBox.x + pressedBox.width / 2;
+    const grabOffset = isSelected ? pointerContentCoord - pressedCenter : 0;
 
     triggerSegmentatorHaptic("press");
     event.preventDefault();
@@ -881,17 +1066,60 @@ function SegmentatorGroupRoot({
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
+      lastClientX: event.clientX,
+      lastClientY: event.clientY,
+      lastSampleTime: performance.now(),
+      velocityPxPerSec: 0,
+      grabOffset,
       moved: false,
-      fallback: metrics,
+      items,
+      itemBoxes,
+      activeIndex: pressedIndex,
       previewValue: pressedValue,
-      lastMetrics: metrics,
     };
     pointerDragRef.current = drag;
     drag.cleanupWindowListeners = attachWindowDragListeners(event.pointerId);
 
-    // Animate onto the pressed item (including when it wasn't selected), and
-    // let press-scale transition run — do not use live/instant writes here.
-    writeThumbMetrics(metrics, false);
+    onFrameRef.current = () => {
+      const currentDrag = pointerDragRef.current;
+      if (!currentDrag || !currentDrag.moved || !isSegmentatorOverflowing(group)) {
+        return;
+      }
+      const gRect = group.getBoundingClientRect();
+      const edgeZone = 32;
+      if (vertical) {
+        if (currentDrag.lastClientY < gRect.top + edgeZone) {
+          group.scrollTop -= 6;
+          updateDragThumb(currentDrag.lastClientX, currentDrag.lastClientY);
+        } else if (currentDrag.lastClientY > gRect.bottom - edgeZone) {
+          group.scrollTop += 6;
+          updateDragThumb(currentDrag.lastClientX, currentDrag.lastClientY);
+        }
+      } else {
+        if (currentDrag.lastClientX < gRect.left + edgeZone) {
+          group.scrollLeft -= 6;
+          updateDragThumb(currentDrag.lastClientX, currentDrag.lastClientY);
+        } else if (currentDrag.lastClientX > gRect.right - edgeZone) {
+          group.scrollLeft += 6;
+          updateDragThumb(currentDrag.lastClientX, currentDrag.lastClientY);
+        }
+      }
+    };
+
+    if (!springRef.current.initialized) {
+      syncThumb(pressedBox, true);
+    }
+    setSpringTargets(
+      {
+        x: pressedBox.x,
+        y: pressedBox.y,
+        width: pressedBox.width,
+        height: pressedBox.height,
+        scaleX: 0.96,
+        scaleY: 0.94,
+      },
+      { stiffness: 520, damping: 34 }
+    );
     applyDragPreview(group, pressedItem);
     setDragState({ pressing: true, active: false });
     group.setPointerCapture(event.pointerId);

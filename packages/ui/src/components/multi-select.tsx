@@ -2,7 +2,7 @@ import {
   PopoverContent as UiPopoverContent,
   type PopoverContentState,
 } from "@ui-sdk/react/popover";
-import { DirectionArrowDownLight, SymbolRight } from "@aviala-design/icons";
+import { DirectionArrowDownLight, SymbolRightCircle } from "@aviala-design/icons";
 import {
   forwardRef,
   useCallback,
@@ -420,7 +420,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                     </Typography>
                     {checked && (
                       <span className="aviala-select-item__indicator">
-                        <SymbolRight aria-hidden />
+                        <SymbolRightCircle thickness="Medium" aria-hidden />
                       </span>
                     )}
                   </div>

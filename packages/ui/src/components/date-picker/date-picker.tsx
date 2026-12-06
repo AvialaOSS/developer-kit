@@ -3,7 +3,9 @@ import {
   type PopoverContentState,
 } from "@ui-sdk/react/popover";
 import {
+  DirectionArrowLeft,
   DirectionArrowLeftLight,
+  DirectionArrowRight,
   DirectionArrowRightLight,
   TimeAndDateClock,
   TimeAndDateDate,
@@ -46,6 +48,7 @@ import {
   useDatePickerContext,
   type DatePickerMode,
   type DatePickerPanel,
+  type DatePickerRangeSlot,
   type DatePickerSize,
   type DatePickerTimeValue,
 } from "./date-picker-context";
@@ -260,6 +263,8 @@ export function DatePicker(props: DatePickerProps) {
     )
   );
   const [focusedDay, setFocusedDay] = useState<Date | null>(null);
+  const [activeRangeSlot, setActiveRangeSlot] =
+    useState<DatePickerRangeSlot>("start");
 
   const { shouldCommitOpenChange } = useCloseSuppression({ open, disabled });
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -289,6 +294,7 @@ export function DatePicker(props: DatePickerProps) {
     if (!open) {
       setRangeDraftFrom(undefined);
       setActivePanel("date");
+      setActiveRangeSlot("start");
       return;
     }
 
@@ -456,9 +462,25 @@ export function DatePicker(props: DatePickerProps) {
       const withTime = (d: Date) =>
         enableTime ? applyTimeToDate(d, timeValue.hours, timeValue.minutes) : d;
 
+      if (activeRangeSlot === "end" && currentFrom && currentTo) {
+        const normalized = normalizeRange(currentFrom, day);
+        commitRange({
+          from: normalized.from ? withTime(normalized.from) : undefined,
+          to: normalized.to ? withTime(normalized.to) : undefined,
+        });
+        setRangeDraftFrom(undefined);
+        if (switchToTime) {
+          setActivePanel("time");
+        } else if (shouldClose) {
+          handleOpenChange(false);
+        }
+        return;
+      }
+
       if (!currentFrom || (currentFrom && currentTo)) {
         setRangeDraftFrom(day);
         commitRange({ from: withTime(day), to: undefined });
+        setActiveRangeSlot("end");
         return;
       }
 
@@ -486,6 +508,7 @@ export function DatePicker(props: DatePickerProps) {
       }
     },
     [
+      activeRangeSlot,
       commitRange,
       commitSingle,
       disabled,
@@ -519,6 +542,8 @@ export function DatePicker(props: DatePickerProps) {
             ? { from: rangeDraftFrom, to: rangeValue.to }
             : rangeValue
           : rangeValue,
+      activeRangeSlot,
+      setActiveRangeSlot,
       selectDate,
       commitTypedValue,
       minDate,
@@ -535,6 +560,7 @@ export function DatePicker(props: DatePickerProps) {
     }),
     [
       activePanel,
+      activeRangeSlot,
       commitTypedValue,
       disabled,
       enableTime,
@@ -616,6 +642,30 @@ function formatTriggerValue(
   return null;
 }
 
+function formatRangeSlotValue(
+  date: Date | undefined,
+  enableTime: boolean,
+  timeValue: DatePickerTimeValue
+): string {
+  if (!date) return "";
+  return enableTime
+    ? formatDisplayDateTime(date, timeValue.hours, timeValue.minutes)
+    : formatIsoDate(date);
+}
+
+function splitRangePlaceholder(text: string, fallback: string): [string, string] {
+  for (const sep of [" 至 ", " - ", " – "]) {
+    const idx = text.indexOf(sep);
+    if (idx !== -1) {
+      return [
+        text.slice(0, idx).trim() || fallback,
+        text.slice(idx + sep.length).trim() || fallback,
+      ];
+    }
+  }
+  return [fallback, fallback];
+}
+
 export const DatePickerTrigger = forwardRef<
   HTMLInputElement,
   DatePickerTriggerProps
@@ -642,6 +692,7 @@ export const DatePickerTrigger = forwardRef<
     ref
   ) => {
     const locale = useLocaleMessages("DatePicker");
+    const rtl = useRtl();
     const {
       open,
       setOpen,
@@ -650,6 +701,8 @@ export const DatePickerTrigger = forwardRef<
       mode,
       singleValue,
       rangeValue,
+      activeRangeSlot,
+      setActiveRangeSlot,
       enableTime,
       timeValue,
       commitTypedValue,
@@ -663,6 +716,7 @@ export const DatePickerTrigger = forwardRef<
     const resolvedRangePlaceholder =
       rangePlaceholder ?? locale.rangePlaceholder;
     const inputRef = useRef<HTMLInputElement>(null);
+    const endInputRef = useRef<HTMLInputElement>(null);
     const editingRef = useRef(false);
 
     const setInputRefs = useCallback(
@@ -703,12 +757,30 @@ export const DatePickerTrigger = forwardRef<
     const emptyPlaceholder =
       mode === "range" ? resolvedRangePlaceholder : defaultPlaceholder;
     const formattedText = typeof formatted === "string" ? formatted : null;
+    const startFormatted = formatRangeSlotValue(
+      rangeValue.from,
+      enableTime,
+      timeValue
+    );
+    const endFormatted = formatRangeSlotValue(
+      rangeValue.to,
+      enableTime,
+      timeValue
+    );
+    const [startPlaceholder, endPlaceholder] = splitRangePlaceholder(
+      resolvedRangePlaceholder,
+      defaultPlaceholder
+    );
     const [draft, setDraft] = useState(formattedText ?? "");
+    const [startDraft, setStartDraft] = useState(startFormatted);
+    const [endDraft, setEndDraft] = useState(endFormatted);
 
     useEffect(() => {
       if (editingRef.current) return;
       setDraft(formattedText ?? "");
-    }, [formattedText]);
+      setStartDraft(startFormatted);
+      setEndDraft(endFormatted);
+    }, [endFormatted, formattedText, startFormatted]);
 
     const commitDraft = useCallback(() => {
       const nextText = draft;
@@ -719,15 +791,47 @@ export const DatePickerTrigger = forwardRef<
       return ok;
     }, [commitTypedValue, draft, formattedText]);
 
+    const commitRangeSlotDraft = useCallback(
+      (slot: DatePickerRangeSlot, nextStart: string, nextEnd: string) => {
+        const rawStart = nextStart.trim();
+        const rawEnd = nextEnd.trim();
+        if (!rawStart && !rawEnd) {
+          return commitTypedValue("");
+        }
+        const combined =
+          rawStart && rawEnd
+            ? `${rawStart}${rangeSeparator}${rawEnd}`
+            : rawStart || rawEnd;
+        const ok = commitTypedValue(combined);
+        if (!ok) {
+          if (slot === "start") setStartDraft(startFormatted);
+          else setEndDraft(endFormatted);
+        }
+        return ok;
+      },
+      [
+        commitTypedValue,
+        endFormatted,
+        rangeSeparator,
+        startFormatted,
+      ]
+    );
+
     const openPicker = () => {
       if (disabled) return;
       setOpen(true);
     };
 
     const showEditableInput = editable && displayValue == null;
+    const rangeArrowIcon = rtl ? (
+      <DirectionArrowLeft aria-hidden />
+    ) : (
+      <DirectionArrowRight aria-hidden />
+    );
 
     if (!showEditableInput) {
       const hasValue = formatted != null && formatted !== false;
+      const isStructuredRange = mode === "range" && displayValue == null;
       return (
         <PopoverTrigger asChild>
           <button
@@ -752,20 +856,245 @@ export const DatePickerTrigger = forwardRef<
               ),
               "aviala-datepicker-trigger__slot"
             )}
-            <span className="aviala-datepicker-trigger__field">
-              <span
-                className={cn(
-                  "aviala-datepicker-trigger__value",
-                  typographyVariants({ level: "text" })
-                )}
-                data-placeholder={hasValue ? undefined : "true"}
-              >
-                {hasValue ? formatted : emptyPlaceholder}
+            {isStructuredRange ? (
+              <span className="aviala-datepicker-trigger__range">
+                <span
+                  className="aviala-datepicker-trigger__range-segment"
+                  data-active={
+                    open && activeRangeSlot === "start" ? "true" : undefined
+                  }
+                  onClick={() => setActiveRangeSlot("start")}
+                >
+                  <span
+                    className={cn(
+                      "aviala-datepicker-trigger__value",
+                      typographyVariants({ level: "text" })
+                    )}
+                    data-placeholder={startFormatted ? undefined : "true"}
+                  >
+                    {startFormatted || startPlaceholder}
+                  </span>
+                </span>
+                <span
+                  className="aviala-datepicker-trigger__range-arrow"
+                  aria-hidden
+                >
+                  {rangeArrowIcon}
+                </span>
+                <span
+                  className="aviala-datepicker-trigger__range-segment"
+                  data-active={
+                    open && activeRangeSlot === "end" ? "true" : undefined
+                  }
+                  onClick={() => setActiveRangeSlot("end")}
+                >
+                  <span
+                    className={cn(
+                      "aviala-datepicker-trigger__value",
+                      typographyVariants({ level: "text" })
+                    )}
+                    data-placeholder={endFormatted ? undefined : "true"}
+                  >
+                    {endFormatted || endPlaceholder}
+                  </span>
+                </span>
               </span>
-            </span>
+            ) : (
+              <span className="aviala-datepicker-trigger__field">
+                <span
+                  className={cn(
+                    "aviala-datepicker-trigger__value",
+                    typographyVariants({ level: "text" })
+                  )}
+                  data-placeholder={hasValue ? undefined : "true"}
+                >
+                  {hasValue ? formatted : emptyPlaceholder}
+                </span>
+              </span>
+            )}
             {renderSlotIcon(rightIcon, "aviala-datepicker-trigger__slot")}
           </button>
         </PopoverTrigger>
+      );
+    }
+
+    if (mode === "range") {
+      const handleSegmentBlur =
+        (slot: DatePickerRangeSlot) =>
+        (event: React.FocusEvent<HTMLInputElement>) => {
+          editingRef.current = false;
+          window.setTimeout(() => {
+            const active = document.activeElement;
+            if (
+              active?.closest(
+                ".aviala-datepicker-content, .aviala-datepicker-trigger"
+              )
+            ) {
+              return;
+            }
+            commitRangeSlotDraft(slot, startDraft, endDraft);
+          }, 0);
+          onBlur?.(event);
+        };
+
+      return (
+        <PopoverAnchor asChild>
+          <div
+            className={cn(
+              "aviala-datepicker-trigger aviala-focus-ring",
+              className
+            )}
+            data-size={size}
+            data-mode={mode}
+            data-all-round={allRound ? "true" : "false"}
+            data-state={open ? "open" : "closed"}
+            data-error={resolvedError ? "true" : undefined}
+            data-disabled={disabled ? "true" : undefined}
+            onMouseDown={(event) => {
+              if (disabled) return;
+              if (
+                event.target === inputRef.current ||
+                event.target === endInputRef.current
+              ) {
+                return;
+              }
+              event.preventDefault();
+              const target =
+                activeRangeSlot === "end"
+                  ? endInputRef.current
+                  : inputRef.current;
+              target?.focus();
+              openPicker();
+            }}
+          >
+            {renderSlotIcon(
+              leftIcon ?? (
+                <TimeAndDateDate level="text" biggerSize aria-hidden />
+              ),
+              "aviala-datepicker-trigger__slot"
+            )}
+            <div className="aviala-datepicker-trigger__range">
+              <span
+                className="aviala-datepicker-trigger__range-segment"
+                data-active={
+                  open && activeRangeSlot === "start" ? "true" : undefined
+                }
+                onMouseDown={() => setActiveRangeSlot("start")}
+              >
+                <input
+                  ref={setInputRefs}
+                  type="text"
+                  className={cn(
+                    "aviala-datepicker-trigger__input",
+                    typographyVariants({ level: "text" })
+                  )}
+                  value={startDraft}
+                  placeholder={startPlaceholder}
+                  disabled={disabled}
+                  aria-expanded={open}
+                  aria-haspopup="dialog"
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(event) => setStartDraft(event.target.value)}
+                  onFocus={(event) => {
+                    if (restoreFocusRef.current) {
+                      restoreFocusRef.current = false;
+                      editingRef.current = false;
+                      onFocus?.(event);
+                      return;
+                    }
+                    editingRef.current = true;
+                    setActiveRangeSlot("start");
+                    openPicker();
+                    onFocus?.(event);
+                  }}
+                  onBlur={handleSegmentBlur("start")}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      commitRangeSlotDraft("start", startDraft, endDraft);
+                      setActiveRangeSlot("end");
+                      endInputRef.current?.focus();
+                    }
+                    if (event.key === "Escape") {
+                      editingRef.current = false;
+                      setStartDraft(startFormatted);
+                      setEndDraft(endFormatted);
+                      setOpen(false);
+                    }
+                    if (event.key === "ArrowDown" && !open) {
+                      event.preventDefault();
+                      openPicker();
+                    }
+                    onKeyDown?.(event);
+                  }}
+                  {...props}
+                />
+              </span>
+              <span
+                className="aviala-datepicker-trigger__range-arrow"
+                aria-hidden
+              >
+                {rangeArrowIcon}
+              </span>
+              <span
+                className="aviala-datepicker-trigger__range-segment"
+                data-active={
+                  open && activeRangeSlot === "end" ? "true" : undefined
+                }
+                onMouseDown={() => setActiveRangeSlot("end")}
+              >
+                <input
+                  ref={endInputRef}
+                  type="text"
+                  className={cn(
+                    "aviala-datepicker-trigger__input",
+                    typographyVariants({ level: "text" })
+                  )}
+                  value={endDraft}
+                  placeholder={endPlaceholder}
+                  disabled={disabled}
+                  aria-expanded={open}
+                  aria-haspopup="dialog"
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(event) => setEndDraft(event.target.value)}
+                  onFocus={(event) => {
+                    if (restoreFocusRef.current) {
+                      restoreFocusRef.current = false;
+                      editingRef.current = false;
+                      onFocus?.(event);
+                      return;
+                    }
+                    editingRef.current = true;
+                    setActiveRangeSlot("end");
+                    openPicker();
+                    onFocus?.(event);
+                  }}
+                  onBlur={handleSegmentBlur("end")}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      commitRangeSlotDraft("end", startDraft, endDraft);
+                    }
+                    if (event.key === "Escape") {
+                      editingRef.current = false;
+                      setStartDraft(startFormatted);
+                      setEndDraft(endFormatted);
+                      setOpen(false);
+                    }
+                    if (event.key === "ArrowDown" && !open) {
+                      event.preventDefault();
+                      openPicker();
+                    }
+                    onKeyDown?.(event);
+                  }}
+                />
+              </span>
+            </div>
+            {renderSlotIcon(rightIcon, "aviala-datepicker-trigger__slot")}
+          </div>
+        </PopoverAnchor>
       );
     }
 

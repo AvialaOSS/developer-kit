@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 提升 `.aviala-scroll-picker-column__clip-item.aviala-typography` 样式权重，避免被共享 `.aviala-typography--text` 覆盖导致中间选中项失去主题高亮色。
+
 ### Changed
 
 - 表面改用统一三层浮层阴影（`--scroll-picker-effect-shadow-ambient/near/border-*`），移除 1px 外边框；显式 `--scroll-picker-shadow` 覆盖仍优先。

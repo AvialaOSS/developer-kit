@@ -18,12 +18,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { renderInputBadgeArea } from "../lib/render-input-badge";
 import { renderSlotIcon } from "../lib/render-slot-icon";
 import { cn } from "../lib/utils";
 import { spiralDebugId } from "../lib/spiral-debug";
 import { useLocaleMessages } from "../locale";
 import { typographyVariants } from "./typography";
-import { Badge } from "./badge";
 import {
   inputRootVariants,
   type InputAppearance,
@@ -82,20 +82,6 @@ function decimalPlaces(n: number): number {
   const text = String(n);
   const i = text.indexOf(".");
   return i === -1 ? 0 : text.length - i - 1;
-}
-
-function renderBadgeArea(node: ReactNode): ReactNode {
-  if (node == null || node === false) return null;
-
-  return (
-    <span className="aviala-input__badge-area">
-      {isValidElement(node) && node.type === Badge ? (
-        node
-      ) : (
-        <Badge>{node}</Badge>
-      )}
-    </span>
-  );
 }
 
 const numberInputRootVariants = inputRootVariants;
@@ -248,7 +234,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           "number-input.left-icon",
           "var(--input-slot-icon-size, var(--number-input-size-icon-width))"
         )}
-        {renderBadgeArea(leftBadge)}
+        {renderInputBadgeArea(leftBadge, appearance, focused)}
 
         <div
           className="aviala-input__field relative z-[1] flex min-w-0 flex-1 flex-col justify-center"
@@ -279,7 +265,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           />
         </div>
 
-        {renderBadgeArea(rightBadge)}
+        {renderInputBadgeArea(rightBadge, appearance, focused)}
         {renderSlotIcon(
           rightIcon,
           "aviala-input__slot",

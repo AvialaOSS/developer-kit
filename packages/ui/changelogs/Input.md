@@ -7,6 +7,7 @@
 - 新增 `appearance` 属性并导出 `InputAppearance`（`default` | `outline` | `no-background`）；默认外观保持原填充表面与旧覆盖不变。
 - `outline` 消费 `--base-input-color-outline-*`：背景改用透明体系（`quaternary-background-default` → `quaternary-background-hover` → `white-only`）并由 `::before` 镂空遮罩绘制 2-stop 渐变描边，避免悬浮透出边框底色并保持与 `default` 等高。
 - `no-background` 默认/悬浮消费 `--base-input-color-no-background-background-*`，激活/焦点切换白底并叠加 primary 渐变描边；交互过渡统一为 `250ms ease`（含 `@property` 渐变边框插值与 `prefers-reduced-motion` 降级）。
+- `leftBadge` / `rightBadge` 对齐新版 `badge area` 规范：默认采用 `text` + `large` + `lineHeightFix="off"` + `primary={false}` 且无额外纵向内边距；`default` 外观失焦时使用 `light` 白底、聚焦切为 `normal` 灰底（`outline` / `no-background` 始终使用 `normal`），并支持 `250ms ease` 颜色过渡与显式 `<Badge>` props 覆盖。
 
 ## 3.1.0
 

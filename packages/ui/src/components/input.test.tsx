@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Badge } from "./badge";
 import { Input, inputRootVariants } from "./input";
 
 describe("Input appearance", () => {
@@ -42,5 +43,21 @@ describe("Input appearance", () => {
     expect(html).toContain('data-size="big"');
     expect(html).toContain('data-error="true"');
     expect(html).toContain("aviala-input--outline");
+  });
+
+  it("renders badge areas with text/large/lhf-off and appearance-adaptive style", () => {
+    const defaultHtml = renderToStaticMarkup(
+      <Input leftBadge="New" rightBadge={<Badge style="success">Live</Badge>} />
+    );
+    expect(defaultHtml).toContain("aviala-badge--level-text");
+    expect(defaultHtml).toContain("aviala-badge--size-large");
+    expect(defaultHtml).toContain("aviala-badge--lhf-off");
+    expect(defaultHtml).toContain("aviala-badge--style-light");
+    expect(defaultHtml).toContain("aviala-badge--style-success");
+
+    const outlineHtml = renderToStaticMarkup(
+      <Input appearance="outline" leftBadge="New" />
+    );
+    expect(outlineHtml).toContain("aviala-badge--style-normal");
   });
 });

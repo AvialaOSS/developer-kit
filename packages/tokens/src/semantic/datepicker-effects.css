@@ -374,29 +374,74 @@
   );
 }
 
-/* Range mode — a dedicated bottom indicator replaces the full active ring. */
-.aviala-datepicker-trigger[data-mode="range"][data-state="open"]:not(
-    [data-error="true"]
-  ) {
-  box-shadow: var(
-    --input-shell-focus-shadow,
-    var(
-      --input-surface-shadow,
-      inset 0 -0.5px 0 var(--date-picker-input-color-shadow-default)
-    )
-  );
+/* Range mode keeps the full active ring and highlights the active segment
+   with a dedicated 2px bottom indicator matching Figma 496:47575. */
+.aviala-datepicker-trigger[data-mode="range"][data-state="open"]
+  > .aviala-datepicker-trigger__slot:first-child {
+  color: var(--date-picker-input-color-text-active);
 }
-.aviala-datepicker-trigger[data-mode="range"]:is(
-    [data-state="open"],
-    :focus-within
-  ):not([data-error="true"])::after {
+.aviala-datepicker-trigger__range {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--input-shell-gap);
+}
+.aviala-datepicker-trigger__range-segment {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  align-items: center;
+  padding: var(--input-shell-field-py) 0;
+  cursor: inherit;
+  font-size: var(--input-font-size, var(--typography-text-size));
+  line-height: var(--input-line-height, var(--typography-text-line-height));
+}
+.aviala-datepicker-trigger__range-segment[data-active="true"] {
+  color: var(--date-picker-input-color-text-active);
+}
+.aviala-datepicker-trigger__range-segment::after {
   content: "";
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   height: var(--date-picker-input-size-range-indicator-height, 2px);
+  border-start-start-radius: var(--navigation-item-size-indicator-radius, 6px);
+  border-start-end-radius: var(--navigation-item-size-indicator-radius, 6px);
   background-color: var(--date-picker-input-color-range-indicator-active);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
   pointer-events: none;
+}
+.aviala-datepicker-trigger__range-segment[data-active="true"]::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.aviala-datepicker-trigger__range-arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: var(--input-shell-slot-py) 0;
+  color: var(--input-fg, var(--date-picker-input-color-icon-default));
+  opacity: var(--input-icon-opacity, 1);
+}
+.aviala-datepicker-trigger__range-arrow svg {
+  width: var(--input-slot-icon-size, var(--date-picker-input-size-icon-width));
+  height: var(
+    --input-slot-icon-size,
+    var(--date-picker-input-size-icon-width)
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviala-datepicker-trigger__range-segment::after {
+    transition: none;
+  }
 }
 
 .aviala-datepicker-trigger[data-error="true"] {

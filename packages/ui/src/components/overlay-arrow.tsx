@@ -65,12 +65,23 @@ export const OverlayArrowHost = forwardRef<
 
       const apply = () => {
         const side = node.getAttribute("data-side");
-        node.style.top = side === "bottom" ? "0" : "";
-        node.style.bottom = side === "top" ? "0" : "";
-        node.style.right = side === "left" ? "0" : "";
-        // `@ui-sdk/core` writes `left`/`top` for the along-edge offset.
-        // Only the side that owns the left edge may overwrite it.
-        if (side === "right") node.style.left = "0";
+        if (side === "bottom") {
+          node.style.top = "0";
+          node.style.bottom = "";
+          node.style.right = "";
+        } else if (side === "top") {
+          node.style.top = "";
+          node.style.bottom = "0";
+          node.style.right = "";
+        } else if (side === "right") {
+          node.style.left = "0";
+          node.style.right = "";
+          node.style.bottom = "";
+        } else if (side === "left") {
+          node.style.left = "";
+          node.style.right = "0";
+          node.style.bottom = "";
+        }
         node.style.transformOrigin =
           side === "bottom"
             ? "center 0"

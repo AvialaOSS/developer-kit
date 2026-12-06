@@ -7,11 +7,11 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
 } from "react";
+import { renderInputBadgeArea } from "../lib/render-input-badge";
 import { renderSlotIcon } from "../lib/render-slot-icon";
 import { cn } from "../lib/utils";
 import { spiralDebugId } from "../lib/spiral-debug";
 import { typographyVariants } from "./typography";
-import { Badge } from "./badge";
 import { useResolvedControlError } from "./form-field-context";
 
 /** Figma Components → Information Collect → BaseInput */
@@ -46,20 +46,6 @@ const inputRootVariants = cva("aviala-input relative min-w-0 font-sans", {
     appearance: "default",
   },
 });
-
-function renderBadgeArea(node: ReactNode): ReactNode {
-  if (node == null || node === false) return null;
-
-  return (
-    <span className="aviala-input__badge-area">
-      {isValidElement(node) && node.type === Badge ? (
-        node
-      ) : (
-        <Badge>{node}</Badge>
-      )}
-    </span>
-  );
-}
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> &
   Omit<VariantProps<typeof inputRootVariants>, "appearance"> & {
@@ -130,7 +116,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           "input.left-icon",
           "var(--input-slot-icon-size, var(--base-input-size-icon-width))"
         )}
-        {renderBadgeArea(leftBadge)}
+        {renderInputBadgeArea(leftBadge, appearance, focused)}
 
         <div
           className="aviala-input__field relative z-[1] flex min-w-0 flex-1 flex-col justify-center"
@@ -170,7 +156,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           />
         </div>
 
-        {renderBadgeArea(rightBadge)}
+        {renderInputBadgeArea(rightBadge, appearance, focused)}
         {renderSlotIcon(
           rightIcon,
           "aviala-input__slot",

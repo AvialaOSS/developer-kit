@@ -5,6 +5,7 @@
 ### Fixed
 
 - 点击浮层外部时焦点留在用户点击的位置，不再被拉回触发器。
+- 打开面板时不再给默认聚焦的已选中项套用悬浮灰底（仅键盘导航 `html[data-aviala-kbd]` 或真实 hover 高亮），选中对勾改为 `SymbolRightCircle` Medium。
 
 ## 3.1.0
 

@@ -13,6 +13,8 @@ export type DatePickerMode = "single" | "range";
 export type DatePickerPanel = "date" | "time" | "month";
 export type DatePickerTimeValue = { hours: number; minutes: number };
 
+export type DatePickerRangeSlot = "start" | "end";
+
 export type DatePickerContextValue = {
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -23,6 +25,8 @@ export type DatePickerContextValue = {
   setViewMonth: (month: Date) => void;
   singleValue?: Date;
   rangeValue: DateRange;
+  activeRangeSlot: DatePickerRangeSlot;
+  setActiveRangeSlot: (slot: DatePickerRangeSlot) => void;
   selectDate: (
     date: Date,
     options?: { close?: boolean; switchToTime?: boolean }

@@ -633,7 +633,13 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
+  touch-action: pan-y;
+  user-select: none;
   scrollbar-width: none;
+}
+
+.aviala-segmentator-group[data-overflowing="true"] {
+  touch-action: pan-x;
 }
 
 .aviala-segmentator-group[data-direction="vertical"] {
@@ -645,6 +651,11 @@
   overflow-y: auto;
   overscroll-behavior-x: auto;
   overscroll-behavior-y: contain;
+  touch-action: pan-x;
+}
+
+.aviala-segmentator-group[data-direction="vertical"][data-overflowing="true"] {
+  touch-action: pan-y;
 }
 
 .aviala-segmentator-group[data-direction="vertical"] .aviala-segmentator-item {
@@ -828,6 +839,16 @@
 .aviala-segmentator-thumb[data-pressing="true"] {
   --segmentator-thumb-scale: var(--segmentator-press-scale, 0.98);
   --segmentator-thumb-scale-y: var(--segmentator-press-height-scale, 0.88);
+}
+
+.aviala-segmentator-thumb[data-spring="true"] {
+  transition: box-shadow 200ms ease !important;
+}
+
+.aviala-segmentator-group[data-dragging="true"] .aviala-segmentator-thumb {
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--aviala-neutral-neutral-10) 12%, transparent),
+    0 1px 3px color-mix(in srgb, var(--aviala-neutral-neutral-10) 8%, transparent);
 }
 
 .aviala-segmentator-thumb[data-instant="true"] {

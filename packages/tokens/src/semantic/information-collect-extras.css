@@ -329,50 +329,23 @@
 }
 
 /* —— Radio unselected ring ——
- * 2px gradient ring (border-box) around the inner fill (padding-box),
- * replacing the former flat solid border. Disabled swaps both gradients
- * to the *-disabled tokens. */
-.aviala-radio[data-state="unchecked"] {
-  border: 2px solid transparent;
-  background:
-    linear-gradient(
-        var(
-          --radio-bg-unchecked,
-          var(--radio-color-unselected-background-default)
-        ),
-        var(
-          --radio-bg-unchecked,
-          var(--radio-color-unselected-background-default)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--radio-color-unselected-border-top-default),
-        var(--radio-color-unselected-border-bottom-default)
-      )
-      border-box;
+ * Outer 20x20 circle carries the 2px unselected gradient border as its base
+ * fill so the single inner white ball (.aviala-radio__indicator) can morph
+ * continuously from 16px (leaving a 2px rim) down to 8px on selection. */
+.aviala-radio {
+  background: linear-gradient(
+    180deg,
+    var(--radio-color-unselected-border-top-default),
+    var(--radio-color-unselected-border-bottom-default)
+  );
 }
 
-.aviala-radio[data-state="unchecked"]:disabled {
-  background:
-    linear-gradient(
-        var(
-          --radio-bg-unchecked,
-          var(--radio-color-unselected-background-disabled)
-        ),
-        var(
-          --radio-bg-unchecked,
-          var(--radio-color-unselected-background-disabled)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--radio-color-unselected-border-top-disabled),
-        var(--radio-color-unselected-border-bottom-disabled)
-      )
-      border-box;
+.aviala-radio:disabled {
+  background: linear-gradient(
+    180deg,
+    var(--radio-color-unselected-border-top-disabled),
+    var(--radio-color-unselected-border-bottom-disabled)
+  );
 }
 
 /* —— Upload (527:56238 / 527:56237) —— */
@@ -807,7 +780,8 @@
   will-change: transform;
 }
 
-.aviala-scroll-picker-column__clip-item {
+.aviala-scroll-picker-column__clip-item,
+.aviala-scroll-picker-column__clip-item.aviala-typography {
   display: flex;
   align-items: center;
   justify-content: center;

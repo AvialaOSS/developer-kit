@@ -5,6 +5,7 @@
 ### Changed
 
 - 菜单表面改用统一三层浮层阴影（`--select-menu-effect-shadow-ambient/near/border-*`），移除 1px 外边框；子菜单浮层同步生效，显式 `--select-menu-shadow` 覆盖仍优先。
+- 梳理 `SelectItem` 功能变体：默认 `itemFunction` 改为 `"radio"`（选中显示 `SymbolRight` Medium），`"checkbox"` 改用 `SymbolRightCircle` Medium，`"simple"` 不渲染尾部图标，`"action"` 与 `SelectSubItem` 保留展开箭头；面板打开时不给已选中项套用悬浮背景，仅在真实 hover 或键盘导航（`html[data-aviala-kbd]`）时高亮。
 
 ## 3.2.0
 
