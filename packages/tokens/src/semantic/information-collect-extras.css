@@ -393,10 +393,17 @@
 
 .aviala-upload {
   position: relative;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   cursor: pointer;
+  user-select: none;
   outline: none;
+  transition:
+    filter 250ms ease,
+    background-color 250ms ease,
+    background-image 250ms ease,
+    box-shadow 250ms ease;
 }
 
 .aviala-upload[data-disabled="true"] {
@@ -437,6 +444,24 @@
   background-color: var(
     --button-primary-bg,
     var(--button-color-primary-background-default)
+  );
+  background-image: var(
+    --button-primary-gradient,
+    linear-gradient(
+      180deg,
+      color-mix(
+          in srgb,
+          var(--button-color-primary-background-gradient-start) 20%,
+          transparent
+        )
+        0%,
+      color-mix(
+          in srgb,
+          var(--button-color-primary-background-gradient-end) 20%,
+          transparent
+        )
+        36%
+    )
   );
   color: var(--button-primary-fg, var(--button-color-primary-text-default));
   box-shadow: var(
@@ -503,7 +528,8 @@
   );
 }
 
-.aviala-upload--style-default:active:not([data-disabled="true"]) {
+.aviala-upload--style-default:active:not([data-disabled="true"]),
+.aviala-upload--style-default:hover:active:not([data-disabled="true"]) {
   background-color: var(
     --button-primary-bg-active,
     var(--button-color-primary-background-active)
@@ -513,13 +539,22 @@
 .aviala-upload--style-large:hover:not([data-disabled="true"]):not(
     [data-dragging="true"]
   ) {
-  background-color: var(--aviala-interaction-filled-hover, #e5e4e3);
+  background-color: var(
+    --button-default-bg-hover,
+    var(--button-color-tertiary-custom-background-hover)
+  );
 }
 
 .aviala-upload--style-large:active:not([data-disabled="true"]):not(
     [data-dragging="true"]
+  ),
+.aviala-upload--style-large:hover:active:not([data-disabled="true"]):not(
+    [data-dragging="true"]
   ) {
-  background-color: var(--aviala-interaction-filled-active, #d6d5d4);
+  background-color: var(
+    --button-default-bg-active,
+    var(--button-color-tertiary-custom-background-active)
+  );
 }
 
 .aviala-upload--style-large[data-dragging="true"] {
@@ -540,6 +575,12 @@
     --upload-large-caption-fg,
     var(--upload-color-caption-text-default)
   );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviala-upload {
+    transition: none;
+  }
 }
 
 /* —— UploadList / UploadListItem —— */
