@@ -1,5 +1,11 @@
 # Breadcrumb
 
+## [Unreleased]
+
+### Changed
+
+- `BreadcrumbItem` 可交互项背景接入新增的 `--breadcrumb-item-color-background-{default,hover,active}` Token（对齐 `Link` / `NoBackground Button` 透明体系），并为背景色与文字/图标透明度补充 `250ms ease` 过渡与 `prefers-reduced-motion` 降级。
+
 ## 3.1.0
 
 ### Added

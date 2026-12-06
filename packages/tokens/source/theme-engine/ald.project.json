@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "project_8e12e2b9-ca64-497c-899b-5ecc02296a1c",
-  "draftRevision": 19,
+  "draftRevision": 20,
   "collections": [
     {
       "id": "collection_0d265181-eec1-4bab-961b-e20d0d9bdb45",
@@ -51206,7 +51206,7 @@
       "valuesByMode": {
         "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
           "kind": "alias",
-          "targetId": "token_b72f2e70-f2ca-4130-9da9-76081bf451f3"
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
         }
       }
     },
@@ -51260,7 +51260,7 @@
       "valuesByMode": {
         "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
           "kind": "alias",
-          "targetId": "token_b72f2e70-f2ca-4130-9da9-76081bf451f3"
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
         }
       }
     },
@@ -51476,7 +51476,7 @@
       "valuesByMode": {
         "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
           "kind": "alias",
-          "targetId": "token_b72f2e70-f2ca-4130-9da9-76081bf451f3"
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
         }
       }
     },
@@ -51530,7 +51530,7 @@
       "valuesByMode": {
         "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
           "kind": "alias",
-          "targetId": "token_b72f2e70-f2ca-4130-9da9-76081bf451f3"
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
         }
       }
     },
@@ -52096,6 +52096,57 @@
         "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
           "kind": "alias",
           "targetId": "token_753bbedf-dc94-4017-b878-c16add07d3e5"
+        }
+      }
+    },
+    {
+      "id": "token_21f87b71-602b-449d-bc24-702397eb340b",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "breadcrumbItem",
+        "color",
+        "background-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
+        }
+      }
+    },
+    {
+      "id": "token_05409209-a7b9-465c-a09a-c0d044e3e805",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "breadcrumbItem",
+        "color",
+        "background-hover"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_59bfe061-5b6e-49f1-a4bd-d6f941a5c139"
+        }
+      }
+    },
+    {
+      "id": "token_7e3c622e-b8da-4003-9037-d30871fe1038",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "breadcrumbItem",
+        "color",
+        "background-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_dbd8ec8b-97c5-466b-a010-ff414b87bbc9"
         }
       }
     }

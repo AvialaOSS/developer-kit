@@ -74,7 +74,20 @@
     );
 }
 
+@property --_input-border-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --_input-border-bottom {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 .aviala-input {
+  position: relative;
   background-color: var(--input-bg-default, var(--_legacy-input-bg-default));
   box-shadow: var(--input-shell-shadow, var(--_legacy-input-shell-shadow));
   border: 0;
@@ -110,8 +123,10 @@
     var(--_legacy-input-slot-py-regular, 6px)
   );
   transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    --_input-border-top 250ms ease,
+    --_input-border-bottom 250ms ease;
 }
 
 .aviala-input[data-size="regular"] {
@@ -543,6 +558,16 @@
     var(--number-input-color-background-disabled)
   );
 }
+@media (hover: hover) and (pointer: fine) {
+  .aviala-input[data-input-kind="number"]:hover:not(:focus-within):not(
+      [data-disabled="true"]
+    ):not(:has(input:disabled)) {
+    background-color: var(
+      --input-bg-hover,
+      var(--number-input-color-background-hover)
+    );
+  }
+}
 .aviala-input[data-input-kind="number"] > .aviala-input__field input,
 .aviala-input[data-input-kind="number"]
   > .aviala-input__field
@@ -616,6 +641,7 @@
   padding: var(--padding-none, 0px) var(--button-size-small-icon-only-padding-x);
   color: var(--input-fg, var(--text-text-normal-text-black));
   cursor: pointer;
+  transition: background-color 250ms ease;
 }
 
 .aviala-number-input__step--up {
@@ -683,8 +709,10 @@
   color: var(--input-fg, var(--textarea-input-color-text-default));
   cursor: text;
   transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    --_input-border-top 250ms ease,
+    --_input-border-bottom 250ms ease;
 }
 
 .aviala-textarea[data-size="regular"] {
@@ -1606,8 +1634,10 @@
     var(--select-input-size-regular-slot-padding-y)
   );
   transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    --_input-border-top 250ms ease,
+    --_input-border-bottom 250ms ease;
 }
 
 .aviala-select-trigger[data-size="regular"] {
@@ -2599,32 +2629,50 @@
 }
 
 /* ---- Appearance: Outline / NoBackground ----
- * Outline paints a 2-stop gradient ring on the border-box around a
- * padding-box fill; NoBackground stays flat until focus, where it gains
- * the white active fill plus the primary gradient ring. Default appearance
- * keeps the legacy filled surface untouched. */
+ * Uses real background-color + a masked ::before 1px gradient ring so
+ * transparent hover fills never bleed through the border-box gradient,
+ * height matches Default (no extra border box), and @property stops
+ * interpolate smoothly over 250ms ease. */
+
+.aviala-input--outline::before,
+.aviala-input--no-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--_input-ring-width, 1px);
+  background: linear-gradient(
+    180deg,
+    var(--_input-border-top),
+    var(--_input-border-bottom)
+  );
+  -webkit-mask:
+    linear-gradient(white 0 0) content-box,
+    linear-gradient(white 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(white 0 0) content-box,
+    linear-gradient(white 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.aviala-input--outline[data-error="true"],
+.aviala-input--no-background[data-error="true"] {
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
+}
 
 /* BaseInput — Outline */
 .aviala-input[data-input-kind="text"].aviala-input--outline {
-  border: var(--base-input-size-border-width, 1px) solid transparent;
-  background:
-    linear-gradient(
-        var(
-          --input-bg-default,
-          var(--base-input-color-outline-background-default)
-        ),
-        var(
-          --input-bg-default,
-          var(--base-input-color-outline-background-default)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--base-input-color-outline-border-top-default),
-        var(--base-input-color-outline-border-bottom-default)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-default,
+    var(--base-input-color-outline-background-default)
+  );
+  --_input-ring-width: var(--base-input-size-border-width, 1px);
+  --_input-border-top: var(--base-input-color-outline-border-top-default);
+  --_input-border-bottom: var(--base-input-color-outline-border-bottom-default);
 }
 .aviala-input[data-input-kind="text"].aviala-input--outline:not(
     [data-error="true"]
@@ -2638,47 +2686,25 @@
   .aviala-input[data-input-kind="text"].aviala-input--outline:hover:not(
       :focus-within
     ):not([data-disabled="true"]):not(:has(input:disabled)) {
-    background:
-      linear-gradient(
-          var(
-            --input-bg-hover,
-            var(--base-input-color-outline-background-hover)
-          ),
-          var(
-            --input-bg-hover,
-            var(--base-input-color-outline-background-hover)
-          )
-        )
-        padding-box,
-      linear-gradient(
-          180deg,
-          var(--base-input-color-outline-border-top-hover),
-          var(--base-input-color-outline-border-bottom-hover)
-        )
-        border-box;
+    background-color: var(
+      --input-bg-hover,
+      var(--base-input-color-outline-background-hover)
+    );
+    --_input-border-top: var(--base-input-color-outline-border-top-hover);
+    --_input-border-bottom: var(
+      --base-input-color-outline-border-bottom-hover
+    );
   }
 }
 .aviala-input[data-input-kind="text"].aviala-input--outline:focus-within:not(
     [data-error="true"]
   ) {
-  background:
-    linear-gradient(
-        var(
-          --input-bg-activated,
-          var(--base-input-color-outline-background-active)
-        ),
-        var(
-          --input-bg-activated,
-          var(--base-input-color-outline-background-active)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--base-input-color-outline-border-top-active),
-        var(--base-input-color-outline-border-bottom-active)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-activated,
+    var(--base-input-color-outline-background-active)
+  );
+  --_input-border-top: var(--base-input-color-outline-border-top-active);
+  --_input-border-bottom: var(--base-input-color-outline-border-bottom-active);
   box-shadow: var(
     --input-shell-focus-shadow,
     var(--input-surface-shadow, var(--_base-input-shadow))
@@ -2688,40 +2714,23 @@
     [data-disabled="true"],
     :has(input:disabled)
   ) {
-  background:
-    linear-gradient(
-        var(
-          --input-bg-default,
-          var(--base-input-color-outline-background-disabled)
-        ),
-        var(
-          --input-bg-default,
-          var(--base-input-color-outline-background-disabled)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--base-input-color-outline-border-top-default),
-        var(--base-input-color-outline-border-bottom-default)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-default,
+    var(--base-input-color-outline-background-disabled)
+  );
+  --_input-border-top: var(--base-input-color-outline-border-top-default);
+  --_input-border-bottom: var(--base-input-color-outline-border-bottom-default);
 }
 
 /* BaseInput — NoBackground */
 .aviala-input[data-input-kind="text"].aviala-input--no-background {
-  border: var(--base-input-size-border-width, 1px) solid transparent;
-  background: linear-gradient(
-      var(
-        --input-bg-default,
-        var(--base-input-color-no-background-background-default)
-      ),
-      var(
-        --input-bg-default,
-        var(--base-input-color-no-background-background-default)
-      )
-    )
-    padding-box;
+  background-color: var(
+    --input-bg-default,
+    var(--base-input-color-no-background-background-default)
+  );
+  --_input-ring-width: var(--base-input-size-border-width, 1px);
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
 }
 .aviala-input[data-input-kind="text"].aviala-input--no-background:not(
     [data-error="true"]
@@ -2732,79 +2741,48 @@
   .aviala-input[data-input-kind="text"].aviala-input--no-background:hover:not(
       :focus-within
     ):not([data-disabled="true"]):not(:has(input:disabled)) {
-    background: linear-gradient(
-        var(
-          --input-bg-hover,
-          var(--base-input-color-no-background-background-hover)
-        ),
-        var(
-          --input-bg-hover,
-          var(--base-input-color-no-background-background-hover)
-        )
-      )
-      padding-box;
+    background-color: var(
+      --input-bg-hover,
+      var(--base-input-color-no-background-background-hover)
+    );
   }
 }
 .aviala-input[data-input-kind="text"].aviala-input--no-background:focus-within:not(
     [data-error="true"]
   ) {
-  background:
-    linear-gradient(
-        var(
-          --input-bg-activated,
-          var(--base-input-color-no-background-background-active)
-        ),
-        var(
-          --input-bg-activated,
-          var(--base-input-color-no-background-background-active)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--base-input-color-no-background-border-top-active),
-        var(--base-input-color-no-background-border-bottom-active)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-activated,
+    var(--base-input-color-no-background-background-active)
+  );
+  --_input-border-top: var(--base-input-color-no-background-border-top-active);
+  --_input-border-bottom: var(
+    --base-input-color-no-background-border-bottom-active
+  );
+  box-shadow: none;
 }
 .aviala-input[data-input-kind="text"].aviala-input--no-background:is(
     [data-disabled="true"],
     :has(input:disabled)
   ) {
-  background: linear-gradient(
-      var(
-        --input-bg-default,
-        var(--base-input-color-no-background-background-default)
-      ),
-      var(
-        --input-bg-default,
-        var(--base-input-color-no-background-background-default)
-      )
-    )
-    padding-box;
+  background-color: var(
+    --input-bg-default,
+    var(--base-input-color-no-background-background-default)
+  );
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
 }
 
 /* NumberInput — Outline */
 .aviala-input[data-input-kind="number"].aviala-input--outline {
-  border: var(--number-input-size-border-width, 1px) solid transparent;
-  background:
-    linear-gradient(
-        var(
-          --input-bg-default,
-          var(--number-input-color-outline-background-default)
-        ),
-        var(
-          --input-bg-default,
-          var(--number-input-color-outline-background-default)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--number-input-color-outline-border-top-default),
-        var(--number-input-color-outline-border-bottom-default)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-default,
+    var(--number-input-color-outline-background-default)
+  );
+  --_input-ring-width: var(--number-input-size-border-width, 1px);
+  --_input-border-top: var(--number-input-color-outline-border-top-default);
+  --_input-border-bottom: var(
+    --number-input-color-outline-border-bottom-default
+  );
 }
 .aviala-input[data-input-kind="number"].aviala-input--outline:not(
     [data-error="true"]
@@ -2818,47 +2796,27 @@
   .aviala-input[data-input-kind="number"].aviala-input--outline:hover:not(
       :focus-within
     ):not([data-disabled="true"]):not(:has(input:disabled)) {
-    background:
-      linear-gradient(
-          var(
-            --input-bg-hover,
-            var(--number-input-color-outline-background-hover)
-          ),
-          var(
-            --input-bg-hover,
-            var(--number-input-color-outline-background-hover)
-          )
-        )
-        padding-box,
-      linear-gradient(
-          180deg,
-          var(--number-input-color-outline-border-top-hover),
-          var(--number-input-color-outline-border-bottom-hover)
-        )
-        border-box;
+    background-color: var(
+      --input-bg-hover,
+      var(--number-input-color-outline-background-hover)
+    );
+    --_input-border-top: var(--number-input-color-outline-border-top-hover);
+    --_input-border-bottom: var(
+      --number-input-color-outline-border-bottom-hover
+    );
   }
 }
 .aviala-input[data-input-kind="number"].aviala-input--outline:focus-within:not(
     [data-error="true"]
   ) {
-  background:
-    linear-gradient(
-        var(
-          --input-bg-activated,
-          var(--number-input-color-outline-background-active)
-        ),
-        var(
-          --input-bg-activated,
-          var(--number-input-color-outline-background-active)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--number-input-color-outline-border-top-active),
-        var(--number-input-color-outline-border-bottom-active)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-activated,
+    var(--number-input-color-outline-background-active)
+  );
+  --_input-border-top: var(--number-input-color-outline-border-top-active);
+  --_input-border-bottom: var(
+    --number-input-color-outline-border-bottom-active
+  );
   box-shadow: var(
     --input-shell-focus-shadow,
     var(--input-surface-shadow, var(--_number-input-shadow))
@@ -2868,40 +2826,25 @@
     [data-disabled="true"],
     :has(input:disabled)
   ) {
-  background:
-    linear-gradient(
-        var(
-          --input-bg-default,
-          var(--number-input-color-outline-background-disabled)
-        ),
-        var(
-          --input-bg-default,
-          var(--number-input-color-outline-background-disabled)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--number-input-color-outline-border-top-default),
-        var(--number-input-color-outline-border-bottom-default)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-default,
+    var(--number-input-color-outline-background-disabled)
+  );
+  --_input-border-top: var(--number-input-color-outline-border-top-default);
+  --_input-border-bottom: var(
+    --number-input-color-outline-border-bottom-default
+  );
 }
 
 /* NumberInput — NoBackground */
 .aviala-input[data-input-kind="number"].aviala-input--no-background {
-  border: var(--number-input-size-border-width, 1px) solid transparent;
-  background: linear-gradient(
-      var(
-        --input-bg-default,
-        var(--number-input-color-no-background-background-default)
-      ),
-      var(
-        --input-bg-default,
-        var(--number-input-color-no-background-background-default)
-      )
-    )
-    padding-box;
+  background-color: var(
+    --input-bg-default,
+    var(--number-input-color-no-background-background-default)
+  );
+  --_input-ring-width: var(--number-input-size-border-width, 1px);
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
 }
 .aviala-input[data-input-kind="number"].aviala-input--no-background:not(
     [data-error="true"]
@@ -2912,54 +2855,42 @@
   .aviala-input[data-input-kind="number"].aviala-input--no-background:hover:not(
       :focus-within
     ):not([data-disabled="true"]):not(:has(input:disabled)) {
-    background: linear-gradient(
-        var(
-          --input-bg-hover,
-          var(--number-input-color-no-background-background-hover)
-        ),
-        var(
-          --input-bg-hover,
-          var(--number-input-color-no-background-background-hover)
-        )
-      )
-      padding-box;
+    background-color: var(
+      --input-bg-hover,
+      var(--number-input-color-no-background-background-hover)
+    );
   }
 }
 .aviala-input[data-input-kind="number"].aviala-input--no-background:focus-within:not(
     [data-error="true"]
   ) {
-  background:
-    linear-gradient(
-        var(
-          --input-bg-activated,
-          var(--number-input-color-no-background-background-active)
-        ),
-        var(
-          --input-bg-activated,
-          var(--number-input-color-no-background-background-active)
-        )
-      )
-      padding-box,
-    linear-gradient(
-        180deg,
-        var(--number-input-color-no-background-border-top-active),
-        var(--number-input-color-no-background-border-bottom-active)
-      )
-      border-box;
+  background-color: var(
+    --input-bg-activated,
+    var(--number-input-color-no-background-background-active)
+  );
+  --_input-border-top: var(
+    --number-input-color-no-background-border-top-active
+  );
+  --_input-border-bottom: var(
+    --number-input-color-no-background-border-bottom-active
+  );
+  box-shadow: none;
 }
 .aviala-input[data-input-kind="number"].aviala-input--no-background:is(
     [data-disabled="true"],
     :has(input:disabled)
   ) {
-  background: linear-gradient(
-      var(
-        --input-bg-default,
-        var(--number-input-color-no-background-background-default)
-      ),
-      var(
-        --input-bg-default,
-        var(--number-input-color-no-background-background-default)
-      )
-    )
-    padding-box;
+  background-color: var(
+    --input-bg-default,
+    var(--number-input-color-no-background-background-default)
+  );
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviala-input,
+  .aviala-number-input__step {
+    transition: none;
+  }
 }

@@ -4,7 +4,7 @@
 
 ### Added
 
-- 新增 `appearance` 属性（`InputAppearance`：`default` | `outline` | `no-background`），渐变描边与无背景表面消费 `--number-input-color-outline-*` / `--number-input-color-no-background-*` Token。
+- 新增 `appearance` 属性（`InputAppearance`：`default` | `outline` | `no-background`），`outline` 背景默认/禁用对齐透明体系（`quaternary-background-default`），并通过 `::before` 镂空遮罩与 `@property` 渐变插值实现 `250ms ease` 平滑过渡（同步补齐默认悬浮规则与步进按钮过渡）。
 - 新增 `numberStyle` 作为 `inputStyle` 的别名（`numberStyle ?? inputStyle`），两者同时传入时 `numberStyle` 优先；`inputStyle` 行为保持不变。
 
 ## 3.1.0

@@ -111,10 +111,24 @@
 a.aviala-breadcrumb-item,
 button.aviala-breadcrumb-item {
   cursor: pointer;
+  background-color: var(
+    --breadcrumb-item-bg-default,
+    var(--breadcrumb-item-color-background-default)
+  );
+  transition: background-color 250ms ease;
+}
+a.aviala-breadcrumb-item .aviala-breadcrumb-item__text,
+button.aviala-breadcrumb-item .aviala-breadcrumb-item__text,
+a.aviala-breadcrumb-item .aviala-breadcrumb-item__icon,
+button.aviala-breadcrumb-item .aviala-breadcrumb-item__icon {
+  transition: opacity 250ms ease;
 }
 a.aviala-breadcrumb-item:hover,
 button.aviala-breadcrumb-item:hover {
-  background-color: var(--aviala-interaction-ghost-hover);
+  background-color: var(
+    --breadcrumb-item-bg-hover,
+    var(--breadcrumb-item-color-background-hover)
+  );
 }
 a.aviala-breadcrumb-item:hover .aviala-breadcrumb-item__text,
 button.aviala-breadcrumb-item:hover .aviala-breadcrumb-item__text,
@@ -124,7 +138,20 @@ button.aviala-breadcrumb-item:hover .aviala-breadcrumb-item__icon {
 }
 a.aviala-breadcrumb-item:active,
 button.aviala-breadcrumb-item:active {
-  background-color: var(--aviala-interaction-ghost-active);
+  background-color: var(
+    --breadcrumb-item-bg-active,
+    var(--breadcrumb-item-color-background-active)
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  a.aviala-breadcrumb-item,
+  button.aviala-breadcrumb-item,
+  a.aviala-breadcrumb-item .aviala-breadcrumb-item__text,
+  button.aviala-breadcrumb-item .aviala-breadcrumb-item__text,
+  a.aviala-breadcrumb-item .aviala-breadcrumb-item__icon,
+  button.aviala-breadcrumb-item .aviala-breadcrumb-item__icon {
+    transition: none;
+  }
 }
 .aviala-breadcrumb-item__icon {
   display: inline-flex;

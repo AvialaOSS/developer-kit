@@ -5,8 +5,8 @@
 ### Added
 
 - 新增 `appearance` 属性并导出 `InputAppearance`（`default` | `outline` | `no-background`）；默认外观保持原填充表面与旧覆盖不变。
-- `outline` 消费 `--base-input-color-outline-*`：padding-box 填充叠加 border-box 2-stop 渐变描边，覆盖默认、悬浮、激活/焦点与禁用态。
-- `no-background` 默认/悬浮消费 `--base-input-color-no-background-background-*`，激活/焦点切换白底并叠加 primary 渐变描边。
+- `outline` 消费 `--base-input-color-outline-*`：背景改用透明体系（`quaternary-background-default` → `quaternary-background-hover` → `white-only`）并由 `::before` 镂空遮罩绘制 2-stop 渐变描边，避免悬浮透出边框底色并保持与 `default` 等高。
+- `no-background` 默认/悬浮消费 `--base-input-color-no-background-background-*`，激活/焦点切换白底并叠加 primary 渐变描边；交互过渡统一为 `250ms ease`（含 `@property` 渐变边框插值与 `prefers-reduced-motion` 降级）。
 
 ## 3.1.0
 
