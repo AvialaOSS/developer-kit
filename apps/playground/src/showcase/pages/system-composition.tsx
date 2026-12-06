@@ -55,7 +55,7 @@ const TYPOGRAPHY_LEVELS: TypographyLevel[] = [
 
 /** Spec hints for the levels whose weight or metrics changed in v4. */
 const TYPOGRAPHY_LEVEL_HINTS: Partial<Record<TypographyLevel, string>> = {
-  title: "Medium weight",
+  title: "22px / 30px · Medium",
   footnote: "10px / 14px · Regular",
 };
 

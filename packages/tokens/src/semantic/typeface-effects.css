@@ -50,9 +50,8 @@
 }
 
 .aviala-typography--footnote {
-  font-size: var(--size-size-tiny, 10px);
-  line-height: var(--line-height-line-height-tiny, 14px);
-  font-weight: var(--font-weight-regular, 400);
+  font-size: var(--typography-footnote-size);
+  line-height: var(--typography-footnote-line-height);
   color: var(--typography-caption-fg);
 }
 
@@ -84,11 +83,11 @@
 }
 
 .aviala-typography[data-content="text"].aviala-typography--title {
-  font-weight: var(--font-weight-medium, 500);
+  font-weight: var(--typography-title-weight-text);
 }
 
 .aviala-typography[data-content="number"].aviala-typography--title {
-  font-weight: var(--font-weight-medium, 500);
+  font-weight: var(--typography-title-weight-number);
   font-variant-numeric: tabular-nums;
 }
 
@@ -116,6 +115,15 @@
 
 .aviala-typography[data-content="number"].aviala-typography--caption {
   font-weight: var(--typography-caption-weight-number);
+  font-variant-numeric: tabular-nums;
+}
+
+.aviala-typography[data-content="text"].aviala-typography--footnote {
+  font-weight: var(--typography-footnote-weight-text);
+}
+
+.aviala-typography[data-content="number"].aviala-typography--footnote {
+  font-weight: var(--typography-footnote-weight-number);
   font-variant-numeric: tabular-nums;
 }
 
