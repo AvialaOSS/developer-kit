@@ -29,7 +29,7 @@ export type DatePickerContextValue = {
   setActiveRangeSlot: (slot: DatePickerRangeSlot) => void;
   selectDate: (
     date: Date,
-    options?: { close?: boolean; switchToTime?: boolean }
+    options?: { close?: boolean; switchToTime?: boolean; pointer?: boolean }
   ) => void;
   commitTypedValue: (text: string) => boolean;
   minDate?: Date;

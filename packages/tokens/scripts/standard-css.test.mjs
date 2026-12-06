@@ -153,3 +153,26 @@ test("TimePickerInput slot-padding-y matches BaseInput and TimePicker scroll pan
     /\.aviala-datepicker-time__wheel-scroll\s*\{[^}]*?box-sizing:\s*border-box;/
   );
 });
+
+test("DatePicker/TimePicker closed triggers do not paint active bg on focus and range rows use continuous pill", () => {
+  const datepickerCss = readFileSync(
+    new URL("../src/semantic/datepicker-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.doesNotMatch(
+    datepickerCss,
+    /\.aviala-(?:date|time)picker-trigger:(?:focus-visible|focus-within)[^}]*?background-color:/
+  );
+  assert.match(
+    datepickerCss,
+    /\.aviala-datepicker-row__range\s*\{[^}]*?inset-inline-start:[^}]*?width:[^}]*?opacity:/
+  );
+  assert.match(
+    datepickerCss,
+    /\.aviala-datepicker-calendar__grid\[data-mode="range"\]\s+\.aviala-datepicker-day\[data-range-pos\]\s*\{[^}]*?background-color:\s*transparent;/
+  );
+  assert.doesNotMatch(
+    datepickerCss,
+    /\.aviala-datepicker-day\[data-range-pos="(?:head|middle|last)"\]::(?:before|after)/
+  );
+});

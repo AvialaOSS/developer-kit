@@ -308,6 +308,17 @@ export function DatePicker(props: DatePickerProps) {
     });
   }, [mode, open, rangeValue.from, rangeValue.to, singleValue]);
 
+  const blurActiveTriggerInput = useCallback(() => {
+    if (typeof document === "undefined") return;
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLInputElement &&
+      active.closest(".aviala-datepicker-trigger")
+    ) {
+      active.blur();
+    }
+  }, []);
+
   const handleOpenChange = useCallback(
     (nextOpen: boolean, details?: PopoverChangeDetails) => {
       if (!shouldCommitOpenChange(nextOpen)) {
@@ -317,16 +328,34 @@ export function DatePicker(props: DatePickerProps) {
       if (!isOpenControlled) {
         setInternalOpen(nextOpen);
       }
+      if (!nextOpen && details?.reason === "outside-press") {
+        blurActiveTriggerInput();
+      }
       handlePopupFocusReturn(nextOpen, details);
       onOpenChange?.(nextOpen);
     },
     [
+      blurActiveTriggerInput,
       handlePopupFocusReturn,
       isOpenControlled,
       onOpenChange,
       shouldCommitOpenChange,
     ]
   );
+
+  const closeFromPointer = useCallback(() => {
+    if (!shouldCommitOpenChange(false)) return;
+    if (!isOpenControlled) {
+      setInternalOpen(false);
+    }
+    blurActiveTriggerInput();
+    onOpenChange?.(false);
+  }, [
+    blurActiveTriggerInput,
+    isOpenControlled,
+    onOpenChange,
+    shouldCommitOpenChange,
+  ]);
 
   const commitSingle = useCallback(
     (next: Date | undefined) => {
@@ -432,7 +461,10 @@ export function DatePicker(props: DatePickerProps) {
   );
 
   const selectDate = useCallback(
-    (date: Date, options?: { close?: boolean; switchToTime?: boolean }) => {
+    (
+      date: Date,
+      options?: { close?: boolean; switchToTime?: boolean; pointer?: boolean }
+    ) => {
       if (disabled || isDateDisabled(date, minDate, maxDate)) return;
       const day = startOfDay(date);
       setFocusedDay(day);
@@ -443,6 +475,8 @@ export function DatePicker(props: DatePickerProps) {
 
       const switchToTime = options?.switchToTime ?? enableTime;
       const shouldClose = options?.close ?? !enableTime;
+      const dismiss = () =>
+        options?.pointer ? closeFromPointer() : handleOpenChange(false);
 
       if (mode === "single") {
         const next = enableTime
@@ -452,7 +486,7 @@ export function DatePicker(props: DatePickerProps) {
         if (switchToTime) {
           setActivePanel("time");
         } else if (shouldClose) {
-          handleOpenChange(false);
+          dismiss();
         }
         return;
       }
@@ -472,7 +506,7 @@ export function DatePicker(props: DatePickerProps) {
         if (switchToTime) {
           setActivePanel("time");
         } else if (shouldClose) {
-          handleOpenChange(false);
+          dismiss();
         }
         return;
       }
@@ -490,7 +524,7 @@ export function DatePicker(props: DatePickerProps) {
         if (switchToTime) {
           setActivePanel("time");
         } else if (shouldClose) {
-          handleOpenChange(false);
+          dismiss();
         }
         return;
       }
@@ -504,11 +538,12 @@ export function DatePicker(props: DatePickerProps) {
       if (switchToTime) {
         setActivePanel("time");
       } else if (shouldClose) {
-        handleOpenChange(false);
+        dismiss();
       }
     },
     [
       activeRangeSlot,
+      closeFromPointer,
       commitRange,
       commitSingle,
       disabled,
@@ -995,6 +1030,9 @@ export const DatePickerTrigger = forwardRef<
                   aria-haspopup="dialog"
                   autoComplete="off"
                   spellCheck={false}
+                  onMouseDown={() => {
+                    if (!disabled && !open) openPicker();
+                  }}
                   onChange={(event) => setStartDraft(event.target.value)}
                   onFocus={(event) => {
                     if (restoreFocusRef.current) {
@@ -1058,6 +1096,9 @@ export const DatePickerTrigger = forwardRef<
                   aria-haspopup="dialog"
                   autoComplete="off"
                   spellCheck={false}
+                  onMouseDown={() => {
+                    if (!disabled && !open) openPicker();
+                  }}
                   onChange={(event) => setEndDraft(event.target.value)}
                   onFocus={(event) => {
                     if (restoreFocusRef.current) {
@@ -1138,6 +1179,9 @@ export const DatePickerTrigger = forwardRef<
               aria-haspopup="dialog"
               autoComplete="off"
               spellCheck={false}
+              onMouseDown={() => {
+                if (!disabled && !open) openPicker();
+              }}
               onChange={(event) => setDraft(event.target.value)}
               onFocus={(event) => {
                 // Focus restored by the popover close must not reopen it.
@@ -1440,11 +1484,55 @@ function prefersReducedMotion(): boolean {
 
 const DAYS_PER_WEEK = 7;
 
-/**
- * `role="grid"` requires row wrappers, but the day cells are laid out by a single
- * CSS grid — `display: contents` keeps the rows semantic without a layout box.
- */
-const CALENDAR_ROW_STYLE = { display: "contents" } as const;
+type WeekRangeSpan = { start: number; span: number };
+
+function getWeekRangeSpan(
+  week: readonly Date[],
+  from?: Date,
+  to?: Date
+): WeekRangeSpan | null {
+  let start = -1;
+  let end = -1;
+  for (let index = 0; index < week.length; index++) {
+    if (isDateInRange(week[index], from, to)) {
+      if (start === -1) start = index;
+      end = index;
+    }
+  }
+  return start === -1 ? null : { start, span: end - start + 1 };
+}
+
+function DatePickerRowRangePill({ span }: { span: WeekRangeSpan | null }) {
+  const prevSpanRef = useRef<WeekRangeSpan | null>(span);
+  const lastNonNullRef = useRef<WeekRangeSpan>(
+    span ?? { start: 0, span: 1 }
+  );
+  if (span !== null) {
+    lastNonNullRef.current = span;
+  }
+  const prev = prevSpanRef.current;
+  const shouldSlide = prev !== null && span !== null;
+  const display = span ?? lastNonNullRef.current;
+
+  useEffect(() => {
+    prevSpanRef.current = span;
+  }, [span]);
+
+  return (
+    <span
+      className="aviala-datepicker-row__range"
+      data-active={span ? "true" : "false"}
+      data-slide={shouldSlide ? "true" : "false"}
+      style={
+        {
+          "--_range-start": display.start,
+          "--_range-span": display.span,
+        } as CSSProperties
+      }
+      aria-hidden
+    />
+  );
+}
 
 function toCalendarWeeks(days: Date[]): Date[][] {
   const weeks: Date[][] = [];
@@ -1571,8 +1659,9 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
     target.focus();
   }, [focusedDay, days, monthSlide]);
 
-  const outgoingDays = useMemo(
-    () => (monthSlide ? getCalendarDays(monthSlide.outgoingMonth) : null),
+  const outgoingWeeks = useMemo(
+    () =>
+      monthSlide ? toCalendarWeeks(getCalendarDays(monthSlide.outgoingMonth)) : null,
     [monthSlide]
   );
 
@@ -1669,7 +1758,7 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
       </div>
 
       <div className="aviala-datepicker-calendar__grid-viewport">
-        {monthSlide && outgoingDays ? (
+        {monthSlide && outgoingWeeks ? (
           <div
             key={`out-${monthSlide.outgoingMonth.getFullYear()}-${monthSlide.outgoingMonth.getMonth()}`}
             className="aviala-datepicker-calendar__grid"
@@ -1677,25 +1766,32 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
             data-slide={monthSlide.direction}
             aria-hidden
           >
-            {outgoingDays.map((day) => {
-              const outside = !isSameMonth(day, monthSlide.outgoingMonth);
-              return (
-                <span
-                  key={day.toISOString()}
-                  className="aviala-datepicker-day"
-                  data-outside={outside ? "true" : undefined}
-                >
-                  <span
-                    className={cn(
-                      "aviala-datepicker-day__label",
-                      typographyVariants({ level: "text" })
-                    )}
-                  >
-                    {day.getDate()}
-                  </span>
-                </span>
-              );
-            })}
+            {outgoingWeeks.map((week) => (
+              <div
+                key={formatIsoDate(week[0])}
+                className="aviala-datepicker-calendar__row"
+              >
+                {week.map((day) => {
+                  const outside = !isSameMonth(day, monthSlide.outgoingMonth);
+                  return (
+                    <span
+                      key={day.toISOString()}
+                      className="aviala-datepicker-day"
+                      data-outside={outside ? "true" : undefined}
+                    >
+                      <span
+                        className={cn(
+                          "aviala-datepicker-day__label",
+                          typographyVariants({ level: "text" })
+                        )}
+                      >
+                        {day.getDate()}
+                      </span>
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         ) : null}
 
@@ -1704,6 +1800,7 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
           key={`in-${viewMonth.getFullYear()}-${viewMonth.getMonth()}`}
           className="aviala-datepicker-calendar__grid"
           role="grid"
+          data-mode={mode}
           aria-labelledby={`${calendarId}-label`}
           data-slide-role={monthSlide ? "enter" : undefined}
           data-slide={monthSlide?.direction}
@@ -1714,74 +1811,85 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
             }
           }}
         >
-          {weeks.map((week) => (
-            <div
-              key={formatIsoDate(week[0])}
-              role="row"
-              style={CALENDAR_ROW_STYLE}
-            >
-              {week.map((day) => {
-                const outside = !isSameMonth(day, viewMonth);
-                const rangePos: RangeSelectionPosition =
-                  mode === "range"
-                    ? getRangeSelectionPosition(
-                        day,
-                        rangeValue.from,
-                        rangeValue.to
-                      )
-                    : singleValue && isSameDay(day, singleValue)
-                      ? "single"
-                      : "none";
-                const selected = rangePos !== "none";
-                const inRange =
-                  mode === "range" &&
-                  isDateInRange(day, rangeValue.from, rangeValue.to);
-                const isToday = isSameDay(day, today);
-                const dayDisabled = isDateDisabled(day, minDate, maxDate);
-                const focused = focusedDay ? isSameDay(day, focusedDay) : false;
-                const dayKey = formatIsoDate(day);
+          {weeks.map((week) => {
+            const weekSpan =
+              mode === "range"
+                ? getWeekRangeSpan(week, rangeValue.from, rangeValue.to)
+                : null;
+            return (
+              <div
+                key={formatIsoDate(week[0])}
+                role="row"
+                className="aviala-datepicker-calendar__row"
+              >
+                {mode === "range" ? (
+                  <DatePickerRowRangePill span={weekSpan} />
+                ) : null}
+                {week.map((day) => {
+                  const outside = !isSameMonth(day, viewMonth);
+                  const rangePos: RangeSelectionPosition =
+                    mode === "range"
+                      ? getRangeSelectionPosition(
+                          day,
+                          rangeValue.from,
+                          rangeValue.to
+                        )
+                      : singleValue && isSameDay(day, singleValue)
+                        ? "single"
+                        : "none";
+                  const selected = rangePos !== "none";
+                  const inRange =
+                    mode === "range" &&
+                    isDateInRange(day, rangeValue.from, rangeValue.to);
+                  const isToday = isSameDay(day, today);
+                  const dayDisabled = isDateDisabled(day, minDate, maxDate);
+                  const focused = focusedDay ? isSameDay(day, focusedDay) : false;
+                  const dayKey = formatIsoDate(day);
 
-                return (
-                  <button
-                    key={dayKey}
-                    type="button"
-                    role="gridcell"
-                    data-day={dayKey}
-                    tabIndex={focused || (!focusedDay && isToday) ? 0 : -1}
-                    className="aviala-datepicker-day aviala-focus-ring"
-                    data-outside={outside ? "true" : undefined}
-                    data-selected={selected ? "true" : undefined}
-                    data-in-range={inRange && !selected ? "true" : undefined}
-                    data-range-pos={rangePos !== "none" ? rangePos : undefined}
-                    data-today={isToday ? "true" : undefined}
-                    data-disabled={dayDisabled ? "true" : undefined}
-                    aria-label={formatDisplayDate(day, code)}
-                    aria-selected={selected || undefined}
-                    aria-disabled={dayDisabled || undefined}
-                    disabled={dayDisabled}
-                    onClick={() => selectDate(day)}
-                    onFocus={() => setFocusedDay(day)}
-                    onKeyDown={(event) => handleDayKeyDown(event, day)}
-                  >
-                    <span
-                      className={cn(
-                        "aviala-datepicker-day__label",
-                        typographyVariants({ level: "text" })
-                      )}
+                  return (
+                    <button
+                      key={dayKey}
+                      type="button"
+                      role="gridcell"
+                      data-day={dayKey}
+                      tabIndex={focused || (!focusedDay && isToday) ? 0 : -1}
+                      className="aviala-datepicker-day aviala-focus-ring"
+                      data-outside={outside ? "true" : undefined}
+                      data-selected={selected ? "true" : undefined}
+                      data-in-range={inRange && !selected ? "true" : undefined}
+                      data-range-pos={rangePos !== "none" ? rangePos : undefined}
+                      data-today={isToday ? "true" : undefined}
+                      data-disabled={dayDisabled ? "true" : undefined}
+                      aria-label={formatDisplayDate(day, code)}
+                      aria-selected={selected || undefined}
+                      aria-disabled={dayDisabled || undefined}
+                      disabled={dayDisabled}
+                      onClick={(event) =>
+                        selectDate(day, { pointer: event.detail !== 0 })
+                      }
+                      onFocus={() => setFocusedDay(day)}
+                      onKeyDown={(event) => handleDayKeyDown(event, day)}
                     >
-                      {day.getDate()}
-                    </span>
-                    {isToday ? (
                       <span
-                        className="aviala-datepicker-day__today-dot"
-                        aria-hidden
-                      />
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+                        className={cn(
+                          "aviala-datepicker-day__label",
+                          typographyVariants({ level: "text" })
+                        )}
+                      >
+                        {day.getDate()}
+                      </span>
+                      {isToday ? (
+                        <span
+                          className="aviala-datepicker-day__today-dot"
+                          aria-hidden
+                        />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       </div>
     </>

@@ -39,8 +39,9 @@
     var(--_legacy-input-slot-py-regular, 6px)
   );
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    border-color 250ms ease;
 }
 
 .aviala-datepicker-trigger[data-size="regular"],
@@ -98,10 +99,6 @@
 .aviala-datepicker-trigger:focus-within,
 .aviala-timepicker-trigger:focus-visible,
 .aviala-timepicker-trigger:focus-within {
-  background-color: var(
-    --input-bg-activated,
-    var(--_legacy-input-bg-activated)
-  );
   outline: none;
 }
 
@@ -118,12 +115,10 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .aviala-datepicker-trigger:hover:not(:focus-within):not(
-      [data-state="open"]
-    ):not([data-disabled="true"]):not(:disabled),
-  .aviala-timepicker-trigger:hover:not(:focus-within):not(
-      [data-state="open"]
-    ):not(:disabled) {
+  .aviala-datepicker-trigger:hover:not([data-state="open"]):not(
+      [data-disabled="true"]
+    ):not(:disabled),
+  .aviala-timepicker-trigger:hover:not([data-state="open"]):not(:disabled) {
     background-color: var(
       --input-bg-hover,
       var(--base-input-color-background-hover, var(--_legacy-input-bg-hover))
@@ -350,9 +345,7 @@
   );
 }
 
-.aviala-datepicker-trigger[data-state="open"],
-.aviala-datepicker-trigger:focus-visible,
-.aviala-datepicker-trigger:focus-within {
+.aviala-datepicker-trigger[data-state="open"] {
   background-color: var(
     --input-bg-activated,
     var(--date-picker-input-color-background-active)
@@ -562,9 +555,7 @@
   );
 }
 
-.aviala-timepicker-trigger[data-state="open"],
-.aviala-timepicker-trigger:focus-visible,
-.aviala-timepicker-trigger:focus-within {
+.aviala-timepicker-trigger[data-state="open"] {
   background-color: var(
     --input-bg-activated,
     var(--time-picker-input-color-background-active)
@@ -1187,10 +1178,55 @@
 }
 
 .aviala-datepicker-calendar__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--datepicker-row-gap, 2px);
+  width: 100%;
+}
+
+.aviala-datepicker-calendar__row {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--datepicker-row-gap, 2px) var(--datepicker-grid-gap, 4px);
+  column-gap: var(--datepicker-grid-gap, 4px);
   width: 100%;
+}
+
+.aviala-datepicker-row__range {
+  position: absolute;
+  z-index: 0;
+  inset-block: 0;
+  inset-inline-start: calc(
+    var(--_range-start, 0) *
+      (
+        (100% - 6 * var(--datepicker-grid-gap, 4px)) / 7 +
+          var(--datepicker-grid-gap, 4px)
+      )
+  );
+  width: calc(
+    var(--_range-span, 1) *
+      ((100% - 6 * var(--datepicker-grid-gap, 4px)) / 7) +
+      (var(--_range-span, 1) - 1) * var(--datepicker-grid-gap, 4px)
+  );
+  border-radius: var(--datepicker-day-radius, var(--date-button-size-radius));
+  background-color: var(
+    --datepicker-day-bg-in-range,
+    var(--date-button-color-selected-background-default)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.aviala-datepicker-row__range[data-active="true"] {
+  opacity: 1;
+}
+
+.aviala-datepicker-row__range[data-slide="true"] {
+  transition:
+    inset-inline-start 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
 }
 
 .aviala-datepicker-calendar__grid[data-slide-role="exit"] {
@@ -1238,6 +1274,7 @@
 
 .aviala-datepicker-day {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   width: 100%;
   min-width: 0;
@@ -1257,8 +1294,9 @@
   );
   gap: var(--date-button-size-gap);
   padding: var(--date-button-size-padding-y) var(--date-button-size-padding-x);
-  /* Match Button noBackground hover fade */
-  transition: background-color 250ms ease;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
 .aviala-datepicker-day:not([data-range-pos]):not(
@@ -1292,6 +1330,7 @@
     --datepicker-day-today-dot,
     var(--date-button-color-unselected-today-marker-default)
   );
+  transition: background-color 200ms ease;
   pointer-events: none;
 }
 
@@ -1310,6 +1349,11 @@
   );
 }
 
+.aviala-datepicker-calendar__grid[data-mode="range"]
+  .aviala-datepicker-day[data-range-pos] {
+  background-color: transparent;
+}
+
 .aviala-datepicker-day[data-selected="true"] .aviala-datepicker-day__today-dot {
   background-color: var(
     --datepicker-day-today-dot,
@@ -1317,44 +1361,13 @@
   );
 }
 
-/* Figma SelectGap — bridge 4px column gaps for continuous range bar */
-.aviala-datepicker-day[data-range-pos="head"]::after,
-.aviala-datepicker-day[data-range-pos="middle"]::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline-end: calc(var(--datepicker-grid-gap, 4px) * -1);
-  width: var(--datepicker-grid-gap, 4px);
-  height: 100%;
-  background-color: var(
-    --datepicker-day-bg-in-range,
-    var(--date-button-color-selected-background-default)
-  );
-  pointer-events: none;
-}
-
-.aviala-datepicker-day[data-range-pos="middle"]::before,
-.aviala-datepicker-day[data-range-pos="last"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline-start: calc(var(--datepicker-grid-gap, 4px) * -1);
-  width: var(--datepicker-grid-gap, 4px);
-  height: 100%;
-  background-color: var(
-    --datepicker-day-bg-in-range,
-    var(--date-button-color-selected-background-default)
-  );
-  pointer-events: none;
-}
-
 .aviala-datepicker-day[data-range-pos="single"],
 .aviala-datepicker-day[data-range-pos="head"] {
-  border-top-left-radius: var(
+  border-start-start-radius: var(
     --datepicker-day-radius,
     var(--date-button-size-radius)
   );
-  border-bottom-left-radius: var(
+  border-end-start-radius: var(
     --datepicker-day-radius,
     var(--date-button-size-radius)
   );
@@ -1362,11 +1375,11 @@
 
 .aviala-datepicker-day[data-range-pos="single"],
 .aviala-datepicker-day[data-range-pos="last"] {
-  border-top-right-radius: var(
+  border-start-end-radius: var(
     --datepicker-day-radius,
     var(--date-button-size-radius)
   );
-  border-bottom-right-radius: var(
+  border-end-end-radius: var(
     --datepicker-day-radius,
     var(--date-button-size-radius)
   );
@@ -2093,5 +2106,11 @@ html[data-aviala-kbd]
   .aviala-datepicker-calendar__nav:active:not(:disabled)
     .aviala-datepicker-calendar__nav-icon {
     transform: none;
+  }
+
+  .aviala-datepicker-row__range,
+  .aviala-datepicker-day,
+  .aviala-datepicker-day__today-dot {
+    transition: none;
   }
 }
