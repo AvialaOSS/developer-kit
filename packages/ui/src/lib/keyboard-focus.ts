@@ -129,7 +129,7 @@ function concentricRadius(r: number, offset: number, maxRadius: number): number 
 export function computeFocusRingGeometry(
   rect: FocusRingRect,
   radii: FocusRingRadii,
-  offset = 2
+  offset = 0
 ): FocusRingGeometry {
   const x = rect.left - offset;
   const y = rect.top - offset;
@@ -169,7 +169,7 @@ function readFocusOffset(): number {
     .getPropertyValue("--focus-ring-offset")
     .trim();
   const parsed = Number.parseFloat(raw);
-  return Number.isFinite(parsed) ? parsed : 2;
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function isTargetVisibleInView(target: HTMLElement, rect: DOMRect): boolean {
@@ -260,18 +260,11 @@ export function initKeyboardFocus(): void {
     }
   };
 
-  const applyGeometry = (
-    el: HTMLDivElement,
-    geom: FocusRingGeometry,
-    scale = 1
-  ) => {
+  const applyGeometry = (el: HTMLDivElement, geom: FocusRingGeometry) => {
     el.style.width = `${geom.width}px`;
     el.style.height = `${geom.height}px`;
     el.style.borderRadius = geom.borderRadius;
-    el.style.transform =
-      scale === 1
-        ? `translate3d(${geom.x}px, ${geom.y}px, 0)`
-        : `translate3d(${geom.x}px, ${geom.y}px, 0) scale(${scale})`;
+    el.style.transform = `translate3d(${geom.x}px, ${geom.y}px, 0)`;
   };
 
   const syncOverlay = (mode: "focus" | "track") => {
@@ -295,11 +288,9 @@ export function initKeyboardFocus(): void {
     const el = ensureOverlay();
     if (!el) return;
 
-    const geom = computeFocusRingGeometry(
-      rect,
-      readTargetRadii(target),
-      readFocusOffset()
-    );
+    const radii = readTargetRadii(target);
+    const offset = readFocusOffset();
+    const geom = computeFocusRingGeometry(rect, radii, offset);
 
     if (target !== currentTarget) {
       detachResizeObserver();
@@ -334,19 +325,23 @@ export function initKeyboardFocus(): void {
         applyGeometry(el, geom);
         el.dataset.visible = "true";
       } else {
+        const startGeom = computeFocusRingGeometry(rect, radii, offset + 7);
         el.dataset.motion = "snap";
-        applyGeometry(el, geom, 1.03);
+        el.dataset.visible = "false";
+        applyGeometry(el, startGeom);
         void el.offsetWidth;
         el.dataset.motion = "pop";
-        applyGeometry(el, geom, 1);
+        applyGeometry(el, geom);
         el.dataset.visible = "true";
       }
     } else {
+      const startGeom = computeFocusRingGeometry(rect, radii, offset + 7);
       el.dataset.motion = "snap";
-      applyGeometry(el, geom, 1.03);
+      el.dataset.visible = "false";
+      applyGeometry(el, startGeom);
       void el.offsetWidth;
       el.dataset.motion = "pop";
-      applyGeometry(el, geom, 1);
+      applyGeometry(el, geom);
       el.dataset.visible = "true";
     }
 

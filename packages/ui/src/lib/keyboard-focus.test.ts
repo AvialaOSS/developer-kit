@@ -30,18 +30,30 @@ describe("keyboard-focus helpers", () => {
     expect(isKeyboardNavigationKey("Enter")).toBe(false);
   });
 
-  it("computes concentric expanded ring geometry", () => {
-    const geom = computeFocusRingGeometry(
+  it("computes concentric flush and expanded ring geometry", () => {
+    const flush = computeFocusRingGeometry(
+      { left: 100, top: 40, width: 80, height: 30 },
+      { tl: 8, tr: 8, br: 8, bl: 8 }
+    );
+    expect(flush).toEqual({
+      x: 100,
+      y: 40,
+      width: 80,
+      height: 30,
+      borderRadius: "8px 8px 8px 8px",
+    });
+
+    const expanded = computeFocusRingGeometry(
       { left: 100, top: 40, width: 80, height: 30 },
       { tl: 8, tr: 8, br: 8, bl: 8 },
-      2
+      7
     );
-    expect(geom).toEqual({
-      x: 98,
-      y: 38,
-      width: 84,
-      height: 34,
-      borderRadius: "10px 10px 10px 10px",
+    expect(expanded).toEqual({
+      x: 93,
+      y: 33,
+      width: 94,
+      height: 44,
+      borderRadius: "15px 15px 15px 15px",
     });
 
     const pill = computeFocusRingGeometry(

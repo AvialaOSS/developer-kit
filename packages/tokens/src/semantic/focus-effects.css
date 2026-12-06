@@ -1,21 +1,35 @@
-/* Keyboard focus ring — Spatial Focus Overlay + CSS outline fallback.
+/* Keyboard focus ring — macOS Optical Spatial Focus Overlay + CSS outline fallback.
    Requires `html[data-aviala-kbd]` (managed by initKeyboardFocus) so rings do not
    appear on pointer interaction or when typing text inside an input. */
 
 :root {
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
-  --focus-ring-halo-width: 3px;
+  --focus-ring-offset: 0px;
+  --focus-ring-width: 3px;
   --focus-ring-color: var(--ring, var(--border-border-theme-primary, #ff5532));
-  --focus-ring-halo-color: color-mix(
+  --focus-ring-rim-color: color-mix(
     in srgb,
-    var(--focus-ring-color) 20%,
+    var(--focus-ring-color) 72%,
     transparent
   );
-  --focus-transition-duration: 220ms;
+  --focus-ring-glow-color: color-mix(
+    in srgb,
+    var(--focus-ring-color) 32%,
+    transparent
+  );
+  --focus-ring-bloom-color: color-mix(
+    in srgb,
+    var(--focus-ring-color) 16%,
+    transparent
+  );
+  --focus-ring-inner-contrast: rgba(255, 255, 255, 0.55);
+  --focus-transition-duration: 210ms;
   --focus-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
   --focus-scroll-margin-block: 72px;
   --focus-scroll-margin-inline: 24px;
+}
+
+[data-mode="dark"] {
+  --focus-ring-inner-contrast: rgba(255, 255, 255, 0.25);
 }
 
 .aviala-focus-ring,
@@ -37,7 +51,7 @@ html[data-aviala-focus-overlay] :focus-visible {
   outline: none;
 }
 
-/* Spatial Focus Ring Overlay (singleton rendered by initKeyboardFocus) */
+/* macOS Optical Spatial Focus Overlay (singleton rendered by initKeyboardFocus) */
 .aviala-focus-overlay {
   position: fixed;
   top: 0;
@@ -45,8 +59,12 @@ html[data-aviala-focus-overlay] :focus-visible {
   z-index: 2147483640;
   pointer-events: none;
   box-sizing: border-box;
-  border: var(--focus-ring-width) solid var(--focus-ring-color);
-  box-shadow: 0 0 0 var(--focus-ring-halo-width) var(--focus-ring-halo-color);
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--focus-ring-inner-contrast),
+    0 0 0 1px var(--focus-ring-rim-color),
+    0 0 0 3.5px var(--focus-ring-glow-color),
+    0 0 6px 1px var(--focus-ring-bloom-color);
   opacity: 0;
   transform-origin: center center;
   will-change: transform, width, height, opacity;
@@ -67,8 +85,11 @@ html[data-aviala-focus-overlay] :focus-visible {
 
 .aviala-focus-overlay[data-motion="pop"] {
   transition:
-    opacity 150ms ease,
-    transform 160ms var(--focus-transition-easing);
+    transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    width 200ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    height 200ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    border-radius 200ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    opacity 160ms ease;
 }
 
 .aviala-focus-overlay[data-motion="track"] {
@@ -87,7 +108,8 @@ html[data-aviala-kbd]:not([data-aviala-focus-overlay])
   .aviala-focus-ring:has(:focus-visible):not(
     :has(.aviala-focus-ring:focus-visible)
   ) {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline: var(--focus-ring-width) solid
+    color-mix(in srgb, var(--focus-ring-color) 42%, transparent);
   outline-offset: var(--focus-ring-offset);
 }
 
@@ -105,7 +127,8 @@ html[data-aviala-kbd]:not([data-aviala-focus-overlay])
       :has(.aviala-focus-ring:focus-visible)
     ) {
     animation: none;
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline: var(--focus-ring-width) solid
+      color-mix(in srgb, var(--focus-ring-color) 42%, transparent);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -116,7 +139,8 @@ html[data-aviala-kbd]:not([data-aviala-focus-overlay])
     .aviala-scroll-picker-column__scroll:focus-visible
     .aviala-scroll-picker-item[data-selected="true"] {
     animation: none;
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline: var(--focus-ring-width) solid
+      color-mix(in srgb, var(--focus-ring-color) 42%, transparent);
     outline-offset: -2px;
   }
 }
