@@ -124,3 +124,32 @@ test("Radio dot size, Input outline error ring, DatePicker range gap, and Alert/
   assert.match(alertCss, /--typography-title-weight-text/);
   assert.match(feedbackCss, /--typography-title-weight-text/);
 });
+
+test("TimePickerInput slot-padding-y matches BaseInput and TimePicker scroll panel clips cleanly", () => {
+  const themeCss = buildStandardThemeCss(root);
+  assert.match(
+    themeCss,
+    /--time-picker-input-size-regular-slot-padding-y:\s*var\(--padding-small\);/
+  );
+  assert.match(
+    themeCss,
+    /--time-picker-input-size-big-slot-padding-y:\s*var\(--padding-default\);/
+  );
+
+  const datepickerCss = readFileSync(
+    new URL("../src/semantic/datepicker-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    datepickerCss,
+    /\.aviala-timepicker-panel\s*\{[^}]*?overflow:\s*hidden;/
+  );
+  assert.match(
+    datepickerCss,
+    /\.aviala-datepicker-time\s+\.aviala-datepicker-time__wheel:last-child\s*\{[^}]*?border-inline-end:\s*0;/
+  );
+  assert.match(
+    datepickerCss,
+    /\.aviala-datepicker-time__wheel-scroll\s*\{[^}]*?box-sizing:\s*border-box;/
+  );
+});
