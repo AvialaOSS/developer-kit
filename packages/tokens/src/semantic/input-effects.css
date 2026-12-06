@@ -1176,14 +1176,6 @@
   min-width: 0;
 }
 
-.aviala-radio[data-state="checked"] {
-  padding: var(--radio-size-selected-padding-y)
-    var(--radio-size-selected-padding-x);
-}
-.aviala-radio[data-state="unchecked"] {
-  padding: var(--radio-size-unselected-padding-y)
-    var(--radio-size-unselected-padding-x);
-}
 .aviala-radio-group[data-direction="vertical"]:has(
     > .aviala-radio-input[data-style="card"]
   ):not(:has(> .aviala-radio-input[data-style="normal"])) {
@@ -1203,10 +1195,6 @@
 }
 .aviala-radio:disabled {
   --_radio-selected-bg: var(--radio-color-selected-background-disabled);
-}
-.aviala-radio[data-state="unchecked"] .aviala-radio__indicator {
-  width: var(--radio-unselected-indicator-size, 16px);
-  height: var(--radio-unselected-indicator-size, 16px);
 }
 .aviala-radio:disabled .aviala-radio__indicator {
   opacity: var(--radio-disabled-opacity, 1);
@@ -2682,14 +2670,14 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
     linear-gradient(white 0 0) content-box,
     linear-gradient(white 0 0);
   mask-composite: exclude;
+  transition: opacity 250ms ease;
   pointer-events: none;
   z-index: 2;
 }
 
-.aviala-input--outline[data-error="true"],
-.aviala-input--no-background[data-error="true"] {
-  --_input-border-top: transparent;
-  --_input-border-bottom: transparent;
+.aviala-input--outline[data-error="true"]::before,
+.aviala-input--no-background[data-error="true"]::before {
+  opacity: 0;
 }
 
 /* BaseInput — Outline */
@@ -2918,6 +2906,8 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
 
 @media (prefers-reduced-motion: reduce) {
   .aviala-input,
+  .aviala-input--outline::before,
+  .aviala-input--no-background::before,
   .aviala-number-input__step {
     transition: none;
   }

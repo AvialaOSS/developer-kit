@@ -104,7 +104,7 @@ function defaultStatusIcon(type: AlertType): ReactNode {
 
 export type AlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> &
   VariantProps<typeof alertVariants> & {
-    /** Primary line — bold on default size */
+    /** Primary line — medium on default size */
     title: ReactNode;
     /** Secondary caption line — default size only */
     description?: ReactNode;

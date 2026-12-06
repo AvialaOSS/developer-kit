@@ -89,3 +89,38 @@ test("outline and outlineCustom button strokes stay flush with background border
     /\.aviala-button--mode-outlineCustom::after\s*\{[\s\S]*?inset:\s*0;[\s\S]*?border-radius:\s*inherit;/
   );
 });
+
+test("Radio dot size, Input outline error ring, DatePicker range gap, and Alert/Feedback title weight stay aligned", () => {
+  const inputCss = readFileSync(
+    new URL("../src/semantic/input-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.doesNotMatch(
+    inputCss,
+    /\.aviala-radio\[data-state="checked"\]\s*\{[^}]*?padding:/
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-input--outline\[data-error="true"\]::before,\s*\.aviala-input--no-background\[data-error="true"\]::before\s*\{\s*opacity:\s*0;/
+  );
+
+  const datepickerCss = readFileSync(
+    new URL("../src/semantic/datepicker-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.doesNotMatch(
+    datepickerCss,
+    /\.aviala-datepicker-day\[data-range-pos="(?:head|middle|last)"\]::(?:before|after)[^}]*?_legacy-datepicker-day-bg-in-range/
+  );
+
+  const alertCss = readFileSync(
+    new URL("../src/semantic/alert-effects.css", import.meta.url),
+    "utf8"
+  );
+  const feedbackCss = readFileSync(
+    new URL("../src/semantic/feedback-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(alertCss, /--typography-title-weight-text/);
+  assert.match(feedbackCss, /--typography-title-weight-text/);
+});

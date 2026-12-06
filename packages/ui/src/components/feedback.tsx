@@ -117,7 +117,7 @@ function defaultStatusIcon(type: FeedbackType): ReactNode {
 
 export type FeedbackProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> &
   VariantProps<typeof feedbackVariants> & {
-    /** Primary line — bold on default size */
+    /** Primary line — medium on default size */
     title: ReactNode;
     /** Secondary caption line — default size only */
     description?: ReactNode;
