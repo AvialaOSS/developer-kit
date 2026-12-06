@@ -708,17 +708,16 @@
     var(--button-color-outline-background-active)
   );
 }
-.aviala-button--mode-outline {
-  overflow: visible;
-}
 .aviala-button--mode-outline::after {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--button-size-outline-stroke-width));
+  inset: 0;
+  box-sizing: border-box;
   z-index: 0;
   border-radius: inherit;
   border: var(--button-size-outline-stroke-width) solid
     var(--button-outline-border, var(--button-color-outline-stroke-default));
+  transition: border-color 250ms ease;
   pointer-events: none;
 }
 .aviala-button--mode-outline:hover:not(:disabled):not(
@@ -776,13 +775,11 @@
     var(--button-color-outline-custom-background-active)
   );
 }
-.aviala-button--mode-outlineCustom {
-  overflow: visible;
-}
 .aviala-button--mode-outlineCustom::after {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--button-size-outline-stroke-width));
+  inset: 0;
+  box-sizing: border-box;
   z-index: 0;
   border-radius: inherit;
   border: var(--button-size-outline-stroke-width) solid
@@ -790,6 +787,7 @@
       --button-outline-border,
       var(--button-color-outline-custom-stroke-default)
     );
+  transition: border-color 250ms ease;
   pointer-events: none;
 }
 .aviala-button--mode-outlineCustom:hover:not(:disabled):not(

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
@@ -71,5 +72,20 @@ test("all public static entry points consume the standard project", () => {
   assert.ok(
     combined.includes("--control-theme-lightbackground"),
     "legacy definitions remain separate"
+  );
+});
+
+test("outline and outlineCustom button strokes stay flush with background border-radius", () => {
+  const buttonCss = readFileSync(
+    new URL("../src/semantic/button-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    buttonCss,
+    /\.aviala-button--mode-outline::after\s*\{[\s\S]*?inset:\s*0;[\s\S]*?border-radius:\s*inherit;/
+  );
+  assert.match(
+    buttonCss,
+    /\.aviala-button--mode-outlineCustom::after\s*\{[\s\S]*?inset:\s*0;[\s\S]*?border-radius:\s*inherit;/
   );
 });
