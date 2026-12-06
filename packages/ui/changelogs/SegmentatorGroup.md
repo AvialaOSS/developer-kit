@@ -6,8 +6,8 @@
 
 - 新增 `appearance` 属性（`themed` / `normal`）对齐 Figma `Style`：默认 `themed` 保持原有高亮外观，`normal` 使用中性描边与浅色选中样式。
 - `nested` 与 `tiled` 均支持 `normal`，消费 `--segmentator-button-*-normal-*` 组件 Token，并保留 `--segmentator-fg`、`--segmentator-selected-fg` 等 `--segmentator-*` 自定义覆盖入口。
-- `tiled` 模式在未溢出时允许外层阴影完整显示，避免容器裁切；溢出滚动行为保持不变。
-- 升级为 iOS 物理弹簧跟手拖拽引擎（支持触控、手写笔与桌面鼠标拖拽）：1:1 连续跟手滑动与跨项宽度平滑插值、Apple 橡皮筋边缘阻尼回弹、速度甩动预测落位、边缘自动跟随滚动，并修复横向溢出滚动时重复叠加 `scrollLeft` 导致的指示器错位问题。
+- `nested` 与 `tiled` 模式在未溢出时均默认不裁切包裹器（`overflow: visible`），确保悬浮放大、阴影扩散与边缘橡皮筋拉伸不被容器截断；溢出滚动行为保持不变。
+- 升级为 iOS 段落磁吸物理弹簧拖拽引擎（支持触控、手写笔与桌面鼠标拖拽）：段内磁吸微位移阻力、跨段滞回判定与弹性跃迁、悬浮抬升阴影、Apple 橡皮筋边缘阻尼回弹、速度甩动预测落位、边缘自动跟随滚动，并修复横向溢出滚动时重复叠加 `scrollLeft` 导致的指示器错位问题。
 
 ## 3.1.0
 

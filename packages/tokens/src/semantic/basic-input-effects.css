@@ -630,8 +630,7 @@
   flex-shrink: 1;
   align-items: center;
   justify-content: flex-start;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible;
   overscroll-behavior-x: contain;
   touch-action: pan-y;
   user-select: none;
@@ -639,6 +638,8 @@
 }
 
 .aviala-segmentator-group[data-overflowing="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
   touch-action: pan-x;
 }
 
@@ -647,14 +648,15 @@
   align-items: stretch;
   max-width: none;
   max-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: visible;
   overscroll-behavior-x: auto;
   overscroll-behavior-y: contain;
   touch-action: pan-x;
 }
 
 .aviala-segmentator-group[data-direction="vertical"][data-overflowing="true"] {
+  overflow-x: hidden;
+  overflow-y: auto;
   touch-action: pan-y;
 }
 
@@ -715,11 +717,6 @@
   background-color: var(--segmentator-group-color-tiled-background-default);
 }
 
-/* Normal Style selected thumb uses outer shadows; do not clip them when the track is not scrolling. */
-.aviala-segmentator-group[data-mode="tiled"]:not([data-overflowing="true"]) {
-  overflow: visible;
-}
-
 .aviala-segmentator-group[data-mode="nested"]:active {
   background-color: var(
     --segmentator-bg-active,
@@ -777,6 +774,7 @@
 
 .aviala-segmentator-group[data-dragging="true"],
 .aviala-segmentator-group[data-pressing="true"] {
+  z-index: 10;
   user-select: none;
 }
 
@@ -843,12 +841,6 @@
 
 .aviala-segmentator-thumb[data-spring="true"] {
   transition: box-shadow 200ms ease !important;
-}
-
-.aviala-segmentator-group[data-dragging="true"] .aviala-segmentator-thumb {
-  box-shadow:
-    0 4px 12px color-mix(in srgb, var(--aviala-neutral-neutral-10) 12%, transparent),
-    0 1px 3px color-mix(in srgb, var(--aviala-neutral-neutral-10) 8%, transparent);
 }
 
 .aviala-segmentator-thumb[data-instant="true"] {
@@ -939,6 +931,24 @@
       var(--segmentator-button-size-tiled-normal-selected-shadow-drop-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-drop)
   );
+}
+
+.aviala-segmentator-group[data-dragging="true"] .aviala-segmentator-thumb {
+  box-shadow:
+    0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
+    0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+}
+
+.aviala-segmentator-group[data-dragging="true"]
+  .aviala-segmentator-thumb[data-mode="tiled"][data-appearance="normal"] {
+  box-shadow:
+    var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-border),
+    0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
+    0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
 
 .aviala-segmentator-thumb[data-mode="nested"][data-all-round="true"] {

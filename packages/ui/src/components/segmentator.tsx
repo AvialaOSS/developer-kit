@@ -23,8 +23,8 @@ import {
 } from "react";
 import { cloneAvialaIconElement } from "../lib/clone-aviala-icon";
 import {
-  interpolateContinuousThumb,
-  pickReleaseItemIndex,
+  computeDetentDragThumb,
+  pickReleaseDetentIndex,
   stepSpring,
   type SegmentatorItemBox,
 } from "../lib/segmentator-spring";
@@ -136,7 +136,6 @@ type SegmentatorPointerDrag = {
   lastClientY: number;
   lastSampleTime: number;
   velocityPxPerSec: number;
-  grabOffset: number;
   moved: boolean;
   items: HTMLButtonElement[];
   itemBoxes: SegmentatorItemBox[];
@@ -251,11 +250,41 @@ function measureItemThumbMetrics(
   };
 }
 
+function prefersSegmentatorReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 function syncSegmentatorOverflowing(group: HTMLElement) {
   const vertical = group.getAttribute("data-direction") === "vertical";
-  const overflowing = vertical
-    ? group.scrollHeight > group.clientHeight + 1
-    : group.scrollWidth > group.clientWidth + 1;
+  const viewportSpan = vertical ? group.clientHeight : group.clientWidth;
+  if (viewportSpan <= 0) {
+    group.removeAttribute("data-overflowing");
+    return false;
+  }
+
+  const items = Array.from(
+    group.querySelectorAll<HTMLElement>(".aviala-segmentator-item")
+  );
+  if (items.length === 0) {
+    group.removeAttribute("data-overflowing");
+    return false;
+  }
+
+  const cs = getComputedStyle(group);
+  const gap = parseFloat(vertical ? cs.rowGap : cs.columnGap) || 0;
+  const pad = vertical
+    ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+    : (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+
+  let contentSpan = pad + Math.max(0, items.length - 1) * gap;
+  for (const item of items) {
+    contentSpan += vertical ? item.offsetHeight : item.offsetWidth;
+  }
+
+  const overflowing = contentSpan > viewportSpan + 1;
   if (overflowing) {
     group.setAttribute("data-overflowing", "true");
   } else {
@@ -383,8 +412,8 @@ function useSegmentatorThumb(
       onFrameRef.current?.();
 
       const { stiffness, damping } = s;
-      const scaleStiffness = Math.max(stiffness, 520);
-      const scaleDamping = 34;
+      const scaleStiffness = 480;
+      const scaleDamping = 24;
 
       const nx = stepSpring(s.x.pos, s.x.vel, s.x.target, stiffness, damping, dt);
       const ny = stepSpring(s.y.pos, s.y.vel, s.y.target, stiffness, damping, dt);
@@ -570,6 +599,21 @@ function useSegmentatorThumb(
         return;
       }
 
+      const prev = metricsRef.current;
+      if (prev && !prefersSegmentatorReducedMotion()) {
+        const dx = Math.abs(metrics.x - prev.x);
+        const dy = Math.abs(metrics.y - prev.y);
+        if (Math.hypot(dx, dy) > 10) {
+          if (dx >= dy) {
+            s.scaleX.vel += 0.7;
+            s.scaleY.vel -= 0.45;
+          } else {
+            s.scaleY.vel += 0.7;
+            s.scaleX.vel -= 0.45;
+          }
+        }
+      }
+
       setThumb(metrics);
       setSpringTargets(
         {
@@ -580,7 +624,7 @@ function useSegmentatorThumb(
           scaleX: 1,
           scaleY: 1,
         },
-        { stiffness: 420, damping: 32 }
+        { stiffness: 480, damping: 30 }
       );
     },
     [setSpringTargets, stopSpringLoop]
@@ -686,6 +730,7 @@ function useSegmentatorThumb(
     if (!group) return;
 
     const updateOverflowAndThumb = () => {
+      if (dragStateRef.current.pressing || dragStateRef.current.active) return;
       syncSegmentatorOverflowing(group);
       remeasureThumb();
     };
@@ -855,23 +900,57 @@ function SegmentatorGroupRoot({
       drag.lastSampleTime = now;
 
       const rect = group.getBoundingClientRect();
-      const pointerContentCoord = vertical
+      const pointerMainCoord = vertical
         ? clientY - rect.top + group.scrollTop
         : clientX - rect.left + group.scrollLeft;
+      const pointerCrossCoord = vertical
+        ? clientX - rect.left + group.scrollLeft
+        : clientY - rect.top + group.scrollTop;
 
-      const result = interpolateContinuousThumb(
-        drag.itemBoxes,
-        pointerContentCoord - drag.grabOffset,
-        direction
-      );
+      const result = computeDetentDragThumb({
+        items: drag.itemBoxes,
+        pointerMainCoord,
+        pointerCrossCoord,
+        currentActiveIndex: drag.activeIndex,
+        direction,
+        unclipped: !isSegmentatorOverflowing(group),
+      });
       if (!result) return;
 
-      if (result.activeIndex !== drag.activeIndex) {
+      const reducedMotion = prefersSegmentatorReducedMotion();
+
+      if (result.crossed) {
         drag.activeIndex = result.activeIndex;
         const item = drag.items[result.activeIndex];
         drag.previewValue = item?.dataset.value ?? drag.previewValue;
         triggerSegmentatorHaptic("select");
         if (item) applyDragPreview(group, item);
+
+        if (!reducedMotion) {
+          const s = springRef.current;
+          if (vertical) {
+            s.scaleY.vel += 1.9;
+            s.scaleX.vel -= 1.1;
+            s.y.vel += result.crossDirection * 180;
+          } else {
+            s.scaleX.vel += 1.9;
+            s.scaleY.vel -= 1.1;
+            s.x.vel += result.crossDirection * 180;
+          }
+        }
+      }
+
+      if (reducedMotion) {
+        syncThumb(
+          {
+            x: result.x,
+            y: result.y,
+            width: result.width,
+            height: result.height,
+          },
+          true
+        );
+        return;
       }
 
       setSpringTargets(
@@ -880,13 +959,13 @@ function SegmentatorGroupRoot({
           y: result.y,
           width: result.width,
           height: result.height,
-          scaleX: result.scaleX * 0.97,
-          scaleY: result.scaleY * 0.95,
+          scaleX: result.scaleX,
+          scaleY: result.scaleY,
         },
-        { stiffness: 680, damping: 42 }
+        { stiffness: 520, damping: 28 }
       );
     },
-    [direction, setSpringTargets]
+    [direction, setSpringTargets, springRef, syncThumb]
   );
 
   const finishPointerInteraction = useCallback(
@@ -903,47 +982,53 @@ function SegmentatorGroupRoot({
       }
 
       const vertical = direction === "vertical";
-      const s = springRef.current;
-      const currentCenter = vertical
-        ? s.y.pos + s.height.pos / 2
-        : s.x.pos + s.width.pos / 2;
+      const reducedMotion = prefersSegmentatorReducedMotion();
 
       if (drag.moved && drag.itemBoxes.length > 0) {
         consumeClickRef.current = true;
-        const releaseIdx = pickReleaseItemIndex(
+        const releaseIdx = pickReleaseDetentIndex(
           drag.itemBoxes,
-          currentCenter,
+          drag.activeIndex,
           drag.velocityPxPerSec,
           direction
         );
         const targetBox = drag.itemBoxes[releaseIdx];
         const targetValue =
           drag.items[releaseIdx]?.dataset.value ?? drag.previewValue ?? value;
-        const releaseVel = Math.max(
-          -1800,
-          Math.min(1800, drag.velocityPxPerSec)
-        );
-        setSpringTargets(
-          {
-            x: targetBox.x,
-            y: targetBox.y,
-            width: targetBox.width,
-            height: targetBox.height,
-            scaleX: 1,
-            scaleY: 1,
-          },
-          {
-            stiffness: 420,
-            damping: 32,
-            ...(vertical ? { velY: releaseVel } : { velX: releaseVel }),
-          }
-        );
+        if (reducedMotion) {
+          syncThumb(targetBox, true);
+        } else {
+          const releaseVel = Math.max(
+            -900,
+            Math.min(900, drag.velocityPxPerSec * 0.35)
+          );
+          setSpringTargets(
+            {
+              x: targetBox.x,
+              y: targetBox.y,
+              width: targetBox.width,
+              height: targetBox.height,
+              scaleX: 1,
+              scaleY: 1,
+            },
+            {
+              stiffness: 460,
+              damping: 28,
+              ...(vertical ? { velY: releaseVel } : { velX: releaseVel }),
+            }
+          );
+        }
         if (targetValue) setValue(targetValue);
       } else {
-        setSpringTargets(
-          { scaleX: 1, scaleY: 1 },
-          { stiffness: 420, damping: 32 }
-        );
+        if (reducedMotion) {
+          const targetBox = drag.itemBoxes[drag.activeIndex];
+          if (targetBox) syncThumb(targetBox, true);
+        } else {
+          setSpringTargets(
+            { scaleX: 1, scaleY: 1 },
+            { stiffness: 460, damping: 28 }
+          );
+        }
         if (drag.previewValue && drag.previewValue !== value) {
           consumeClickRef.current = true;
           setValue(drag.previewValue);
@@ -958,7 +1043,7 @@ function SegmentatorGroupRoot({
       resetPointerInteraction,
       setSpringTargets,
       setValue,
-      springRef,
+      syncThumb,
       value,
     ]
   );
@@ -1048,16 +1133,6 @@ function SegmentatorGroupRoot({
     const pressedValue = pressedItem.dataset.value ?? value ?? null;
 
     const vertical = direction === "vertical";
-    const rect = group.getBoundingClientRect();
-    const pointerContentCoord = vertical
-      ? event.clientY - rect.top + group.scrollTop
-      : event.clientX - rect.left + group.scrollLeft;
-
-    const isSelected = pressedItem.getAttribute("data-selected") === "true";
-    const pressedCenter = vertical
-      ? pressedBox.y + pressedBox.height / 2
-      : pressedBox.x + pressedBox.width / 2;
-    const grabOffset = isSelected ? pointerContentCoord - pressedCenter : 0;
 
     triggerSegmentatorHaptic("press");
     event.preventDefault();
@@ -1070,7 +1145,6 @@ function SegmentatorGroupRoot({
       lastClientY: event.clientY,
       lastSampleTime: performance.now(),
       velocityPxPerSec: 0,
-      grabOffset,
       moved: false,
       items,
       itemBoxes,
@@ -1106,20 +1180,21 @@ function SegmentatorGroupRoot({
       }
     };
 
-    if (!springRef.current.initialized) {
+    if (!springRef.current.initialized || prefersSegmentatorReducedMotion()) {
       syncThumb(pressedBox, true);
+    } else {
+      setSpringTargets(
+        {
+          x: pressedBox.x,
+          y: pressedBox.y,
+          width: pressedBox.width,
+          height: pressedBox.height,
+          scaleX: 0.97,
+          scaleY: 0.95,
+        },
+        { stiffness: 520, damping: 32 }
+      );
     }
-    setSpringTargets(
-      {
-        x: pressedBox.x,
-        y: pressedBox.y,
-        width: pressedBox.width,
-        height: pressedBox.height,
-        scaleX: 0.96,
-        scaleY: 0.94,
-      },
-      { stiffness: 520, damping: 34 }
-    );
     applyDragPreview(group, pressedItem);
     setDragState({ pressing: true, active: false });
     group.setPointerCapture(event.pointerId);

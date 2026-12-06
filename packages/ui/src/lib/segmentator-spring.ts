@@ -6,7 +6,16 @@ export type SegmentatorItemBox = {
   value?: string;
 };
 
-export type ContinuousThumbResult = {
+export type DetentDragOptions = {
+  items: readonly SegmentatorItemBox[];
+  pointerMainCoord: number;
+  pointerCrossCoord: number;
+  currentActiveIndex: number;
+  direction: "horizontal" | "vertical";
+  unclipped: boolean;
+};
+
+export type DetentDragResult = {
   x: number;
   y: number;
   width: number;
@@ -14,6 +23,8 @@ export type ContinuousThumbResult = {
   scaleX: number;
   scaleY: number;
   activeIndex: number;
+  crossed: boolean;
+  crossDirection: -1 | 0 | 1;
 };
 
 /**
@@ -62,98 +73,159 @@ export function stepSpring(
   return { pos: nextPos, vel: nextVel };
 }
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
+function clampIndex(index: number, length: number): number {
+  if (length <= 0) return 0;
+  return Math.max(0, Math.min(length - 1, index));
+}
+
+function getMainSpan(
+  item: SegmentatorItemBox,
+  direction: "horizontal" | "vertical"
+): { start: number; size: number; end: number; center: number } {
+  const start = direction === "vertical" ? item.y : item.x;
+  const size = direction === "vertical" ? item.height : item.width;
+  return {
+    start,
+    size,
+    end: start + size,
+    center: start + size / 2,
+  };
 }
 
 /**
- * Maps a continuous pointer-driven thumb center coordinate onto the track:
- * - 1:1 tracking inside [firstCenter, lastCenter] with smooth size morphing
- * - Apple rubber-band resistance + subtle volume-preserving stretch at ends
- * - Instant activeIndex at segment midpoints for live preview + haptics
+ * Resolves the active segment index with border hysteresis so hovering near
+ * a seam between two segments never oscillates or chatters.
  */
-export function interpolateContinuousThumb(
+export function resolveDetentIndex(
   items: readonly SegmentatorItemBox[],
-  pointerCenterCoord: number,
+  pointerMainCoord: number,
+  currentActiveIndex: number,
   direction: "horizontal" | "vertical"
-): ContinuousThumbResult | null {
-  if (items.length === 0) return null;
+): number {
+  if (items.length <= 1) return 0;
+  let idx = clampIndex(currentActiveIndex, items.length);
 
-  const vertical = direction === "vertical";
-  const centers = items.map((item) =>
-    vertical ? item.y + item.height / 2 : item.x + item.width / 2
-  );
-
-  const first = items[0];
-  const lastIndex = items.length - 1;
-  const last = items[lastIndex];
-
-  if (pointerCenterCoord <= centers[0]) {
-    const dim = vertical ? first.height : first.width;
-    const resisted = rubberBand(pointerCenterCoord - centers[0], dim, 0.42);
-    const center = centers[0] + resisted;
-    const stretch =
-      1 + Math.min(0.08, (Math.abs(resisted) / Math.max(dim, 1)) * 0.14);
-    const squash = 1 / Math.sqrt(stretch);
-    return {
-      x: vertical ? first.x : center - first.width / 2,
-      y: vertical ? center - first.height / 2 : first.y,
-      width: first.width,
-      height: first.height,
-      scaleX: vertical ? squash : stretch,
-      scaleY: vertical ? stretch : squash,
-      activeIndex: 0,
-    };
-  }
-
-  if (pointerCenterCoord >= centers[lastIndex]) {
-    const dim = vertical ? last.height : last.width;
-    const resisted = rubberBand(
-      pointerCenterCoord - centers[lastIndex],
-      dim,
-      0.42
-    );
-    const center = centers[lastIndex] + resisted;
-    const stretch =
-      1 + Math.min(0.08, (Math.abs(resisted) / Math.max(dim, 1)) * 0.14);
-    const squash = 1 / Math.sqrt(stretch);
-    return {
-      x: vertical ? last.x : center - last.width / 2,
-      y: vertical ? center - last.height / 2 : last.y,
-      width: last.width,
-      height: last.height,
-      scaleX: vertical ? squash : stretch,
-      scaleY: vertical ? stretch : squash,
-      activeIndex: lastIndex,
-    };
-  }
-
-  let bracket = 0;
-  for (let i = 0; i < lastIndex; i++) {
-    if (
-      pointerCenterCoord >= centers[i] &&
-      pointerCenterCoord <= centers[i + 1]
-    ) {
-      bracket = i;
+  while (idx < items.length - 1) {
+    const curr = getMainSpan(items[idx], direction);
+    const next = getMainSpan(items[idx + 1], direction);
+    const seam = (curr.end + next.start) / 2;
+    const hysteresis = Math.min(10, next.size * 0.14);
+    if (pointerMainCoord >= seam + hysteresis) {
+      idx += 1;
+    } else {
       break;
     }
   }
 
-  const a = items[bracket];
-  const b = items[bracket + 1];
-  const span = Math.max(centers[bracket + 1] - centers[bracket], 1);
-  const t = (pointerCenterCoord - centers[bracket]) / span;
-  const width = lerp(a.width, b.width, t);
-  const height = lerp(a.height, b.height, t);
+  while (idx > 0) {
+    const prev = getMainSpan(items[idx - 1], direction);
+    const curr = getMainSpan(items[idx], direction);
+    const seam = (prev.end + curr.start) / 2;
+    const hysteresis = Math.min(10, prev.size * 0.14);
+    if (pointerMainCoord <= seam - hysteresis) {
+      idx -= 1;
+    } else {
+      break;
+    }
+  }
+
+  return idx;
+}
+
+/**
+ * iOS magnetic-detent drag model:
+ * - Anchors the thumb to the active segment with damped resistive tug inside it
+ * - Pulls past outer track ends with asymptotic rubber-band resistance
+ * - Lifts scale & allows subtle cross-axis follow when unclipped
+ */
+export function computeDetentDragThumb(
+  options: DetentDragOptions
+): DetentDragResult | null {
+  const {
+    items,
+    pointerMainCoord,
+    pointerCrossCoord,
+    currentActiveIndex,
+    direction,
+    unclipped,
+  } = options;
+  if (items.length === 0) return null;
+
+  const vertical = direction === "vertical";
+  const clampedCurrent = clampIndex(currentActiveIndex, items.length);
+  const nextIndex = resolveDetentIndex(
+    items,
+    pointerMainCoord,
+    clampedCurrent,
+    direction
+  );
+  const crossed = nextIndex !== clampedCurrent;
+  const crossDirection: -1 | 0 | 1 =
+    nextIndex > clampedCurrent ? 1 : nextIndex < clampedCurrent ? -1 : 0;
+
+  const active = items[nextIndex];
+  const mainDim = vertical ? active.height : active.width;
+  const crossDim = vertical ? active.width : active.height;
+  const activeMainCenter = (vertical ? active.y : active.x) + mainDim / 2;
+  const activeCrossCenter = (vertical ? active.x : active.y) + crossDim / 2;
+
+  const delta = pointerMainCoord - activeMainCenter;
+  const half = Math.max(mainDim / 2, 1);
+  const maxTug = Math.min(7, mainDim * 0.18);
+  const edgeBaseTug = Math.tanh(0.85) * maxTug;
+
+  let mainOffset = 0;
+  let tugStretch = 0;
+  let edgeStretch = 0;
+
+  const atLeadingEdge = nextIndex === 0 && delta < -half;
+  const atTrailingEdge = nextIndex === items.length - 1 && delta > half;
+
+  if (atLeadingEdge || atTrailingEdge) {
+    const extra = delta < 0 ? delta + half : delta - half;
+    const baseTug = delta < 0 ? -edgeBaseTug : edgeBaseTug;
+    mainOffset =
+      baseTug + rubberBand(extra, mainDim, unclipped ? 0.45 : 0.25);
+    edgeStretch = Math.min(0.1, (Math.abs(extra) / Math.max(mainDim, 1)) * 0.08);
+  } else {
+    const normalized = Math.max(-1.5, Math.min(1.5, delta / half));
+    mainOffset = Math.tanh(normalized * 0.85) * maxTug;
+    tugStretch = Math.min(
+      0.03,
+      (Math.abs(mainOffset) / Math.max(mainDim, 1)) * 0.18
+    );
+  }
+
+  const crossOffset = unclipped
+    ? Math.max(
+        -5,
+        Math.min(
+          5,
+          rubberBand(
+            pointerCrossCoord - activeCrossCenter,
+            Math.max(crossDim, 28),
+            0.16
+          )
+        )
+      )
+    : 0;
+
+  const baseMainScale = unclipped ? 1.05 : 0.99;
+  const baseCrossScale = unclipped ? 1.12 : 0.96;
+  const totalStretch = edgeStretch + tugStretch;
+  const mainScale = baseMainScale + totalStretch;
+  const crossScale = baseCrossScale / Math.sqrt(1 + totalStretch);
 
   return {
-    x: vertical ? lerp(a.x, b.x, t) : pointerCenterCoord - width / 2,
-    y: vertical ? pointerCenterCoord - height / 2 : lerp(a.y, b.y, t),
-    width,
-    height,
-    scaleX: 1,
-    scaleY: 1,
-    activeIndex: t < 0.5 ? bracket : bracket + 1,
+    x: vertical ? active.x + crossOffset : active.x + mainOffset,
+    y: vertical ? active.y + mainOffset : active.y + crossOffset,
+    width: active.width,
+    height: active.height,
+    scaleX: vertical ? crossScale : mainScale,
+    scaleY: vertical ? mainScale : crossScale,
+    activeIndex: nextIndex,
+    crossed,
+    crossDirection,
   };
 }
 
@@ -188,4 +260,40 @@ export function pickReleaseItemIndex(
     }
   }
   return bestIndex;
+}
+
+/**
+ * Picks the release detent: slow releases commit the exact highlighted detent;
+ * brisk flicks (>= 260 px/s) project ahead or step at least one segment.
+ */
+export function pickReleaseDetentIndex(
+  items: readonly SegmentatorItemBox[],
+  activeIndex: number,
+  velocityPxPerSec: number,
+  direction: "horizontal" | "vertical"
+): number {
+  if (items.length <= 1) return 0;
+  const clamped = clampIndex(activeIndex, items.length);
+  if (Math.abs(velocityPxPerSec) < 260) {
+    return clamped;
+  }
+
+  const vertical = direction === "vertical";
+  const active = items[clamped];
+  const activeCenter = vertical
+    ? active.y + active.height / 2
+    : active.x + active.width / 2;
+
+  const projectedIdx = pickReleaseItemIndex(
+    items,
+    activeCenter,
+    velocityPxPerSec,
+    direction
+  );
+  if (projectedIdx !== clamped) {
+    return projectedIdx;
+  }
+
+  const step = velocityPxPerSec > 0 ? 1 : -1;
+  return clampIndex(clamped + step, items.length);
 }

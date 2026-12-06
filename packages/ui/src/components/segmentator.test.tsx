@@ -113,12 +113,12 @@ describe("Segmentator normal appearance CSS", () => {
     }
   });
 
-  it("lets non-overflowing tiled groups render outer shadows", () => {
-    expect(css).toContain(
-      '.aviala-segmentator-group[data-mode="tiled"]:not([data-overflowing="true"])'
+  it("lets non-overflowing groups render unclipped thumbs and shadows", () => {
+    expect(css).toMatch(
+      /\.aviala-segmentator-group\s*\{[\s\S]*?overflow:\s*visible;/
     );
     expect(css).toMatch(
-      /\.aviala-segmentator-group\[data-mode="tiled"\]:not\(\[data-overflowing="true"\]\)\s*\{\s*overflow:\s*visible;/
+      /\.aviala-segmentator-group\[data-overflowing="true"\]\s*\{[\s\S]*?overflow-x:\s*auto;/
     );
   });
 });

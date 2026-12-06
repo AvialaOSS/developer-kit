@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  interpolateContinuousThumb,
-  pickReleaseItemIndex,
+  computeDetentDragThumb,
+  pickReleaseDetentIndex,
   projectFlickCoord,
+  resolveDetentIndex,
   rubberBand,
   stepSpring,
 } from "../lib/segmentator-spring";
@@ -76,21 +77,76 @@ describe("segmentator iOS spring physics", () => {
     expect(rubberBand(-20, 80)).toBeCloseTo(-small, 6);
   });
 
-  it("morphs width smoothly between adjacent segments and flips activeIndex at midpoint", () => {
-    const mid = interpolateContinuousThumb(boxes, (34 + 118) / 2, "horizontal");
-    expect(mid).not.toBeNull();
-    expect(mid!.width).toBeCloseTo(80, 1);
-    expect(mid!.scaleX).toBe(1);
+  it("applies border hysteresis in resolveDetentIndex to prevent seam chatter", () => {
+    // Seam between boxes[0] (end 64) and boxes[1] (start 68) is 66; hysteresis = min(10, 100 * 0.14) = 10.
+    expect(resolveDetentIndex(boxes, 70, 0, "horizontal")).toBe(0);
+    expect(resolveDetentIndex(boxes, 76, 0, "horizontal")).toBe(1);
+    // Moving back from index 1: hysteresis = min(10, 60 * 0.14) = 8.4 -> threshold 57.6.
+    expect(resolveDetentIndex(boxes, 60, 1, "horizontal")).toBe(1);
+    expect(resolveDetentIndex(boxes, 57, 1, "horizontal")).toBe(0);
+  });
 
-    const pastMid = interpolateContinuousThumb(boxes, 80, "horizontal");
-    expect(pastMid!.activeIndex).toBe(1);
+  it("anchors to the active detent with magnetic tug, lifted scale, and cross-axis follow when unclipped", () => {
+    const tugged = computeDetentDragThumb({
+      items: boxes,
+      pointerMainCoord: 55,
+      pointerCrossCoord: 30,
+      currentActiveIndex: 0,
+      direction: "horizontal",
+      unclipped: true,
+    });
+    expect(tugged).not.toBeNull();
+    expect(tugged!.activeIndex).toBe(0);
+    expect(tugged!.crossed).toBe(false);
+    expect(tugged!.width).toBe(60);
+    expect(tugged!.x).toBeGreaterThan(4);
+    expect(tugged!.x).toBeLessThanOrEqual(11);
+    expect(tugged!.y).toBeGreaterThan(4);
+    expect(tugged!.scaleX).toBeGreaterThanOrEqual(1.05);
+    expect(tugged!.scaleY).toBeGreaterThan(1.1);
+  });
+
+  it("reports crossed and crossDirection when entering an adjacent detent", () => {
+    const crossed = computeDetentDragThumb({
+      items: boxes,
+      pointerMainCoord: 90,
+      pointerCrossCoord: 18,
+      currentActiveIndex: 0,
+      direction: "horizontal",
+      unclipped: true,
+    });
+    expect(crossed!.activeIndex).toBe(1);
+    expect(crossed!.crossed).toBe(true);
+    expect(crossed!.crossDirection).toBe(1);
+    expect(crossed!.width).toBe(100);
+  });
+
+  it("keeps clipped drag inside bounds without cross-axis drift when overflowing", () => {
+    const clipped = computeDetentDragThumb({
+      items: boxes,
+      pointerMainCoord: 40,
+      pointerCrossCoord: 40,
+      currentActiveIndex: 0,
+      direction: "horizontal",
+      unclipped: false,
+    });
+    expect(clipped!.y).toBe(4);
+    expect(clipped!.scaleX).toBeLessThanOrEqual(1.02);
+    expect(clipped!.scaleY).toBeLessThan(1);
   });
 
   it("stretches gently when rubber-banding past the leading or trailing edge", () => {
-    const leading = interpolateContinuousThumb(boxes, 0, "horizontal");
+    const leading = computeDetentDragThumb({
+      items: boxes,
+      pointerMainCoord: -30,
+      pointerCrossCoord: 18,
+      currentActiveIndex: 0,
+      direction: "horizontal",
+      unclipped: true,
+    });
     expect(leading!.activeIndex).toBe(0);
-    expect(leading!.scaleX).toBeGreaterThan(1);
-    expect(leading!.scaleY).toBeLessThan(1);
+    expect(leading!.x).toBeLessThan(4);
+    expect(leading!.scaleX).toBeGreaterThan(1.05);
   });
 
   it("converges stepSpring cleanly to target", () => {
@@ -103,8 +159,11 @@ describe("segmentator iOS spring physics", () => {
     expect(Math.abs(vel)).toBeLessThan(1);
   });
 
-  it("projects flick velocity onto the target segment", () => {
+  it("commits activeIndex on slow release and advances on brisk flick", () => {
     expect(projectFlickCoord(50, 400, 0.1)).toBeCloseTo(90, 5);
-    expect(pickReleaseItemIndex(boxes, 55, 600, "horizontal")).toBe(1);
+    expect(pickReleaseDetentIndex(boxes, 0, 180, "horizontal")).toBe(0);
+    expect(pickReleaseDetentIndex(boxes, 0, 600, "horizontal")).toBe(1);
+    expect(pickReleaseDetentIndex(boxes, 2, 800, "horizontal")).toBe(2);
+    expect(pickReleaseDetentIndex(boxes, 2, -320, "horizontal")).toBe(1);
   });
 });
