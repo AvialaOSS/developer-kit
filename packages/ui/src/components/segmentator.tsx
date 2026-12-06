@@ -415,6 +415,7 @@ function useSegmentatorThumb(
     s.contentItemEl = null;
     const el = thumbElRef.current;
     if (el) el.removeAttribute("data-spring");
+    groupRef.current?.removeAttribute("data-moving");
     groupRef.current?.removeAttribute("data-unclipped");
   }, [groupRef]);
 
@@ -539,10 +540,9 @@ function useSegmentatorThumb(
         );
       }
 
-      const settled =
+      const geometrySettled =
         !dragStateRef.current.pressing &&
         !dragStateRef.current.active &&
-        now >= s.unclippedSettleReadyAt &&
         isAxisSettled(s.x) &&
         isAxisSettled(s.y) &&
         isAxisSettled(s.width) &&
@@ -551,6 +551,24 @@ function useSegmentatorThumb(
         isAxisSettled(s.scaleY, 0.002) &&
         isAxisSettled(s.contentX) &&
         isAxisSettled(s.contentY);
+
+      if (
+        geometrySettled &&
+        groupRef.current?.getAttribute("data-moving") === "true"
+      ) {
+        groupRef.current.removeAttribute("data-moving");
+        if (
+          groupRef.current.getAttribute("data-mode") === "nested" &&
+          groupRef.current.getAttribute("data-unclipped") === "true"
+        ) {
+          groupRef.current.setAttribute("data-unclipped", "settling");
+          s.unclippedSettleReadyAt = now + 200;
+          s.rafId = requestAnimationFrame(tick);
+          return;
+        }
+      }
+
+      const settled = geometrySettled && now >= s.unclippedSettleReadyAt;
 
       if (settled) {
         s.x.pos = s.x.target;
@@ -586,6 +604,7 @@ function useSegmentatorThumb(
         s.contentY = createAxis(0);
         releaseContentItem(s.contentItemEl);
         s.contentItemEl = null;
+        groupRef.current?.removeAttribute("data-moving");
         groupRef.current?.removeAttribute("data-unclipped");
         return;
       }
@@ -664,6 +683,13 @@ function useSegmentatorThumb(
       if (prev && !prefersSegmentatorReducedMotion()) {
         const dx = Math.abs(metrics.x - prev.x);
         const dy = Math.abs(metrics.y - prev.y);
+        if (Math.hypot(dx, dy) > 1) {
+          s.unclippedSettleReadyAt = 0;
+          groupRef.current?.setAttribute("data-moving", "true");
+          if (groupRef.current && !isSegmentatorOverflowing(groupRef.current)) {
+            groupRef.current.setAttribute("data-unclipped", "true");
+          }
+        }
         if (Math.hypot(dx, dy) > 10) {
           if (dx >= dy) {
             s.scaleX.vel += 0.7;
@@ -938,6 +964,7 @@ function SegmentatorGroupRoot({
         springRef.current.contentY = createAxis(0);
         releaseContentItem(springRef.current.contentItemEl);
         springRef.current.contentItemEl = null;
+        group.removeAttribute("data-moving");
         group.removeAttribute("data-unclipped");
       }
     }
@@ -1125,18 +1152,26 @@ function SegmentatorGroupRoot({
         }
         if (targetValue) setValue(targetValue);
       } else {
-        springRef.current.unclippedSettleReadyAt = 0;
-        releaseContentItem(springRef.current.contentItemEl);
-        springRef.current.contentItemEl = null;
-        group.removeAttribute("data-unclipped");
-        if (reducedMotion) {
-          const targetBox = drag.itemBoxes[drag.activeIndex];
-          if (targetBox) syncThumb(targetBox, true);
-        } else {
+        if (!reducedMotion && group.getAttribute("data-moving") === "true") {
           setSpringTargets(
             { scaleX: 1, scaleY: 1 },
             { stiffness: 460, damping: 28 }
           );
+        } else {
+          springRef.current.unclippedSettleReadyAt = 0;
+          releaseContentItem(springRef.current.contentItemEl);
+          springRef.current.contentItemEl = null;
+          group.removeAttribute("data-moving");
+          group.removeAttribute("data-unclipped");
+          if (reducedMotion) {
+            const targetBox = drag.itemBoxes[drag.activeIndex];
+            if (targetBox) syncThumb(targetBox, true);
+          } else {
+            setSpringTargets(
+              { scaleX: 1, scaleY: 1 },
+              { stiffness: 460, damping: 28 }
+            );
+          }
         }
         if (drag.previewValue && drag.previewValue !== value) {
           consumeClickRef.current = true;
@@ -1174,6 +1209,7 @@ function SegmentatorGroupRoot({
         if (!drag.moved) {
           drag.moved = true;
           springRef.current.unclippedSettleReadyAt = 0;
+          groupRef.current?.removeAttribute("data-moving");
           if (groupRef.current && !isSegmentatorOverflowing(groupRef.current)) {
             groupRef.current.setAttribute("data-unclipped", "true");
           }
@@ -1246,6 +1282,8 @@ function SegmentatorGroupRoot({
     const pressedValue = pressedItem.dataset.value ?? value ?? null;
 
     const vertical = direction === "vertical";
+    const isSelected = pressedItem.getAttribute("data-selected") === "true";
+    const reducedMotion = prefersSegmentatorReducedMotion();
 
     triggerSegmentatorHaptic("press");
     event.preventDefault();
@@ -1293,9 +1331,28 @@ function SegmentatorGroupRoot({
       }
     };
 
-    if (!springRef.current.initialized || prefersSegmentatorReducedMotion()) {
+    if (!springRef.current.initialized || reducedMotion) {
       syncThumb(pressedBox, true);
     } else {
+      const s = springRef.current;
+      if (!isSelected) {
+        s.unclippedSettleReadyAt = 0;
+        group.setAttribute("data-moving", "true");
+        if (!isSegmentatorOverflowing(group)) {
+          group.setAttribute("data-unclipped", "true");
+        }
+        const dx = Math.abs(pressedBox.x - s.x.pos);
+        const dy = Math.abs(pressedBox.y - s.y.pos);
+        if (Math.hypot(dx, dy) > 10) {
+          if (dx >= dy) {
+            s.scaleX.vel += 0.7;
+            s.scaleY.vel -= 0.45;
+          } else {
+            s.scaleY.vel += 0.7;
+            s.scaleX.vel -= 0.45;
+          }
+        }
+      }
       setSpringTargets(
         {
           x: pressedBox.x,

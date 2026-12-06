@@ -782,6 +782,7 @@
 }
 
 .aviala-segmentator-group[data-dragging="true"],
+.aviala-segmentator-group[data-moving="true"],
 .aviala-segmentator-group[data-pressing="true"] {
   z-index: 10;
   user-select: none;
@@ -901,7 +902,9 @@
       var(--segmentator-button-size-nested-selected-shadow-offset-y)
       var(--segmentator-button-size-nested-selected-shadow-blur)
       var(--segmentator-button-size-nested-selected-shadow-spread)
-      var(--segmentator-button-color-nested-selected-shadow)
+      var(--segmentator-button-color-nested-selected-shadow),
+    0 0 0 1px transparent,
+    0 1px 0 0 transparent
   );
 }
 
@@ -921,6 +924,7 @@
       var(--segmentator-button-size-tiled-selected-shadow-blur)
       var(--segmentator-button-size-tiled-selected-shadow-spread)
       var(--segmentator-button-color-tiled-selected-shadow),
+    0 0 0 1px transparent,
     0 8px 20px transparent,
     0 2px 6px transparent
   );
@@ -947,9 +951,71 @@
   );
 }
 
-.aviala-segmentator-group[data-dragging="true"] .aviala-segmentator-thumb {
+.aviala-segmentator-group:is([data-pressing="true"], [data-moving="true"])
+  .aviala-segmentator-thumb[data-mode="nested"] {
+  box-shadow:
+    var(--segmentator-button-size-nested-selected-shadow-offset-x)
+      var(--segmentator-button-size-nested-selected-shadow-offset-y)
+      var(--segmentator-button-size-nested-selected-shadow-blur)
+      var(--segmentator-button-size-nested-selected-shadow-spread)
+      var(--segmentator-button-color-nested-selected-shadow),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-border),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-drop);
+}
+
+.aviala-segmentator-group:is([data-pressing="true"], [data-moving="true"])
+  .aviala-segmentator-thumb[data-mode="tiled"]:not([data-appearance="normal"]) {
+  box-shadow:
+    inset var(--segmentator-button-size-tiled-selected-shadow-offset-x)
+      var(--segmentator-button-size-tiled-selected-shadow-offset-y)
+      var(--segmentator-button-size-tiled-selected-shadow-blur)
+      var(--segmentator-button-size-tiled-selected-shadow-spread)
+      var(--segmentator-button-color-tiled-selected-shadow),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-border),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-drop);
+}
+
+.aviala-segmentator-group:is([data-pressing="true"], [data-moving="true"])
+  .aviala-segmentator-thumb[data-mode="tiled"][data-appearance="normal"] {
+  box-shadow:
+    var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-border),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-drop-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-drop),
+    0 4px 12px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+}
+
+.aviala-segmentator-group[data-dragging="true"]
+  .aviala-segmentator-thumb[data-mode="nested"] {
   box-shadow:
     0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-border),
     0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
 
@@ -961,6 +1027,11 @@
       var(--segmentator-button-size-tiled-selected-shadow-blur)
       var(--segmentator-button-size-tiled-selected-shadow-spread)
       var(--segmentator-button-color-tiled-selected-shadow),
+    var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
+      var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-border),
     0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
     0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
@@ -982,7 +1053,8 @@
   .aviala-segmentator-thumb {
   box-shadow:
     0 8px 20px transparent,
-    0 2px 6px transparent;
+    0 0 0 1px transparent,
+    0 1px 0 0 transparent;
 }
 
 .aviala-segmentator-thumb[data-mode="nested"][data-all-round="true"] {

@@ -121,7 +121,13 @@ describe("Segmentator normal appearance CSS", () => {
       /\.aviala-segmentator-group\[data-mode="tiled"\]:not\(\[data-overflowing="true"\]\),\s*\.aviala-segmentator-group\[data-mode="nested"\]\[data-unclipped\]:not\(\s*\[data-overflowing="true"\]\s*\)\s*\{\s*overflow:\s*visible;/
     );
     expect(css).toMatch(
-      /\.aviala-segmentator-group\[data-mode="nested"\]\[data-unclipped="settling"\]\s*\.aviala-segmentator-thumb\s*\{[\s\S]*?box-shadow:\s*0 8px 20px transparent,\s*0 2px 6px transparent;/
+      /\.aviala-segmentator-group\[data-mode="nested"\]\[data-unclipped="settling"\]\s*\.aviala-segmentator-thumb\s*\{[\s\S]*?box-shadow:\s*0 8px 20px transparent,\s*0 0 0 1px transparent,\s*0 1px 0 0 transparent;/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-group:is\(\[data-pressing="true"\],\s*\[data-moving="true"\]\)\s*\.aviala-segmentator-thumb\[data-mode="nested"\][\s\S]*?--segmentator-button-color-tiled-normal-selected-shadow-border/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-group:is\(\[data-pressing="true"\],\s*\[data-moving="true"\]\)\s*\.aviala-segmentator-thumb\[data-mode="tiled"\]:not\(\[data-appearance="normal"\]\)[\s\S]*?--segmentator-button-color-tiled-normal-selected-shadow-border/
     );
     expect(css).toMatch(
       /\.aviala-segmentator-group\[data-dragging="true"\]\s*\.aviala-segmentator-thumb\[data-mode="tiled"\]:not\(\[data-appearance="normal"\]\)\s*\{[\s\S]*?box-shadow:\s*inset\s+var\(--segmentator-button-size-tiled-selected-shadow-offset-x\)/
