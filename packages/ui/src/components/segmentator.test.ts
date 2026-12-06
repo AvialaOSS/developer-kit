@@ -104,6 +104,10 @@ describe("segmentator iOS spring physics", () => {
     expect(tugged!.y).toBeGreaterThan(4);
     expect(tugged!.scaleX).toBeGreaterThanOrEqual(1.05);
     expect(tugged!.scaleY).toBeGreaterThan(1.1);
+    expect(tugged!.contentOffsetX).toBeGreaterThan(0);
+    expect(tugged!.contentOffsetX).toBeLessThanOrEqual(10);
+    expect(tugged!.contentOffsetY).toBeGreaterThan(0);
+    expect(tugged!.contentOffsetY).toBeLessThanOrEqual(3);
   });
 
   it("reports crossed and crossDirection when entering an adjacent detent", () => {
@@ -133,6 +137,7 @@ describe("segmentator iOS spring physics", () => {
     expect(clipped!.y).toBe(4);
     expect(clipped!.scaleX).toBeLessThanOrEqual(1.02);
     expect(clipped!.scaleY).toBeLessThan(1);
+    expect(clipped!.contentOffsetY).toBe(0);
   });
 
   it("stretches gently when rubber-banding past the leading or trailing edge", () => {

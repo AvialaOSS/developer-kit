@@ -113,12 +113,18 @@ describe("Segmentator normal appearance CSS", () => {
     }
   });
 
-  it("clips nested shadows at rest and unclips tiled or actively dragging non-overflowing groups", () => {
+  it("clips nested shadows at rest and stages unclipped shadow fade-out before re-clipping", () => {
     expect(css).toMatch(
       /\.aviala-segmentator-group\s*\{[\s\S]*?overflow:\s*hidden;/
     );
     expect(css).toMatch(
-      /\.aviala-segmentator-group\[data-mode="tiled"\]:not\(\[data-overflowing="true"\]\),\s*\.aviala-segmentator-group\[data-mode="nested"\]\[data-unclipped="true"\]:not\(\s*\[data-overflowing="true"\]\s*\)\s*\{\s*overflow:\s*visible;/
+      /\.aviala-segmentator-group\[data-mode="tiled"\]:not\(\[data-overflowing="true"\]\),\s*\.aviala-segmentator-group\[data-mode="nested"\]\[data-unclipped\]:not\(\s*\[data-overflowing="true"\]\s*\)\s*\{\s*overflow:\s*visible;/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-group\[data-mode="nested"\]\[data-unclipped="settling"\]\s*\.aviala-segmentator-thumb\s*\{[\s\S]*?box-shadow:\s*0 8px 20px transparent,\s*0 2px 6px transparent;/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-group\[data-dragging="true"\]\s*\.aviala-segmentator-thumb\[data-mode="tiled"\]:not\(\[data-appearance="normal"\]\)\s*\{[\s\S]*?box-shadow:\s*inset\s+var\(--segmentator-button-size-tiled-selected-shadow-offset-x\)/
     );
     expect(css).toMatch(
       /\.aviala-segmentator-group\[data-overflowing="true"\]\s*\{[\s\S]*?overflow-x:\s*auto;/
@@ -141,5 +147,7 @@ describe("Segmentator normal appearance CSS", () => {
     expect(css).toMatch(
       /\.aviala-segmentator-item\[data-drag-preview="true"\]\s*\{\s*background-color:\s*transparent;\s*color:/
     );
+    expect(css).toContain("--segmentator-content-x");
+    expect(css).toContain('.aviala-segmentator-item[data-content-spring="true"]');
   });
 });

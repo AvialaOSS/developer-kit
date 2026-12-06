@@ -22,6 +22,8 @@ export type DetentDragResult = {
   height: number;
   scaleX: number;
   scaleY: number;
+  contentOffsetX: number;
+  contentOffsetY: number;
   activeIndex: number;
   crossed: boolean;
   crossDirection: -1 | 0 | 1;
@@ -219,6 +221,9 @@ export function computeDetentDragThumb(
   const mainScale = baseMainScale + totalStretch;
   const crossScale = baseCrossScale / Math.sqrt(1 + totalStretch);
 
+  const contentMain = Math.max(-10, Math.min(10, mainOffset * 0.6));
+  const contentCross = Math.max(-3, Math.min(3, crossOffset * 0.6));
+
   return {
     x: vertical ? active.x + crossOffset : active.x + mainOffset,
     y: vertical ? active.y + mainOffset : active.y + crossOffset,
@@ -226,6 +231,8 @@ export function computeDetentDragThumb(
     height: active.height,
     scaleX: vertical ? crossScale : mainScale,
     scaleY: vertical ? mainScale : crossScale,
+    contentOffsetX: vertical ? contentCross : contentMain,
+    contentOffsetY: vertical ? contentMain : contentCross,
     activeIndex: nextIndex,
     crossed,
     crossDirection,

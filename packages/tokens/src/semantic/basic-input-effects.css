@@ -663,7 +663,7 @@
 
 /* Tiled mode renders outer shadows at rest; nested unclips only while dragging & settling. */
 .aviala-segmentator-group[data-mode="tiled"]:not([data-overflowing="true"]),
-.aviala-segmentator-group[data-mode="nested"][data-unclipped="true"]:not(
+.aviala-segmentator-group[data-mode="nested"][data-unclipped]:not(
     [data-overflowing="true"]
   ) {
   overflow: visible;
@@ -840,7 +840,8 @@
     width var(--segmentator-transition-duration, 0.3s)
       var(--segmentator-transition-easing, cubic-bezier(0.33, 1, 0.68, 1)),
     height var(--segmentator-transition-duration, 0.3s)
-      var(--segmentator-transition-easing, cubic-bezier(0.33, 1, 0.68, 1));
+      var(--segmentator-transition-easing, cubic-bezier(0.33, 1, 0.68, 1)),
+    box-shadow 240ms ease;
 }
 
 .aviala-segmentator-thumb[data-pressing="true"] {
@@ -849,7 +850,7 @@
 }
 
 .aviala-segmentator-thumb[data-spring="true"] {
-  transition: box-shadow 200ms ease !important;
+  transition: box-shadow 220ms ease-out !important;
 }
 
 .aviala-segmentator-thumb[data-instant="true"] {
@@ -859,7 +860,8 @@
       var(--segmentator-press-transition-easing, cubic-bezier(0.33, 1, 0.68, 1)),
     --segmentator-thumb-scale-y
       var(--segmentator-press-transition-duration, 0.3s)
-      var(--segmentator-press-transition-easing, cubic-bezier(0.33, 1, 0.68, 1));
+      var(--segmentator-press-transition-easing, cubic-bezier(0.33, 1, 0.68, 1)),
+    box-shadow 220ms ease-out;
 }
 
 /*
@@ -918,7 +920,9 @@
       var(--segmentator-button-size-tiled-selected-shadow-offset-y)
       var(--segmentator-button-size-tiled-selected-shadow-blur)
       var(--segmentator-button-size-tiled-selected-shadow-spread)
-      var(--segmentator-button-color-tiled-selected-shadow)
+      var(--segmentator-button-color-tiled-selected-shadow),
+    0 8px 20px transparent,
+    0 2px 6px transparent
   );
 }
 
@@ -938,12 +942,25 @@
       var(--segmentator-button-size-tiled-normal-selected-shadow-drop-offset-y)
       var(--segmentator-button-size-tiled-normal-selected-shadow-drop-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-drop-spread)
-      var(--segmentator-button-color-tiled-normal-selected-shadow-drop)
+      var(--segmentator-button-color-tiled-normal-selected-shadow-drop),
+    0 2px 6px transparent
   );
 }
 
 .aviala-segmentator-group[data-dragging="true"] .aviala-segmentator-thumb {
   box-shadow:
+    0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
+    0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+}
+
+.aviala-segmentator-group[data-dragging="true"]
+  .aviala-segmentator-thumb[data-mode="tiled"]:not([data-appearance="normal"]) {
+  box-shadow:
+    inset var(--segmentator-button-size-tiled-selected-shadow-offset-x)
+      var(--segmentator-button-size-tiled-selected-shadow-offset-y)
+      var(--segmentator-button-size-tiled-selected-shadow-blur)
+      var(--segmentator-button-size-tiled-selected-shadow-spread)
+      var(--segmentator-button-color-tiled-selected-shadow),
     0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
     0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
@@ -958,6 +975,14 @@
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
     0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
     0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+}
+
+/* Phase 2 return: fade elevated drag shadow to transparent while unclipped before re-clipping. */
+.aviala-segmentator-group[data-mode="nested"][data-unclipped="settling"]
+  .aviala-segmentator-thumb {
+  box-shadow:
+    0 8px 20px transparent,
+    0 2px 6px transparent;
 }
 
 .aviala-segmentator-thumb[data-mode="nested"][data-all-round="true"] {
@@ -995,13 +1020,34 @@
   justify-content: center;
   gap: inherit;
   transform-origin: center center;
+  transform: translate3d(
+      var(--segmentator-content-x, 0px),
+      var(--segmentator-content-y, 0px),
+      0
+    )
+    scale(var(--segmentator-content-scale, 1));
   transition: transform var(--segmentator-press-transition-duration, 0.3s)
     var(--segmentator-press-transition-easing, cubic-bezier(0.33, 1, 0.68, 1));
 }
 
 .aviala-segmentator-item[data-drag-preview="true"]
   .aviala-segmentator-item__content {
-  transform: scale(var(--segmentator-press-scale, 0.98));
+  --segmentator-content-scale: var(--segmentator-press-scale, 0.98);
+}
+
+.aviala-segmentator-group[data-dragging="true"]
+  .aviala-segmentator-item[data-drag-preview="true"]
+  .aviala-segmentator-item__content {
+  --segmentator-content-scale: 1.02;
+}
+
+.aviala-segmentator-item[data-content-spring="true"] {
+  overflow: visible;
+}
+
+.aviala-segmentator-item[data-content-spring="true"]
+  .aviala-segmentator-item__content {
+  transition: none !important;
 }
 
 .aviala-segmentator-group[data-dragging="true"] .aviala-segmentator-item {
