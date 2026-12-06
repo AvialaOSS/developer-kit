@@ -66,10 +66,25 @@ const NAV_ITEMS: {
 ];
 
 const ANCHOR_SECTIONS = [
-  { id: "intro", label: "Introduction", description: "What this page covers", indent: 0 },
-  { id: "install", label: "Install", description: "Package and peer deps", indent: 1 },
+  {
+    id: "intro",
+    label: "Introduction",
+    description: "What this page covers",
+    indent: 0,
+  },
+  {
+    id: "install",
+    label: "Install",
+    description: "Package and peer deps",
+    indent: 1,
+  },
   { id: "theme", label: "Theme", description: "Presets and tokens", indent: 1 },
-  { id: "compose", label: "Compose", description: "Put components together", indent: 0 },
+  {
+    id: "compose",
+    label: "Compose",
+    description: "Put components together",
+    indent: 0,
+  },
 ] as const;
 
 const STEP_LABELS = ["Connect", "Configure", "Review"];
@@ -205,7 +220,11 @@ function ListSample({
   );
 }
 
-function CardSample({ slotType }: { slotType: "action" | "switch" | "select" }) {
+function CardSample({
+  slotType,
+}: {
+  slotType: "action" | "switch" | "select";
+}) {
   return (
     <Card className="studio-card-demo">
       <CardHead
@@ -481,14 +500,22 @@ function BreadcrumbPage() {
             {
               label: "current page",
               cells: [
-                <BreadcrumbSample key="default" size="default" variant="current" />,
+                <BreadcrumbSample
+                  key="default"
+                  size="default"
+                  variant="current"
+                />,
                 <BreadcrumbSample key="small" size="small" variant="current" />,
               ],
             },
             {
               label: "with icon",
               cells: [
-                <BreadcrumbSample key="default" size="default" variant="icon" />,
+                <BreadcrumbSample
+                  key="default"
+                  size="default"
+                  variant="icon"
+                />,
                 <BreadcrumbSample key="small" size="small" variant="icon" />,
               ],
             },
@@ -500,7 +527,11 @@ function BreadcrumbPage() {
                   size="default"
                   variant="description"
                 />,
-                <BreadcrumbSample key="small" size="small" variant="description" />,
+                <BreadcrumbSample
+                  key="small"
+                  size="small"
+                  variant="description"
+                />,
               ],
             },
             {
@@ -511,7 +542,11 @@ function BreadcrumbPage() {
                   size="default"
                   variant="ellipsis"
                 />,
-                <BreadcrumbSample key="small" size="small" variant="ellipsis" />,
+                <BreadcrumbSample
+                  key="small"
+                  size="small"
+                  variant="ellipsis"
+                />,
               ],
             },
           ]}
@@ -610,7 +645,11 @@ function NavigationPage() {
             {
               label: "background=default",
               cells: [
-                <NavSample key="vertical" direction="vertical" background="default" />,
+                <NavSample
+                  key="vertical"
+                  direction="vertical"
+                  background="default"
+                />,
                 <NavSample
                   key="horizontal"
                   direction="horizontal"
@@ -621,7 +660,11 @@ function NavigationPage() {
             {
               label: "background=none",
               cells: [
-                <NavSample key="vertical" direction="vertical" background="none" />,
+                <NavSample
+                  key="vertical"
+                  direction="vertical"
+                  background="none"
+                />,
                 <NavSample
                   key="horizontal"
                   direction="horizontal"
@@ -686,7 +729,11 @@ function NavigationPage() {
             })}
           </NavigationGroup>
           <NavigationActions>
-            <Button mode="second" size="small" leftIcon={<SymbolAdd aria-hidden />}>
+            <Button
+              mode="second"
+              size="small"
+              leftIcon={<SymbolAdd aria-hidden />}
+            >
               New project
             </Button>
           </NavigationActions>
@@ -764,20 +811,24 @@ function PageheadPage() {
           rows={[
             {
               label: "full pagehead",
-              cells: (
-                ["title", "headline2", "caption"] as const
-              ).map((titleLevel) => (
-                <PageheadSample key={titleLevel} titleLevel={titleLevel} />
-              )),
+              cells: (["title", "headline2", "caption"] as const).map(
+                (titleLevel) => (
+                  <PageheadSample key={titleLevel} titleLevel={titleLevel} />
+                )
+              ),
             },
             {
               label: "compact",
               hint: "title, description, actions",
-              cells: (
-                ["title", "headline2", "caption"] as const
-              ).map((titleLevel) => (
-                <PageheadSample key={titleLevel} titleLevel={titleLevel} compact />
-              )),
+              cells: (["title", "headline2", "caption"] as const).map(
+                (titleLevel) => (
+                  <PageheadSample
+                    key={titleLevel}
+                    titleLevel={titleLevel}
+                    compact
+                  />
+                )
+              ),
             },
           ]}
         />
@@ -802,12 +853,7 @@ function PaginationPage() {
       >
         <VariantMatrix
           caption="Pagination — jump and page-size affordances."
-          columns={[
-            "full controls",
-            "pages only",
-            "jump only",
-            "size only",
-          ]}
+          columns={["full controls", "pages only", "jump only", "size only"]}
           minWidth={760}
           rows={[
             {
@@ -922,7 +968,11 @@ function StepsPage() {
                 index={index + 1}
                 title={label}
                 description={
-                  index === step ? "In progress" : index < step ? "Complete" : "Waiting"
+                  index === step
+                    ? "In progress"
+                    : index < step
+                      ? "Complete"
+                      : "Waiting"
                 }
               />
             ))}
@@ -976,11 +1026,7 @@ function TabPage() {
           rows={TAB_BACKGROUNDS.map((background) => ({
             label: `background=${background}`,
             cells: TAB_STYLES.map((style) => (
-              <TabSample
-                key={style}
-                style={style}
-                background={background}
-              />
+              <TabSample key={style} style={style} background={background} />
             )),
           }))}
         />
@@ -1031,10 +1077,16 @@ function TabPage() {
       >
         <div className="studio-stack studio-fill">
           <Tab style="default" defaultValue="overview">
-            <TabItem value="overview" leftIcon={<GeneralTodoList aria-hidden />}>
+            <TabItem
+              value="overview"
+              leftIcon={<GeneralTodoList aria-hidden />}
+            >
               Overview
             </TabItem>
-            <TabItem value="activity" leftIcon={<GeneralNotification aria-hidden />}>
+            <TabItem
+              value="activity"
+              leftIcon={<GeneralNotification aria-hidden />}
+            >
               Activity
             </TabItem>
             <TabItem value="members" leftIcon={<UsersUser aria-hidden />}>

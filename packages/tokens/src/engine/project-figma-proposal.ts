@@ -67,7 +67,13 @@ export function figmaLedgerKey(
   field: FigmaLedgerField,
   modeExternalId?: string
 ): string {
-  return JSON.stringify([source, kind, externalId, field, modeExternalId ?? null]);
+  return JSON.stringify([
+    source,
+    kind,
+    externalId,
+    field,
+    modeExternalId ?? null,
+  ]);
 }
 
 export type FigmaProposalStatus =
@@ -80,7 +86,8 @@ export type FigmaProposalStatus =
   | "read-only";
 export interface FigmaProposalItem {
   key: string;
-  kind: "bound-name" | "bound-value" | "bound-presence" | "metadata" | "structure";
+  kind:
+    "bound-name" | "bound-value" | "bound-presence" | "metadata" | "structure";
   status: FigmaProposalStatus;
   tokenId?: string;
   collectionExternalId: string;
@@ -235,7 +242,10 @@ const VARIABLE_TYPES = new Set([
 
 const preparedProposals = new WeakSet<PreparedFigmaProposal>();
 const trustedReports = new WeakSet<FigmaProposalReport>();
-const proposalStates = new WeakMap<PreparedFigmaProposal, ProposalInternalState>();
+const proposalStates = new WeakMap<
+  PreparedFigmaProposal,
+  ProposalInternalState
+>();
 
 const compare = (left: string, right: string): number =>
   left < right ? -1 : left > right ? 1 : 0;
@@ -243,10 +253,7 @@ const compare = (left: string, right: string): number =>
 const sameJson = (left: unknown, right: unknown): boolean =>
   canonicalJson(left) === canonicalJson(right);
 
-function objectValue(
-  value: unknown,
-  message: string
-): Record<string, unknown> {
+function objectValue(value: unknown, message: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error(message);
   return value as Record<string, unknown>;
@@ -299,11 +306,9 @@ function assertJsonSafe(
       throw new Error(`${label}: non-finite number at ${path}`);
     return;
   }
-  if (type !== "object")
-    throw new Error(`${label}: non-JSON value at ${path}`);
+  if (type !== "object") throw new Error(`${label}: non-JSON value at ${path}`);
   const object = value as object;
-  if (seen.has(object))
-    throw new Error(`${label}: cyclic value at ${path}`);
+  if (seen.has(object)) throw new Error(`${label}: cyclic value at ${path}`);
   seen.add(object);
   if (Array.isArray(value)) {
     for (const [index, item] of value.entries())
@@ -339,14 +344,23 @@ function readValue(
   if (node.kind === "alias") {
     return {
       kind: "alias",
-      target: requiredText(node.target, `${label}: alias target is required at ${path}`),
+      target: requiredText(
+        node.target,
+        `${label}: alias target is required at ${path}`
+      ),
     };
   }
   if (node.kind === "composed" && allowComposed && depth < 8)
     return {
       kind: "composed",
       color: readValue(node.color, `${path}.color`, label, depth + 1, false),
-      opacity: readValue(node.opacity, `${path}.opacity`, label, depth + 1, false),
+      opacity: readValue(
+        node.opacity,
+        `${path}.opacity`,
+        label,
+        depth + 1,
+        false
+      ),
     };
   throw new Error(`${label}: unsupported value at ${path}`);
 }
@@ -398,7 +412,8 @@ function readSourceDocument(
     doc.projectId,
     "Invalid source document: project ID is required"
   );
-  if (projectId !== project.id) throw new Error("Source document project mismatch");
+  if (projectId !== project.id)
+    throw new Error("Source document project mismatch");
   const source = requiredText(
     doc.source,
     "Invalid source document: source is required"
@@ -435,7 +450,9 @@ function readSourceDocument(
     if (!engineTokens.has(binding.engineId))
       throw new Error(`Bound Engine token is missing: ${binding.engineId}`);
   const engineCollections = new Map(
-    project.collections.map((collection) => [collection.id, collection] as const)
+    project.collections.map(
+      (collection) => [collection.id, collection] as const
+    )
   );
   for (const binding of collections.values())
     if (!engineCollections.has(binding.engineId))
@@ -470,9 +487,7 @@ function readLedgerKey(key: string, source: string): void {
     );
   const [entrySource, kind, externalId, field, modeExternalId] = parsed;
   if (entrySource !== source)
-    throw new Error(
-      "Invalid Figma source ledger: entry key source mismatch"
-    );
+    throw new Error("Invalid Figma source ledger: entry key source mismatch");
   if (kind !== "token" && kind !== "collection" && kind !== "mode")
     throw new Error("Invalid Figma source ledger: entry key kind is invalid");
   if (field !== "presence" && field !== "name" && field !== "value")
@@ -481,11 +496,11 @@ function readLedgerKey(key: string, source: string): void {
     throw new Error("Invalid Figma source ledger: entry key id is required");
   if (field === "value") {
     if (typeof modeExternalId !== "string")
-      throw new Error("Invalid Figma source ledger: entry key mode is required");
+      throw new Error(
+        "Invalid Figma source ledger: entry key mode is required"
+      );
   } else if (modeExternalId !== null)
-    throw new Error(
-      "Invalid Figma source ledger: entry key mode must be null"
-    );
+    throw new Error("Invalid Figma source ledger: entry key mode must be null");
 }
 
 function readLedgerEntry(value: unknown, source: string): void {
@@ -582,7 +597,10 @@ function readCapture(capture: RawSourceCapture, source: string): CaptureModel {
     "Invalid capture: collections must be an array"
   ).entries()) {
     const path = `snapshot.data.collections[${index}]`;
-    const node = objectValue(item, `Invalid capture: expected object at ${path}`);
+    const node = objectValue(
+      item,
+      `Invalid capture: expected object at ${path}`
+    );
     const internalId = requiredText(
       node.id,
       `Invalid capture: collection ID is required at ${path}`
@@ -694,7 +712,10 @@ function readCapture(capture: RawSourceCapture, source: string): CaptureModel {
     "Invalid capture: variables must be an array"
   ).entries()) {
     const path = `snapshot.data.variables[${index}]`;
-    const node = objectValue(item, `Invalid capture: expected object at ${path}`);
+    const node = objectValue(
+      item,
+      `Invalid capture: expected object at ${path}`
+    );
     const internalId = requiredText(
       node.id,
       `Invalid capture: variable ID is required at ${path}`
@@ -747,9 +768,7 @@ function readCapture(capture: RawSourceCapture, source: string): CaptureModel {
       );
     variableExternal.add(externalId);
     if (Object.hasOwn(node, "external") && typeof node.external !== "boolean")
-      throw new Error(
-        `Invalid capture: invalid external flag at ${path}`
-      );
+      throw new Error(`Invalid capture: invalid external flag at ${path}`);
     let metadata: Record<string, unknown> | undefined;
     if (Object.hasOwn(node, "metadata"))
       metadata = objectValue(
@@ -768,7 +787,11 @@ function readCapture(capture: RawSourceCapture, source: string): CaptureModel {
         );
       return {
         mode,
-        value: readValue(rawValue, `${path}.values.${modeId}`, "Invalid capture"),
+        value: readValue(
+          rawValue,
+          `${path}.values.${modeId}`,
+          "Invalid capture"
+        ),
       };
     });
     variables.push({
@@ -849,8 +872,7 @@ function buildProjection(
         );
       return {
         id: variable.externalId,
-        name:
-          overrides.names.get(variable.externalId) ?? variable.name,
+        name: overrides.names.get(variable.externalId) ?? variable.name,
         type: variable.type,
         collectionId: variable.collection.externalId,
         values,
@@ -907,7 +929,9 @@ function runImport(
     createId: (kind) => `figma-unbound:${kind}:${counter++}`,
     rules: context.rules,
     numericUnits: context.numericUnits,
-    ...(context.remPixels === undefined ? {} : { remPixels: context.remPixels }),
+    ...(context.remPixels === undefined
+      ? {}
+      : { remPixels: context.remPixels }),
     requireExplicitNumericUnits: true,
   });
   return result.project;
@@ -934,7 +958,12 @@ function createConverter(
       return {
         tokens: indexTokens(
           runImport(
-            buildProjection(model, model.collections, model.variables, overrides),
+            buildProjection(
+              model,
+              model.collections,
+              model.variables,
+              overrides
+            ),
             context
           )
         ),
@@ -975,7 +1004,9 @@ function mergedNumericUnits(
   config: FigmaProposalImportConfig
 ): Record<string, NumberUnit> {
   const units: Record<string, NumberUnit> = {};
-  const tokens = new Map(project.tokens.map((token) => [token.id, token] as const));
+  const tokens = new Map(
+    project.tokens.map((token) => [token.id, token] as const)
+  );
   for (const binding of bindings.tokens.values()) {
     const token = tokens.get(binding.engineId);
     if (token?.type === "number" && token.unit)
@@ -1076,9 +1107,7 @@ function unboundAlias(
 ): boolean {
   if (value.kind === "alias") {
     const target = model.variableByInternal.get(value.target);
-    const binding = target
-      ? bindings.tokens.get(target.externalId)
-      : undefined;
+    const binding = target ? bindings.tokens.get(target.externalId) : undefined;
     if (!binding || !target) return true;
     // A bound external/read-only Team Library variable (e.g. Color library
     // imported into Components) is still a valid alias target: the remote
@@ -1243,13 +1272,10 @@ function buildItems(input: {
     const hasName = nameEntry?.state === "present";
     const nameValue = hasName ? nameEntry.value : undefined;
     if (hasName && typeof nameValue !== "string")
-      throw new Error("Invalid Figma source ledger: name entry must be a string");
-    const nameStatus = classify(
-      hasName,
-      nameValue,
-      localName,
-      variable.name
-    );
+      throw new Error(
+        "Invalid Figma source ledger: name entry must be a string"
+      );
+    const nameStatus = classify(hasName, nameValue, localName, variable.name);
     if (nameStatus !== null)
       push({
         key: nameKey,
@@ -1302,7 +1328,8 @@ function buildItems(input: {
       if (unboundAlias(value, model, bindings)) {
         item.status = "blocked";
         item.reasons = ["unbound-alias-target"];
-        item.local = localValue === undefined ? undefined : cloneJson(localValue);
+        item.local =
+          localValue === undefined ? undefined : cloneJson(localValue);
       } else if (remoteResult instanceof Error) {
         item.status = "blocked";
         item.reasons = [remoteResult.message];
@@ -1322,7 +1349,10 @@ function buildItems(input: {
           if (valueEntry?.state === "present") {
             const confirmedValue =
               confirmedToken?.valuesByMode[modeBinding.engineId];
-            if (confirmedResult instanceof Error || confirmedValue === undefined) {
+            if (
+              confirmedResult instanceof Error ||
+              confirmedValue === undefined
+            ) {
               item.status = "blocked";
               item.reasons = ["confirmed-value-unavailable"];
               item.local = cloneJson(localValue);
@@ -1370,7 +1400,12 @@ function buildItems(input: {
       });
     else if (collection.metadata && Object.keys(collection.metadata).length)
       push({
-        key: JSON.stringify([source, "metadata", "collection", binding.externalId]),
+        key: JSON.stringify([
+          source,
+          "metadata",
+          "collection",
+          binding.externalId,
+        ]),
         kind: "metadata",
         status: "unsupported",
         collectionExternalId: binding.externalId,
@@ -1388,12 +1423,7 @@ function buildItems(input: {
       : undefined;
     if (collection?.modesByExternal.has(binding.externalId)) continue;
     push({
-      key: JSON.stringify([
-        source,
-        "structure",
-        "mode",
-        binding.externalId,
-      ]),
+      key: JSON.stringify([source, "structure", "mode", binding.externalId]),
       kind: "structure",
       status: "incoming",
       collectionExternalId: parsed?.collection ?? "",
@@ -1428,7 +1458,8 @@ function buildItemStates(
         : { modeExternalId: item.modeExternalId }),
       present: variable !== undefined,
     };
-    if (item.kind === "bound-name" && variable) state.remoteName = variable.name;
+    if (item.kind === "bound-name" && variable)
+      state.remoteName = variable.name;
     if (item.kind === "bound-value" && variable && item.modeExternalId) {
       const entry = variable.values.find(
         (candidate) => candidate.mode.externalId === item.modeExternalId
@@ -1521,7 +1552,11 @@ export async function prepareFigmaProposal(input: {
     source: input.sourceDoc.source,
     bindings: bindings.all,
     rules,
-    numericUnits: mergedNumericUnits(input.project, bindings, input.importConfig),
+    numericUnits: mergedNumericUnits(
+      input.project,
+      bindings,
+      input.importConfig
+    ),
     ...(input.importConfig.remPixels === undefined
       ? {}
       : { remPixels: input.importConfig.remPixels }),
@@ -1626,7 +1661,10 @@ export async function acceptFigmaProposal(
   if (!trustedReports.has(report) || report.proposalId !== state.proposalId)
     throw new Error("Untrusted proposal preparation");
 
-  const document = objectValue(authoritative.sourceDoc, "Invalid source document");
+  const document = objectValue(
+    authoritative.sourceDoc,
+    "Invalid source document"
+  );
   const stale = (field: string): never => {
     throw new Error(`Proposal is stale: ${field}`);
   };
@@ -1668,8 +1706,7 @@ export async function acceptFigmaProposal(
     revision: ledger.revision,
     entries: ledger.entries,
   });
-  if (ledgerFingerprint !== state.ledgerFingerprint)
-    stale("ledgerFingerprint");
+  if (ledgerFingerprint !== state.ledgerFingerprint) stale("ledgerFingerprint");
   const importConfigFingerprint = await digest(
     state.hash,
     cloneJson(authoritative.importConfig)

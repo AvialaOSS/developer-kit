@@ -191,7 +191,10 @@ export function computeDetentDragThumb(
       : Math.min(5, mainDim * 0.1);
     mainOffset =
       baseTug + rubberBand(extra, maxEdgeOvershoot, unclipped ? 0.35 : 0.22);
-    edgeStretch = Math.min(0.06, (Math.abs(extra) / Math.max(mainDim, 1)) * 0.05);
+    edgeStretch = Math.min(
+      0.06,
+      (Math.abs(extra) / Math.max(mainDim, 1)) * 0.05
+    );
   } else {
     const normalized = Math.max(-1.5, Math.min(1.5, delta / half));
     mainOffset = Math.tanh(normalized * 0.85) * maxTug;

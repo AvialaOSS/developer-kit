@@ -53,8 +53,8 @@ describe("Badge style", () => {
     expect(renderToStaticMarkup(<Badge>9</Badge>)).toContain(
       'data-line-height-fix="text"'
     );
-    expect(
-      renderToStaticMarkup(<Badge level="text">9</Badge>)
-    ).toContain('data-line-height-fix="subtitle"');
+    expect(renderToStaticMarkup(<Badge level="text">9</Badge>)).toContain(
+      'data-line-height-fix="subtitle"'
+    );
   });
 });

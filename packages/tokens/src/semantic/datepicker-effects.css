@@ -426,10 +426,7 @@
 }
 .aviala-datepicker-trigger__range-arrow svg {
   width: var(--input-slot-icon-size, var(--date-picker-input-size-icon-width));
-  height: var(
-    --input-slot-icon-size,
-    var(--date-picker-input-size-icon-width)
-  );
+  height: var(--input-slot-icon-size, var(--date-picker-input-size-icon-width));
 }
 @media (prefers-reduced-motion: reduce) {
   .aviala-datepicker-trigger__range-segment::after {
@@ -1204,8 +1201,7 @@
       )
   );
   width: calc(
-    var(--_range-span, 1) *
-      ((100% - 6 * var(--datepicker-grid-gap, 4px)) / 7) +
+    var(--_range-span, 1) * ((100% - 6 * var(--datepicker-grid-gap, 4px)) / 7) +
       (var(--_range-span, 1) - 1) * var(--datepicker-grid-gap, 4px)
   );
   border-radius: var(--datepicker-day-radius, var(--date-button-size-radius));

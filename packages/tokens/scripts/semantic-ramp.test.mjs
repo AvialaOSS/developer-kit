@@ -50,10 +50,7 @@ test("preset families author twelve steps with anchor index eight", () => {
     assert.equal(ramp.steps.length, 12);
     assert.deepEqual(ramp.steps, ramp.authoredSteps);
     assert.equal(ramp.anchorIndex, 8);
-    assert.equal(
-      ramp.anchorColor.toUpperCase(),
-      PRESET_COLOR_SEEDS[family]
-    );
+    assert.equal(ramp.anchorColor.toUpperCase(), PRESET_COLOR_SEEDS[family]);
     assert.equal(ramp.paletteMeta, undefined);
     assert.deepEqual(generatePresetRamp(family, "light"), ramp);
   }
@@ -74,8 +71,7 @@ test("preset curve gamma reshapes sides without moving the anchor", () => {
     curved
   );
   assert.throws(
-    () =>
-      generatePresetColorRamp("red", "light", "#F53F3F", { curveGamma: 9 }),
+    () => generatePresetColorRamp("red", "light", "#F53F3F", { curveGamma: 9 }),
     /gamma/
   );
 });
@@ -123,9 +119,15 @@ test("colour metadata is exposed for semantic families", () => {
   assert.equal(typeof ramp.paletteMeta.hueProtectionApplied, "boolean");
   assert.equal(Array.isArray(ramp.paletteMeta.protectHueFamilies), true);
   assert.equal(ramp.paletteMeta.steps.length, 12);
-  assert.equal(ramp.paletteMeta.steps.filter((step) => step.isAnchor).length, 1);
+  assert.equal(
+    ramp.paletteMeta.steps.filter((step) => step.isAnchor).length,
+    1
+  );
   assert.equal(ramp.paletteMeta.steps[ramp.anchorIndex - 1].isAnchor, true);
-  assert.equal(ramp.paletteMeta.steps[ramp.anchorIndex - 1].index, ramp.anchorIndex);
+  assert.equal(
+    ramp.paletteMeta.steps[ramp.anchorIndex - 1].index,
+    ramp.anchorIndex
+  );
   assert.equal(typeof ramp.paletteMeta.steps[0].tone, "number");
   assert.equal(typeof ramp.paletteMeta.steps[0].chroma, "number");
   const custom = generateSemanticRamp("primary", "light", {

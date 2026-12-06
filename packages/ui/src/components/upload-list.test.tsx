@@ -22,11 +22,7 @@ describe("UploadList", () => {
 describe("UploadListItem", () => {
   it("renders file name, description and status", () => {
     const html = renderToStaticMarkup(
-      <UploadListItem
-        fileName="a.pdf"
-        description="1.2 MB"
-        status="success"
-      />
+      <UploadListItem fileName="a.pdf" description="1.2 MB" status="success" />
     );
     expect(html).toContain("aviala-upload-list-item");
     expect(html).toContain('data-status="success"');

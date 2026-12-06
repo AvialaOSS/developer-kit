@@ -44,89 +44,84 @@ function setRef<T>(ref: Ref<T> | undefined, value: T | null) {
 export const OverlayArrowHost = forwardRef<
   HTMLSpanElement,
   OverlayArrowHostProps
->(
-  (
-    { pointer, svgClassName, svgVariant, svgStyle, ...props },
-    forwardedRef
-  ) => {
-    const hostRef = useRef<HTMLSpanElement | null>(null);
+>(({ pointer, svgClassName, svgVariant, svgStyle, ...props }, forwardedRef) => {
+  const hostRef = useRef<HTMLSpanElement | null>(null);
 
-    const setHostRef = useCallback(
-      (node: HTMLSpanElement | null) => {
-        hostRef.current = node;
-        setRef(forwardedRef, node);
-      },
-      [forwardedRef]
-    );
+  const setHostRef = useCallback(
+    (node: HTMLSpanElement | null) => {
+      hostRef.current = node;
+      setRef(forwardedRef, node);
+    },
+    [forwardedRef]
+  );
 
-    useEffect(() => {
-      const node = hostRef.current;
-      if (!node || typeof MutationObserver === "undefined") return;
+  useEffect(() => {
+    const node = hostRef.current;
+    if (!node || typeof MutationObserver === "undefined") return;
 
-      const apply = () => {
-        const side = node.getAttribute("data-side");
-        if (side === "bottom") {
-          node.style.top = "0";
-          node.style.bottom = "";
-          node.style.right = "";
-        } else if (side === "top") {
-          node.style.top = "";
-          node.style.bottom = "0";
-          node.style.right = "";
-        } else if (side === "right") {
-          node.style.left = "0";
-          node.style.right = "";
-          node.style.bottom = "";
-        } else if (side === "left") {
-          node.style.left = "";
-          node.style.right = "0";
-          node.style.bottom = "";
-        }
-        node.style.transformOrigin =
-          side === "bottom"
-            ? "center 0"
-            : side === "right"
-              ? "0 0"
+    const apply = () => {
+      const side = node.getAttribute("data-side");
+      if (side === "bottom") {
+        node.style.top = "0";
+        node.style.bottom = "";
+        node.style.right = "";
+      } else if (side === "top") {
+        node.style.top = "";
+        node.style.bottom = "0";
+        node.style.right = "";
+      } else if (side === "right") {
+        node.style.left = "0";
+        node.style.right = "";
+        node.style.bottom = "";
+      } else if (side === "left") {
+        node.style.left = "";
+        node.style.right = "0";
+        node.style.bottom = "";
+      }
+      node.style.transformOrigin =
+        side === "bottom"
+          ? "center 0"
+          : side === "right"
+            ? "0 0"
+            : side === "left"
+              ? "100% 0"
+              : "";
+      node.style.transform =
+        side === "top"
+          ? "translateY(100%)"
+          : side === "right"
+            ? "translateY(50%) rotate(90deg) translateX(-50%)"
+            : side === "bottom"
+              ? "rotate(180deg)"
               : side === "left"
-                ? "100% 0"
+                ? "translateY(50%) rotate(-90deg) translateX(50%)"
                 : "";
-        node.style.transform =
-          side === "top"
-            ? "translateY(100%)"
-            : side === "right"
-              ? "translateY(50%) rotate(90deg) translateX(-50%)"
-              : side === "bottom"
-                ? "rotate(180deg)"
-                : side === "left"
-                  ? "translateY(50%) rotate(-90deg) translateX(50%)"
-                  : "";
-        // Radix hid an arrow that could not point at the middle of the trigger.
-        node.style.visibility = node.hasAttribute("data-arrow-clamped")
-          ? "hidden"
-          : "";
-      };
+      // Radix hid an arrow that could not point at the middle of the trigger.
+      node.style.visibility = node.hasAttribute("data-arrow-clamped")
+        ? "hidden"
+        : "";
+    };
 
-      apply();
-      const observer = new MutationObserver(apply);
-      observer.observe(node, {
-        attributes: true,
-        attributeFilter: ["data-side", "data-arrow-clamped"],
-      });
-      return () => observer.disconnect();
-    }, []);
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(node, {
+      attributes: true,
+      attributeFilter: ["data-side", "data-arrow-clamped"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
-    return (
-      <span {...props} ref={setHostRef}>
-        <OverlayPointerSvg
-          variant={svgVariant}
-          className={svgClassName}
-          width={pointer.width}
-          height={pointer.height}
-          path={pointer.path}
-          style={svgStyle}
-        />
-      </span>
-    );
-  }
-);
+  return (
+    <span {...props} ref={setHostRef}>
+      <OverlayPointerSvg
+        variant={svgVariant}
+        className={svgClassName}
+        width={pointer.width}
+        height={pointer.height}
+        path={pointer.path}
+        style={svgStyle}
+      />
+    </span>
+  );
+});
 OverlayArrowHost.displayName = "OverlayArrowHost";

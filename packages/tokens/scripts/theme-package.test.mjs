@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  parseThemeExtensions,
-  parseThemePackage,
-} from "../dist/project.js";
+import { parseThemeExtensions, parseThemePackage } from "../dist/project.js";
 
 const contentHash = "a".repeat(64);
 const base = { projectId: "ald", version: "1.0.0", contentHash };
@@ -100,10 +97,8 @@ test("base is a reference triple and must match the overlay base", () => {
 
 test("extensions are structurally validated before materialization", () => {
   const missing = packageJson();
-  missing.extensions.families[0].light = missing.extensions.families[0].light.slice(
-    0,
-    11
-  );
+  missing.extensions.families[0].light =
+    missing.extensions.families[0].light.slice(0, 11);
   assert.throws(() => parseThemePackage(missing), /12 steps/);
   const invalid = packageJson();
   invalid.extensions.families[0].dark = Array(12).fill("red");
@@ -116,10 +111,7 @@ test("extensions are structurally validated before materialization", () => {
   const cssName = packageJson();
   cssName.extensions.families[0].cssName = "brand";
   assert.throws(() => parseThemePackage(cssName), /CSS name/);
-  assert.equal(
-    parseThemeExtensions(extensions).families[0].name,
-    "brand"
-  );
+  assert.equal(parseThemeExtensions(extensions).families[0].name, "brand");
 });
 
 test("authoring accepts only known fields and string seeds", () => {

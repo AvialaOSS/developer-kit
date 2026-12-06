@@ -16,7 +16,7 @@
     },
     "lint": {},
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "build"]
     },
     "typecheck": {
       "dependsOn": ["^build", "build"]

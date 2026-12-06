@@ -132,8 +132,7 @@ export function generateSemanticRamp(
       ? (options.mixColor ??
         (mixRatio > 0 ? (mode === "light" ? "#FFFFFF" : "#000000") : ""))
       : "";
-  const protectHues =
-    options.protectHues ?? DEFAULT_PALETTE_CONFIG.protectHues;
+  const protectHues = options.protectHues ?? DEFAULT_PALETTE_CONFIG.protectHues;
   const paletteOptions: Record<string, unknown> = {
     list: true,
     meta: true,

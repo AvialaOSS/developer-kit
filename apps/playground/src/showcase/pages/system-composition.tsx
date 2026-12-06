@@ -119,7 +119,10 @@ function IconsPage() {
           rows={ICON_SAMPLES.map(({ name, Icon }) => ({
             label: name,
             cells: ICON_SIZES.map((size) => (
-              <span key={size} className="studio-matrix__row studio-matrix__row--nowrap">
+              <span
+                key={size}
+                className="studio-matrix__row studio-matrix__row--nowrap"
+              >
                 <Icon width={size} height={size} aria-hidden />
                 <span className="studio-matrix__value">{size}</span>
               </span>

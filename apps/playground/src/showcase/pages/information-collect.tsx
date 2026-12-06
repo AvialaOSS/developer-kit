@@ -156,7 +156,11 @@ function PeopleSelectSample() {
       />
       <SelectContent>
         <SelectItemGroup>
-          <SelectItemPeople value="alex" subtitle="Design lead" itemFunction="radio">
+          <SelectItemPeople
+            value="alex"
+            subtitle="Design lead"
+            itemFunction="radio"
+          >
             Alex Chen
           </SelectItemPeople>
           <SelectItemPeople
@@ -166,7 +170,11 @@ function PeopleSelectSample() {
           >
             Sam Rivera
           </SelectItemPeople>
-          <SelectItemPeople value="jordan" subtitle="Research" itemFunction="action">
+          <SelectItemPeople
+            value="jordan"
+            subtitle="Research"
+            itemFunction="action"
+          >
             Jordan Lee
           </SelectItemPeople>
         </SelectItemGroup>
@@ -825,7 +833,11 @@ function CheckboxPage() {
             {
               label: "checked",
               cells: [
-                <CheckboxSample key="default" state="checked" label="Checked" />,
+                <CheckboxSample
+                  key="default"
+                  state="checked"
+                  label="Checked"
+                />,
                 <CheckboxSample
                   key="huge"
                   size="huge"
@@ -837,7 +849,11 @@ function CheckboxPage() {
             {
               label: "indeterminate",
               cells: [
-                <CheckboxSample key="default" state="indeterminate" label="Mixed" />,
+                <CheckboxSample
+                  key="default"
+                  state="indeterminate"
+                  label="Mixed"
+                />,
                 <CheckboxSample
                   key="huge"
                   size="huge"
@@ -849,7 +865,12 @@ function CheckboxPage() {
             {
               label: "round",
               cells: [
-                <CheckboxSample key="default" round state="checked" label="Round" />,
+                <CheckboxSample
+                  key="default"
+                  round
+                  state="checked"
+                  label="Round"
+                />,
                 <CheckboxSample
                   key="huge"
                   size="huge"
@@ -902,7 +923,11 @@ function CheckboxPage() {
         <div className="studio-stack studio-fill">
           <CheckboxGroup direction="horizontal" className="studio-choice-grid">
             <div className="studio-choice">
-              <Checkbox id="cb-group-activity" value="activity" defaultChecked />
+              <Checkbox
+                id="cb-group-activity"
+                value="activity"
+                defaultChecked
+              />
               <Label htmlFor="cb-group-activity">Activity</Label>
             </div>
             <div className="studio-choice">
@@ -1240,13 +1265,23 @@ function InputPage() {
             {
               label: "disabled",
               cells: (["regular", "big"] as const).map((size) => (
-                <Input key={size} size={size} disabled defaultValue="Disabled" />
+                <Input
+                  key={size}
+                  size={size}
+                  disabled
+                  defaultValue="Disabled"
+                />
               )),
             },
             {
               label: "readOnly",
               cells: (["regular", "big"] as const).map((size) => (
-                <Input key={size} size={size} readOnly defaultValue="Read only" />
+                <Input
+                  key={size}
+                  size={size}
+                  readOnly
+                  defaultValue="Read only"
+                />
               )),
             },
           ]}
@@ -1267,7 +1302,11 @@ function InputPage() {
             {
               label: "regular",
               cells: APPEARANCES.map((appearance) => (
-                <Input key={appearance} appearance={appearance} placeholder="Placeholder" />
+                <Input
+                  key={appearance}
+                  appearance={appearance}
+                  placeholder="Placeholder"
+                />
               )),
             },
             {
@@ -1406,7 +1445,12 @@ function NumberInputPage() {
             {
               label: "readOnly",
               cells: (["regular", "big"] as const).map((size) => (
-                <NumberInput key={size} size={size} readOnly defaultValue={12} />
+                <NumberInput
+                  key={size}
+                  size={size}
+                  readOnly
+                  defaultValue={12}
+                />
               )),
             },
             {
@@ -1487,7 +1531,11 @@ function RadioGroupPage() {
               label: "horizontal",
               cells: [
                 <RadioSample key="normal" direction="horizontal" />,
-                <RadioSample key="card" variant="card" direction="horizontal" />,
+                <RadioSample
+                  key="card"
+                  variant="card"
+                  direction="horizontal"
+                />,
               ],
             },
             {
@@ -1821,12 +1869,18 @@ function InputGroupPage() {
               label: "suffix",
               cells: [
                 <InputGroup key="horizontal">
-                  <Input placeholder="workspace" className="studio-input-grow" />
+                  <Input
+                    placeholder="workspace"
+                    className="studio-input-grow"
+                  />
                   <InputGroupAddon>.spiral.app</InputGroupAddon>
                 </InputGroup>,
                 <InputGroup key="vertical" orientation="vertical">
                   <InputGroupItem>
-                    <Input placeholder="workspace" className="studio-input-grow" />
+                    <Input
+                      placeholder="workspace"
+                      className="studio-input-grow"
+                    />
                   </InputGroupItem>
                   <InputGroupAddon>.spiral.app</InputGroupAddon>
                 </InputGroup>,
@@ -1837,13 +1891,19 @@ function InputGroupPage() {
               cells: [
                 <InputGroup key="horizontal">
                   <InputGroupAddon>https://</InputGroupAddon>
-                  <Input placeholder="workspace" className="studio-input-grow" />
+                  <Input
+                    placeholder="workspace"
+                    className="studio-input-grow"
+                  />
                   <InputGroupAddon>.spiral.app</InputGroupAddon>
                 </InputGroup>,
                 <InputGroup key="vertical" orientation="vertical">
                   <InputGroupAddon>https://</InputGroupAddon>
                   <InputGroupItem>
-                    <Input placeholder="workspace" className="studio-input-grow" />
+                    <Input
+                      placeholder="workspace"
+                      className="studio-input-grow"
+                    />
                   </InputGroupItem>
                   <InputGroupAddon>.spiral.app</InputGroupAddon>
                 </InputGroup>,
@@ -1856,7 +1916,10 @@ function InputGroupPage() {
                   <InputGroupAddon>
                     <GeneralSetting width={14} height={14} aria-hidden />
                   </InputGroupAddon>
-                  <Input placeholder="Search settings" className="studio-input-grow" />
+                  <Input
+                    placeholder="Search settings"
+                    className="studio-input-grow"
+                  />
                   <InputGroupAddon>⌘K</InputGroupAddon>
                 </InputGroup>,
                 <InputGroup key="vertical" orientation="vertical">
@@ -2027,7 +2090,9 @@ function TextareaPage() {
                   size={size}
                   rows={3}
                   placeholder="Notes"
-                  leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                  leftIcon={
+                    <GeneralSetting width={14} height={14} aria-hidden />
+                  }
                 />
               )),
             },
@@ -2222,7 +2287,11 @@ function UploadPage() {
                   ? "retry + remove"
                   : "preview + remove",
             cells: (["default", "grouped"] as const).map((variant) => (
-              <UploadListSample key={variant} variant={variant} status={status} />
+              <UploadListSample
+                key={variant}
+                variant={variant}
+                status={status}
+              />
             )),
           }))}
         />

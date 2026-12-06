@@ -43,10 +43,7 @@ export type CheckboxProps = Omit<
 };
 
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-  (
-    { className, round = false, size = "default", disabled, ...props },
-    ref
-  ) => {
+  ({ className, round = false, size = "default", disabled, ...props }, ref) => {
     /** Skip enter transitions on first paint (defaultChecked / controlled initial). */
     const [motionReady, setMotionReady] = useState(false);
     useEffect(() => {

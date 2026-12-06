@@ -1,9 +1,26 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover";
-import { Modal, ModalBody, ModalContent, ModalHeaderText, ModalTrigger } from "./modal";
-import { Drawer, DrawerBody, DrawerContent, DrawerHeaderText, DrawerTrigger } from "./drawer";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverTrigger,
+} from "./popover";
+import {
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalHeaderText,
+  ModalTrigger,
+} from "./modal";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerHeaderText,
+  DrawerTrigger,
+} from "./drawer";
 
 describe("Tooltip SSR", () => {
   it("renders the Spiral surface, caret and open state state attributes", () => {
@@ -17,7 +34,7 @@ describe("Tooltip SSR", () => {
     expect(html).toContain("aviala-tooltip-content");
     expect(html).toContain("aviala-tooltip-content__surface");
     expect(html).toContain("aviala-tooltip-content__arrow");
-    expect(html).toContain("data-state=\"delayed-open\"");
+    expect(html).toContain('data-state="delayed-open"');
     expect(html).toContain("Save changes");
   });
 
@@ -87,7 +104,10 @@ describe("Modal SSR", () => {
       <Modal defaultOpen>
         <ModalTrigger>Open</ModalTrigger>
         <ModalContent>
-          <ModalHeaderText title="Delete draft" description="This cannot be undone." />
+          <ModalHeaderText
+            title="Delete draft"
+            description="This cannot be undone."
+          />
           <ModalBody>Body copy</ModalBody>
         </ModalContent>
       </Modal>
@@ -101,7 +121,9 @@ describe("Modal SSR", () => {
     expect(html).toContain("aviala-modal__description");
     expect(html).toContain("Delete draft");
     expect(html).toContain("Body copy");
-    expect((html.match(/data-state="open"/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(
+      (html.match(/data-state="open"/g) ?? []).length
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it("keeps a closed panel mounted with the closed data state", () => {
@@ -138,7 +160,9 @@ describe("Drawer SSR", () => {
     expect(html).toContain("aviala-drawer__description");
     expect(html).toContain("Filters");
     expect(html).toContain("Body copy");
-    expect((html.match(/data-state="open"/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(
+      (html.match(/data-state="open"/g) ?? []).length
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it("keeps a closed panel mounted with the closed data state", () => {

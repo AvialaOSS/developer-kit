@@ -121,10 +121,7 @@ export function ColorPicker({
         if (event) {
           dismissHandlers.current.onPointerDownOutside?.(event);
           dismissHandlers.current.onInteractOutside?.(event);
-          if (
-            event.defaultPrevented ||
-            isWithinSelectLayer(event.target)
-          ) {
+          if (event.defaultPrevented || isWithinSelectLayer(event.target)) {
             details.cancel();
             return;
           }

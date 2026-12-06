@@ -62,7 +62,8 @@ function Cases() {
                       overrides &&
                       (kind === "canonical" || kind === "both")
                     ) {
-                      custom[`--segmentator-group-size-${variant}-gap`] = "13px";
+                      custom[`--segmentator-group-size-${variant}-gap`] =
+                        "13px";
                       custom[selectedTextToken] = "rgb(10, 80, 160)";
                     }
                     if (overrides && (kind === "legacy" || kind === "both")) {

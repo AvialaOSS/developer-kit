@@ -1195,10 +1195,7 @@ export const NavigationItemMenuContent = forwardRef<
           elementProps: Record<string, any>,
           state: PopoverContentState
         ) => (
-          <div
-            {...elementProps}
-            data-state={state.open ? "open" : "closed"}
-          />
+          <div {...elementProps} data-state={state.open ? "open" : "closed"} />
         )}
         onMouseEnter={menu.cancelClose}
         onMouseLeave={menu.scheduleClose}

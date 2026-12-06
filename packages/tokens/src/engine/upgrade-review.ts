@@ -100,7 +100,10 @@ function normalizeDecisions(input: ThemeUpgradeDecisions): NormalizedDecisions {
       input.tokenReplacements,
       "decisions.tokenReplacements"
     ),
-    modeReplacements: mapping(input.modeReplacements, "decisions.modeReplacements"),
+    modeReplacements: mapping(
+      input.modeReplacements,
+      "decisions.modeReplacements"
+    ),
     dropOverrides,
   };
 }
@@ -236,10 +239,7 @@ export function reviewThemeUpgrade(
         affected,
         `Missing overridden token: ${override.tokenId}`
       );
-    else if (
-      source &&
-      !isCompatibleUpgradeCandidate(source, target)
-    )
+    else if (source && !isCompatibleUpgradeCandidate(source, target))
       add(
         "token-incompatible",
         override.tokenId,
@@ -264,8 +264,7 @@ export function reviewThemeUpgrade(
     collectAliasTargets(override.value, aliases);
     for (const aliasId of aliases) {
       const sourceAlias = sourceTokens.get(aliasId);
-      const targetAliasId =
-        normalized.tokenReplacements[aliasId] ?? aliasId;
+      const targetAliasId = normalized.tokenReplacements[aliasId] ?? aliasId;
       const targetAlias = targetTokens.get(targetAliasId);
       if (!targetAlias)
         add(
@@ -306,8 +305,7 @@ export function reviewThemeUpgrade(
     if (!remaining.length) continue;
     let resolved: boolean;
     if (conflict.kind === "mode-missing") {
-      const replacement =
-        normalized.modeReplacements[conflict.modeId ?? ""];
+      const replacement = normalized.modeReplacements[conflict.modeId ?? ""];
       resolved =
         replacement !== undefined &&
         remaining.every((item) => {
@@ -351,8 +349,7 @@ export function reviewThemeUpgrade(
   }
   const retainedModes = new Set(retained.map((item) => item.modeId));
   for (const id of Object.keys(normalized.modeReplacements))
-    if (!retainedModes.has(id))
-      issues.push(`Unused mode replacement: ${id}`);
+    if (!retainedModes.has(id)) issues.push(`Unused mode replacement: ${id}`);
   const overrideKeys = new Set(
     overlay.overrides.map((item) => `${item.tokenId}:${item.modeId}`)
   );
@@ -360,7 +357,9 @@ export function reviewThemeUpgrade(
   for (const item of normalized.dropOverrides) {
     const key = `${item.tokenId}:${item.modeId}`;
     if (!overrideKeys.has(key) || seenDrops.has(key))
-      issues.push(`Unknown or duplicate dropped override: ${item.tokenId}/${item.modeId}`);
+      issues.push(
+        `Unknown or duplicate dropped override: ${item.tokenId}/${item.modeId}`
+      );
     seenDrops.add(key);
   }
   return {

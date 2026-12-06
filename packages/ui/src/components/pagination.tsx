@@ -265,15 +265,9 @@ export const Pagination = forwardRef<HTMLDivElement, PaginationProps>(
                           "aviala-segmentator-item aviala-focus-ring",
                           "aviala-pagination__page"
                         )}
-                        data-active={
-                          item === currentPage ? "true" : undefined
-                        }
-                        data-selected={
-                          item === currentPage ? "true" : "false"
-                        }
-                        aria-current={
-                          item === currentPage ? "page" : undefined
-                        }
+                        data-active={item === currentPage ? "true" : undefined}
+                        data-selected={item === currentPage ? "true" : "false"}
+                        aria-current={item === currentPage ? "page" : undefined}
                         onClick={() => controller.setPage(item)}
                       >
                         <span className="aviala-segmentator-item__content">

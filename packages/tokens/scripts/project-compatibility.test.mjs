@@ -344,7 +344,9 @@ test("retirements are breaking and impact uses the prior graph", () => {
   assert.equal(report.publishable, false);
   assert.equal(report.diagnostics.length, 2);
   assert.ok(
-    report.diagnostics.every((diagnostic) => diagnostic.code === "alias-missing")
+    report.diagnostics.every(
+      (diagnostic) => diagnostic.code === "alias-missing"
+    )
   );
   assert.deepEqual(report.impact, {
     directTokenIds: ["surface"],
@@ -370,10 +372,10 @@ test("tombstone metadata alone never fakes a token deletion", () => {
   after.tombstones[0].path = ["retired", "legacy"];
   after.tombstones[0].unit = "rem";
   const report = assessProjectCompatibility(before, after);
-  assert.deepEqual(report.changes.map((change) => change.field), [
-    "path",
-    "unit",
-  ]);
+  assert.deepEqual(
+    report.changes.map((change) => change.field),
+    ["path", "unit"]
+  );
   assert.deepEqual(report.issues, []);
   assert.equal(report.requiredBump, "none");
   assert.equal(report.publishable, true);
@@ -406,9 +408,9 @@ test("mode additions and removals follow collection identities", () => {
   const before = fixture();
   before.collections.push(density([standard]));
   const after = clone(before);
-  after.collections.find((collection) => collection.id === "density").modes.push(
-    mobile
-  );
+  after.collections
+    .find((collection) => collection.id === "density")
+    .modes.push(mobile);
   const added = assessProjectCompatibility(before, after);
   assert.deepEqual(
     added.issues.map((issue) => [issue.code, issue.severity, issue.modeId]),
@@ -588,8 +590,10 @@ test("reports are deterministic, JSON-safe and detached from inputs", () => {
   reversedBefore.collections.reverse();
   reversedAfter.tokens.reverse();
   reversedAfter.collections.reverse();
-  for (const collection of reversedBefore.collections) collection.modes.reverse();
-  for (const collection of reversedAfter.collections) collection.modes.reverse();
+  for (const collection of reversedBefore.collections)
+    collection.modes.reverse();
+  for (const collection of reversedAfter.collections)
+    collection.modes.reverse();
   assert.deepEqual(
     assessProjectCompatibility(reversedBefore, reversedAfter),
     first

@@ -408,7 +408,12 @@ function ProgressPage() {
               label: "no label",
               cells: [
                 <Progress key="bar" value={68} showLabel={false} />,
-                <Progress key="ring" shape="ring" value={68} showLabel={false} />,
+                <Progress
+                  key="ring"
+                  shape="ring"
+                  value={68}
+                  showLabel={false}
+                />,
               ],
             },
           ]}
@@ -455,7 +460,11 @@ function ProgressPage() {
               className="studio-fill"
             />
             <div className="studio-row">
-              <Progress value={value[0]} showLabel={false} className="studio-fill" />
+              <Progress
+                value={value[0]}
+                showLabel={false}
+                className="studio-fill"
+              />
               <Progress value={value[0]} shape="ring" />
               <Progress value={value[0]} shape="ring" size="big" />
             </div>

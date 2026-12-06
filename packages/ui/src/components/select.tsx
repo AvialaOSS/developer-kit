@@ -885,10 +885,7 @@ export type SelectTriggerProps = Omit<
   asChild?: boolean;
 };
 
-export const SelectTrigger = forwardRef<
-  HTMLButtonElement,
-  SelectTriggerProps
->(
+export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
   (
     {
       className,
@@ -1200,10 +1197,7 @@ export const SelectLabel = forwardRef<HTMLDivElement, SelectLabelProps>(
 );
 SelectLabel.displayName = "SelectLabel";
 
-export type SelectItemProps = Omit<
-  ComponentPropsWithoutRef<"div">,
-  "value"
-> & {
+export type SelectItemProps = Omit<ComponentPropsWithoutRef<"div">, "value"> & {
   value: string;
   disabled?: boolean;
   /** Text the trigger shows and typeahead finds for non-text content. */
@@ -1760,21 +1754,20 @@ SelectItemPeople.displayName = "SelectItemPeople";
 
 export type SelectSeparatorProps = ComponentPropsWithoutRef<"div">;
 
-export const SelectSeparator = forwardRef<
-  HTMLDivElement,
-  SelectSeparatorProps
->(({ className, ...props }, ref) => (
-  <UiSelectSeparator
-    {...props}
-    ref={ref}
-    render={(elementProps: Record<string, any>) => (
-      <div
-        {...elementProps}
-        className={cn("aviala-select-separator", className)}
-      />
-    )}
-  />
-));
+export const SelectSeparator = forwardRef<HTMLDivElement, SelectSeparatorProps>(
+  ({ className, ...props }, ref) => (
+    <UiSelectSeparator
+      {...props}
+      ref={ref}
+      render={(elementProps: Record<string, any>) => (
+        <div
+          {...elementProps}
+          className={cn("aviala-select-separator", className)}
+        />
+      )}
+    />
+  )
+);
 SelectSeparator.displayName = "SelectSeparator";
 
 /** Convenience wrapper matching Figma Select Menu Item Group */

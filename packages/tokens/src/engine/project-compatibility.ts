@@ -63,11 +63,9 @@ const show = (value: unknown): string =>
     ? value
     : Array.isArray(value)
       ? value.join("/")
-      : JSON.stringify(value) ?? "undefined";
+      : (JSON.stringify(value) ?? "undefined");
 
-const publicNameTargets = (
-  project: TokenProject
-): Map<string, Set<string>> => {
+const publicNameTargets = (project: TokenProject): Map<string, Set<string>> => {
   const names = new Map<string, Set<string>>();
   const add = (name: string, targetId: string): void => {
     const targets = names.get(name) ?? new Set<string>();
@@ -114,7 +112,9 @@ export function assessProjectCompatibility(
       ...(diagnostic.path === undefined ? {} : { path: diagnostic.path }),
       ...(diagnostic.modeId === undefined ? {} : { modeId: diagnostic.modeId }),
     }))
-    .sort((left, right) => compare(JSON.stringify(left), JSON.stringify(right)));
+    .sort((left, right) =>
+      compare(JSON.stringify(left), JSON.stringify(right))
+    );
   const beforeNames = publicNameTargets(before);
   const afterNames = publicNameTargets(after);
   const beforeTokens = new Set(before.tokens.map((token) => token.id));
@@ -137,9 +137,7 @@ export function assessProjectCompatibility(
       ]),
       code,
       severity,
-      ...(identity.tokenId === undefined
-        ? {}
-        : { tokenId: identity.tokenId }),
+      ...(identity.tokenId === undefined ? {} : { tokenId: identity.tokenId }),
       ...(identity.collectionId === undefined
         ? {}
         : { collectionId: identity.collectionId }),
@@ -283,7 +281,10 @@ export function assessProjectCompatibility(
           "css-compat-added",
           "additive",
           `Compatibility name ${name} added for token ${show(target)}`,
-          { cssName: name, ...(target === undefined ? {} : { tokenId: target }) }
+          {
+            cssName: name,
+            ...(target === undefined ? {} : { tokenId: target }),
+          }
         );
       }
     }
@@ -291,7 +292,9 @@ export function assessProjectCompatibility(
   }
 
   const beforeNamesById = namesByTarget(beforeNames);
-  for (const id of sorted([...beforeTokens].filter((id) => afterTokens.has(id))))
+  for (const id of sorted(
+    [...beforeTokens].filter((id) => afterTokens.has(id))
+  ))
     for (const name of sorted(beforeNamesById.get(id) ?? []))
       if (!afterNames.get(name)?.has(id))
         addIssue(

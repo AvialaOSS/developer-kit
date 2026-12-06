@@ -42,9 +42,7 @@ export function shouldReturnPopupFocus(reason: string | undefined): boolean {
  * editable DatePicker input regains focus on an outside press, re-opens the
  * popover from its `onFocus`, and keeps the ring painted forever.
  */
-export function usePopupFocusReturn(
-  options: UsePopupFocusReturnOptions = {}
-) {
+export function usePopupFocusReturn(options: UsePopupFocusReturnOptions = {}) {
   const triggerRef = useRef<HTMLElement | null>(null);
   const { beforeRestore, getTrigger } = options;
 

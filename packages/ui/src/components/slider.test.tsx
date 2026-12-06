@@ -7,9 +7,7 @@ function hiddenInputs(html: string) {
 }
 
 function namedHiddenInputs(html: string, name: string) {
-  return hiddenInputs(html).filter((input) =>
-    input.includes(`name="${name}"`)
-  );
+  return hiddenInputs(html).filter((input) => input.includes(`name="${name}"`));
 }
 
 describe("Slider", () => {
@@ -26,7 +24,9 @@ describe("Slider", () => {
     expect(html).toContain("aviala-slider");
     expect(html).toContain("aviala-slider__track");
     expect(html).toContain("aviala-slider__range");
-    expect(html.match(/class="aviala-slider__thumb aviala-focus-ring"/g)).toHaveLength(1);
+    expect(
+      html.match(/class="aviala-slider__thumb aviala-focus-ring"/g)
+    ).toHaveLength(1);
 
     const inputs = namedHiddenInputs(html, "value");
     expect(inputs).toHaveLength(1);
@@ -41,7 +41,9 @@ describe("Slider", () => {
     );
 
     expect(html).toContain('data-type="range"');
-    expect(html.match(/class="aviala-slider__thumb aviala-focus-ring"/g)).toHaveLength(2);
+    expect(
+      html.match(/class="aviala-slider__thumb aviala-focus-ring"/g)
+    ).toHaveLength(2);
     const inputs = namedHiddenInputs(html, "value");
     expect(inputs).toHaveLength(2);
     expect(inputs[0]).toContain('value="20"');
@@ -65,8 +67,7 @@ describe("Slider", () => {
     const inputs = namedHiddenInputs(html, "value");
     expect(inputs).toHaveLength(2);
     for (const input of inputs) expect(input).toContain('disabled=""');
-    const thumbInputs =
-      html.match(/<input\b[^>]*type="range"[^>]*>/g) ?? [];
+    const thumbInputs = html.match(/<input\b[^>]*type="range"[^>]*>/g) ?? [];
     expect(thumbInputs).toHaveLength(2);
     for (const input of thumbInputs) expect(input).toContain('disabled=""');
   });

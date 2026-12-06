@@ -192,7 +192,10 @@ test("ScrollPicker clip item inherits typography size and focus-effects uses spa
     "utf8"
   );
   assert.match(focusCss, /\.aviala-focus-overlay\s*\{[^}]*?position:\s*fixed;/);
-  assert.match(focusCss, /scroll-margin-block:\s*var\(--focus-scroll-margin-block\);/);
+  assert.match(
+    focusCss,
+    /scroll-margin-block:\s*var\(--focus-scroll-margin-block\);/
+  );
   assert.match(focusCss, /outline:\s*var\(--focus-ring-width\)\s+solid/);
   assert.doesNotMatch(focusCss, /@keyframes\s+aviala-focus-ring-settle/);
 });

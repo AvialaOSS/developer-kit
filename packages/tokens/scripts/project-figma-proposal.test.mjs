@@ -190,7 +190,12 @@ const baseBindings = () => [
     externalId: "var-brand",
     engineId: "engine-color-brand",
   },
-  { source: SOURCE, kind: "token", externalId: "var-gap", engineId: "engine-gap" },
+  {
+    source: SOURCE,
+    kind: "token",
+    externalId: "var-gap",
+    engineId: "engine-gap",
+  },
 ];
 
 const baseImportConfig = () => ({
@@ -220,10 +225,14 @@ function confirmTokens(snapshot) {
       value: variable.name,
     };
     for (const [internalModeId, value] of Object.entries(variable.values)) {
-      const mode = collection.modes.find(
-        (item) => item.id === internalModeId
-      );
-      entries[ledgerKey(externalId, "value", modeId(collection.source.id, mode.sourceId))] = {
+      const mode = collection.modes.find((item) => item.id === internalModeId);
+      entries[
+        ledgerKey(
+          externalId,
+          "value",
+          modeId(collection.source.id, mode.sourceId)
+        )
+      ] = {
         state: "present",
         by: provenance,
         value: clone(value),
@@ -290,7 +299,9 @@ test("a confirmed name and value change produce two incoming items", async () =>
   assert.equal(report.summary.incoming, 2);
   assert.deepEqual(
     report.items
-      .filter((item) => item.externalId === "var-brand" && item.status === "incoming")
+      .filter(
+        (item) => item.externalId === "var-brand" && item.status === "incoming"
+      )
       .map((item) => [item.field, item.modeExternalId ?? null]),
     [
       ["name", null],
@@ -674,8 +685,14 @@ test("accepting one mode value leaves the other mode unconfirmed and unchanged",
   const brand = brandToken(result.project);
   assert.deepEqual(brand.valuesByMode["engine-light"], color(0.2, 0.2, 0.2));
   assert.deepEqual(brand.valuesByMode["engine-dark"], color(0.9, 0.9, 0.9));
-  assert.deepEqual(result.ledger.entries[brandLightKey].value, color(0.2, 0.2, 0.2));
-  assert.deepEqual(result.ledger.entries[brandDarkKey].value, color(0.9, 0.9, 0.9));
+  assert.deepEqual(
+    result.ledger.entries[brandLightKey].value,
+    color(0.2, 0.2, 0.2)
+  );
+  assert.deepEqual(
+    result.ledger.entries[brandDarkKey].value,
+    color(0.9, 0.9, 0.9)
+  );
   assert.equal(result.ledger.revision, 2);
 
   const again = await prepareFigmaProposal(
@@ -766,7 +783,12 @@ test("invalid accept selections throw before producing any result", async () => 
   metadataSnapshot.data.variables[0].metadata = { note: "brand" };
   const metadataData = scenario({ snapshot: metadataSnapshot });
   const metadataPreparation = await prepareFigmaProposal(metadataData);
-  const metadataKey = JSON.stringify([SOURCE, "metadata", "token", "var-brand"]);
+  const metadataKey = JSON.stringify([
+    SOURCE,
+    "metadata",
+    "token",
+    "var-brand",
+  ]);
   await assert.rejects(
     acceptFigmaProposal(metadataPreparation, metadataData, {
       acceptKeys: [metadataKey],

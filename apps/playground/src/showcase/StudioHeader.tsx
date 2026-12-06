@@ -20,13 +20,29 @@ import { generateTheme } from "@aviala-design/tokens";
 import { useMemo } from "react";
 
 const MODE_OPTIONS = [
-  { id: "light", label: "Light mode", icon: <WeatherSunny width={13} height={13} aria-hidden /> },
-  { id: "dark", label: "Dark mode", icon: <WeatherMoon width={13} height={13} aria-hidden /> },
+  {
+    id: "light",
+    label: "Light mode",
+    icon: <WeatherSunny width={13} height={13} aria-hidden />,
+  },
+  {
+    id: "dark",
+    label: "Dark mode",
+    icon: <WeatherMoon width={13} height={13} aria-hidden />,
+  },
 ] as const;
 
 const DENSITY_OPTIONS = [
-  { id: "default", label: "Default", icon: <DeviceComputer width={13} height={13} aria-hidden /> },
-  { id: "mobile-friendly", label: "Mobile", icon: <DevicePhone width={13} height={13} aria-hidden /> },
+  {
+    id: "default",
+    label: "Default",
+    icon: <DeviceComputer width={13} height={13} aria-hidden />,
+  },
+  {
+    id: "mobile-friendly",
+    label: "Mobile",
+    icon: <DevicePhone width={13} height={13} aria-hidden />,
+  },
 ] as const;
 
 export function StudioHeader() {
@@ -73,7 +89,11 @@ export function StudioHeader() {
         </a>
 
         <div className="studio-header__controls">
-          <div role="group" aria-label="Color mode" className="studio-segmented">
+          <div
+            role="group"
+            aria-label="Color mode"
+            className="studio-segmented"
+          >
             {MODE_OPTIONS.map((option) => {
               const active = mode === option.id;
               return (
@@ -122,12 +142,18 @@ export function StudioHeader() {
                 mode="default"
                 size="small"
                 aria-label="Theme"
-                leftIcon={<EditColorPicker width={13} height={13} aria-hidden />}
+                leftIcon={
+                  <EditColorPicker width={13} height={13} aria-hidden />
+                }
               >
                 <span className="studio-segmented__label">Theme</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="studio-theme-menu" side="bottom" align="end">
+            <PopoverContent
+              className="studio-theme-menu"
+              side="bottom"
+              align="end"
+            >
               <div className="studio-theme-menu__head">
                 <div>
                   <p className="studio-theme-menu__title">Theme</p>

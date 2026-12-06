@@ -41,8 +41,14 @@ const HERO_TOKENS = [
 ] as const;
 
 const TOOL_ACTIONS = [
-  { label: "Settings", icon: <GeneralSetting width={15} height={15} aria-hidden /> },
-  { label: "Search", icon: <GeneralSearch width={15} height={15} aria-hidden /> },
+  {
+    label: "Settings",
+    icon: <GeneralSetting width={15} height={15} aria-hidden />,
+  },
+  {
+    label: "Search",
+    icon: <GeneralSearch width={15} height={15} aria-hidden />,
+  },
   {
     label: "Notifications",
     icon: <GeneralNotification width={15} height={15} aria-hidden />,
@@ -206,7 +212,10 @@ export function OverviewSection() {
           span={2}
         >
           <Select defaultValue="design">
-            <SelectTrigger placeholder="Team" className="studio-select-trigger" />
+            <SelectTrigger
+              placeholder="Team"
+              className="studio-select-trigger"
+            />
             <SelectContent>
               <SelectItemGroup label="Product">
                 <SelectItem value="design">Design</SelectItem>

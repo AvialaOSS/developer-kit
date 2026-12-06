@@ -10,7 +10,10 @@ import {
 } from "./segmentator";
 
 const tokensCss = readFileSync(
-  new URL("../../../tokens/src/semantic/basic-input-effects.css", import.meta.url),
+  new URL(
+    "../../../tokens/src/semantic/basic-input-effects.css",
+    import.meta.url
+  ),
   "utf8"
 );
 
@@ -138,22 +141,22 @@ describe("Segmentator normal appearance CSS", () => {
   });
 
   it("layers thumb above item background while keeping item content on top and preserving fade-out", () => {
-    expect(css).toMatch(
-      /\.aviala-segmentator-thumb\s*\{[\s\S]*?z-index:\s*1;/
-    );
+    expect(css).toMatch(/\.aviala-segmentator-thumb\s*\{[\s\S]*?z-index:\s*1;/);
     expect(css).toMatch(
       /\.aviala-segmentator-item__content\s*\{[\s\S]*?z-index:\s*2;/
     );
     expect(css).toMatch(
-      /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\[data-dragging="true"\]\)\s*\.aviala-segmentator-item\[data-selected="false"\]:hover:not\(:disabled\)/
+      /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\s*\[data-dragging="true"\]\s*\)\s*\.aviala-segmentator-item\[data-selected="false"\]:hover:not\(:disabled\)/
     );
     expect(css).toMatch(
-      /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\[data-dragging="true"\]\)\s*\.aviala-segmentator-item\[data-selected="false"\]:active:not\(:disabled\)/
+      /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\s*\[data-dragging="true"\]\s*\)\s*\.aviala-segmentator-item\[data-selected="false"\]:active:not\(:disabled\)/
     );
     expect(css).toMatch(
       /\.aviala-segmentator-item\[data-drag-preview="true"\]\s*\{\s*background-color:\s*transparent;\s*color:/
     );
     expect(css).toContain("--segmentator-content-x");
-    expect(css).toContain('.aviala-segmentator-item[data-content-spring="true"]');
+    expect(css).toContain(
+      '.aviala-segmentator-item[data-content-spring="true"]'
+    );
   });
 });

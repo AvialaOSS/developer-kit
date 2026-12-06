@@ -66,10 +66,14 @@ function SegmentatorSample({
   itemDisabled?: boolean;
   count?: number;
 }) {
-  const items = ["Overview", "Activity", "Settings", "Members", "Billing", "Audit"].slice(
-    0,
-    count
-  );
+  const items = [
+    "Overview",
+    "Activity",
+    "Settings",
+    "Members",
+    "Billing",
+    "Audit",
+  ].slice(0, count);
 
   return (
     <SegmentatorGroup
@@ -208,7 +212,9 @@ function ButtonPage() {
                   mode={mode}
                   iconOnly
                   aria-label={`${mode} settings`}
-                  leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                  leftIcon={
+                    <GeneralSetting width={14} height={14} aria-hidden />
+                  }
                 />
               )),
             },
@@ -381,7 +387,12 @@ function LinkPage() {
             {
               label: "noBackgroundCustom",
               cells: (["caption", "text"] as const).map((level) => (
-                <Link key={level} href="#link-demo" level={level} mode="noBackgroundCustom">
+                <Link
+                  key={level}
+                  href="#link-demo"
+                  level={level}
+                  mode="noBackgroundCustom"
+                >
                   Custom surface
                 </Link>
               )),
@@ -423,7 +434,9 @@ function LinkPage() {
                   level={level}
                   iconOnly
                   aria-label={`${level} icon link`}
-                  leftIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                  leftIcon={
+                    <GeneralSetting width={14} height={14} aria-hidden />
+                  }
                 />
               )),
             },
@@ -563,13 +576,22 @@ function SegmentatorPage() {
               label: "overflow-x",
               hint: "pan or drag the rail",
               cells: [
-                <div key="nested-themed" className="studio-matrix__stage studio-matrix__stage--narrow">
+                <div
+                  key="nested-themed"
+                  className="studio-matrix__stage studio-matrix__stage--narrow"
+                >
                   <SegmentatorSample count={6} />
                 </div>,
-                <div key="nested-normal" className="studio-matrix__stage studio-matrix__stage--narrow">
+                <div
+                  key="nested-normal"
+                  className="studio-matrix__stage studio-matrix__stage--narrow"
+                >
                   <SegmentatorSample count={6} appearance="normal" />
                 </div>,
-                <div key="tiled-themed" className="studio-matrix__stage studio-matrix__stage--narrow">
+                <div
+                  key="tiled-themed"
+                  className="studio-matrix__stage studio-matrix__stage--narrow"
+                >
                   <SegmentatorSample count={6} mode="tiled" />
                 </div>,
               ],
@@ -608,13 +630,21 @@ function SwitchPage() {
               label: "unchecked",
               cells: [
                 <Switch key="regular" aria-label="Regular unchecked" />,
-                <Switch key="small" size="small" aria-label="Small unchecked" />,
+                <Switch
+                  key="small"
+                  size="small"
+                  aria-label="Small unchecked"
+                />,
               ],
             },
             {
               label: "checked",
               cells: [
-                <Switch key="regular" defaultChecked aria-label="Regular checked" />,
+                <Switch
+                  key="regular"
+                  defaultChecked
+                  aria-label="Regular checked"
+                />,
                 <Switch
                   key="small"
                   size="small"
@@ -626,7 +656,11 @@ function SwitchPage() {
             {
               label: "disabled · unchecked",
               cells: [
-                <Switch key="regular" disabled aria-label="Regular disabled unchecked" />,
+                <Switch
+                  key="regular"
+                  disabled
+                  aria-label="Regular disabled unchecked"
+                />,
                 <Switch
                   key="small"
                   size="small"
@@ -681,7 +715,8 @@ function SwitchPage() {
             />
           </div>
           <p className="studio-note">
-            Auto save {autoSave ? "on" : "off"} · Sync theme {sync ? "on" : "off"}
+            Auto save {autoSave ? "on" : "off"} · Sync theme{" "}
+            {sync ? "on" : "off"}
           </p>
         </div>
       </ShowcaseCard>
@@ -689,10 +724,4 @@ function SwitchPage() {
   );
 }
 
-export {
-  ButtonGroupPage,
-  ButtonPage,
-  LinkPage,
-  SegmentatorPage,
-  SwitchPage,
-};
+export { ButtonGroupPage, ButtonPage, LinkPage, SegmentatorPage, SwitchPage };

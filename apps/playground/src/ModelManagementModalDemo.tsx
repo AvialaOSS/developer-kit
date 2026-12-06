@@ -140,93 +140,93 @@ export function ModelManagementModalDemo() {
               background="none"
               className="studio-model-nav"
             >
-                <NavigationBrand>
-                  <NavigationBrandTitle
+              <NavigationBrand>
+                <NavigationBrandTitle
+                  href="#"
+                  onClick={(event) => event.preventDefault()}
+                >
+                  管理
+                </NavigationBrandTitle>
+              </NavigationBrand>
+              <NavigationGroup>
+                {NAV_ITEMS.map((item) => (
+                  <NavigationItem
+                    key={item.id}
+                    active={navId === item.id}
+                    leftIcon={item.icon}
                     href="#"
-                    onClick={(event) => event.preventDefault()}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setNavId(item.id);
+                    }}
                   >
-                    管理
-                  </NavigationBrandTitle>
-                </NavigationBrand>
-                <NavigationGroup>
-                  {NAV_ITEMS.map((item) => (
-                    <NavigationItem
-                      key={item.id}
-                      active={navId === item.id}
-                      leftIcon={item.icon}
-                      href="#"
-                      onClick={(event) => {
-                        event.preventDefault();
-                        setNavId(item.id);
-                      }}
-                    >
-                      {item.label}
-                    </NavigationItem>
-                  ))}
-                </NavigationGroup>
-              </Navigation>
-            </aside>
+                    {item.label}
+                  </NavigationItem>
+                ))}
+              </NavigationGroup>
+            </Navigation>
+          </aside>
 
-            <div className="studio-model-main">
-              <div className="studio-model-header">
-                <div className="studio-model-header__copy">
-                  <ModalTitle className="studio-sr-only">模型管理</ModalTitle>
-                  <Typeface
-                    content="textTitle"
-                    primary="模型"
-                    secondary={
-                      <span>
-                        系统按任务特征将模型分为以下几种，每组默认自动匹配模型，也可按需切换为手动指定。
-                        <Link
-                          href="#"
-                          level="caption"
-                          mode="noBackground"
-                          className="studio-inline-link"
-                          onClick={(event) => event.preventDefault()}
-                        >
-                          帮助文档
-                        </Link>
-                      </span>
-                    }
-                  />
-                </div>
-                <ModalClose asChild>
-                  <Button
-                    type="button"
-                    mode="noBackgroundCustom"
-                    iconOnly
-                    aria-label="关闭"
-                    className="aviala-modal__close studio-model-close"
-                    leftIcon={<SymbolWrong aria-hidden />}
-                  />
-                </ModalClose>
+          <div className="studio-model-main">
+            <div className="studio-model-header">
+              <div className="studio-model-header__copy">
+                <ModalTitle className="studio-sr-only">模型管理</ModalTitle>
+                <Typeface
+                  content="textTitle"
+                  primary="模型"
+                  secondary={
+                    <span>
+                      系统按任务特征将模型分为以下几种，每组默认自动匹配模型，也可按需切换为手动指定。
+                      <Link
+                        href="#"
+                        level="caption"
+                        mode="noBackground"
+                        className="studio-inline-link"
+                        onClick={(event) => event.preventDefault()}
+                      >
+                        帮助文档
+                      </Link>
+                    </span>
+                  }
+                />
               </div>
+              <ModalClose asChild>
+                <Button
+                  type="button"
+                  mode="noBackgroundCustom"
+                  iconOnly
+                  aria-label="关闭"
+                  className="aviala-modal__close studio-model-close"
+                  leftIcon={<SymbolWrong aria-hidden />}
+                />
+              </ModalClose>
+            </div>
 
-              <div className="studio-model-body">
-                {navId === "models" ? (
-                  TASK_ROWS.map((row) => (
-                    <ModelTaskRow
-                      key={row.id}
-                      title={row.title}
-                      description={row.description}
-                      value={modelValues[row.id].value}
-                      onValueChange={modelValues[row.id].onValueChange}
-                    />
-                  ))
-                ) : (
-                  <Stack gap="content" className="studio-model-placeholder">
-                    <Typography level="subtitle">
-                      {NAV_ITEMS.find((item) => item.id === navId)?.label}
-                    </Typography>
-                    <Typography level="caption" tone="default">
-                      此分区为布局占位，当前示例聚焦「模型」页内容。
-                    </Typography>
-                  </Stack>
-                )}
-              </div>
+            <div className="studio-model-body">
+              {navId === "models" ? (
+                TASK_ROWS.map((row) => (
+                  <ModelTaskRow
+                    key={row.id}
+                    title={row.title}
+                    description={row.description}
+                    value={modelValues[row.id].value}
+                    onValueChange={modelValues[row.id].onValueChange}
+                  />
+                ))
+              ) : (
+                <Stack gap="content" className="studio-model-placeholder">
+                  <Typography level="subtitle">
+                    {NAV_ITEMS.find((item) => item.id === navId)?.label}
+                  </Typography>
+                  <Typography level="caption" tone="default">
+                    此分区为布局占位，当前示例聚焦「模型」页内容。
+                  </Typography>
+                </Stack>
+              )}
             </div>
           </div>
-        </ModalContent>
+        </div>
+      </ModalContent>
     </Modal>
   );
 }

@@ -72,9 +72,17 @@ test("candidate filtering keeps only the same type and unit", async () => {
   const draft = fixture();
   draft.tokens[0].unit = "rem";
   const to = await createProjectRelease(draft, "2.0.0", hash);
-  assert.deepEqual(candidateIds({ candidates: {
-    a: findUpgradeCandidates(from.project.tokens[0], to.project),
-  } }, "a"), ["b", "component"]);
+  assert.deepEqual(
+    candidateIds(
+      {
+        candidates: {
+          a: findUpgradeCandidates(from.project.tokens[0], to.project),
+        },
+      },
+      "a"
+    ),
+    ["b", "component"]
+  );
   assert.equal(
     isCompatibleUpgradeCandidate(from.project.tokens[0], to.project.tokens[0]),
     false

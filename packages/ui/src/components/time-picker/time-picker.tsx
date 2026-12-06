@@ -19,11 +19,7 @@ import { cn } from "../../lib/utils";
 import { useCloseSuppression } from "../../lib/use-close-suppression";
 import { usePopupFocusReturn } from "../../lib/use-popup-focus-return";
 import { useOverlayPortalContainer } from "../../overlay/overlay-container";
-import {
-  Popover,
-  PopoverTrigger,
-  type PopoverChangeDetails,
-} from "../popover";
+import { Popover, PopoverTrigger, type PopoverChangeDetails } from "../popover";
 import { OverlayStateContext } from "../overlay-state";
 import { renderSlotIcon } from "../../lib/render-slot-icon";
 import { useLocaleMessages } from "../../locale";
@@ -135,11 +131,7 @@ export function TimePicker({
 
   return (
     <TimePickerProvider value={contextValue}>
-      <Popover
-        open={open}
-        onOpenChange={handleOpenChange}
-        modal={false}
-      >
+      <Popover open={open} onOpenChange={handleOpenChange} modal={false}>
         <div className={cn("inline-flex", className)}>{children}</div>
       </Popover>
     </TimePickerProvider>

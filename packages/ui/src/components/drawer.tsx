@@ -216,7 +216,10 @@ export type DrawerOverlayProps = ComponentPropsWithoutRef<"div"> & {
 };
 
 export const DrawerOverlay = forwardRef<HTMLDivElement, DrawerOverlayProps>(
-  ({ className, asChild: _asChild, forceMount: _forceMount, ...props }, ref) => {
+  (
+    { className, asChild: _asChild, forceMount: _forceMount, ...props },
+    ref
+  ) => {
     const overlayState = useContext(OverlayStateContext);
 
     const setOverlayRef = useCallback(
@@ -239,10 +242,7 @@ export const DrawerOverlay = forwardRef<HTMLDivElement, DrawerOverlayProps>(
           elementProps: Record<string, any>,
           state: DialogBackdropState
         ) => (
-          <div
-            {...elementProps}
-            data-state={state.open ? "open" : "closed"}
-          />
+          <div {...elementProps} data-state={state.open ? "open" : "closed"} />
         )}
         {...props}
       />
@@ -321,9 +321,7 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
     const panel = (
       <UiDialogContent
         ref={setContentRef}
-        initialFocus={
-          initialFocus ?? (onOpenAutoFocus ? "none" : undefined)
-        }
+        initialFocus={initialFocus ?? (onOpenAutoFocus ? "none" : undefined)}
         finalFocus={finalFocus}
         keepMounted={keepMounted ?? forceMount}
         inline={inline ?? !portalled}

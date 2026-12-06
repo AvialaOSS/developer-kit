@@ -16,12 +16,7 @@ import {
   SegmentatorPage,
   SwitchPage,
 } from "./basic-input";
-import {
-  AlertPage,
-  FeedbackPage,
-  LoadingPage,
-  ProgressPage,
-} from "./feedback";
+import { AlertPage, FeedbackPage, LoadingPage, ProgressPage } from "./feedback";
 import {
   AvatarPage,
   BadgePage,
@@ -150,7 +145,11 @@ export const STUDIO_SECTIONS: StudioSection[] = [
     label: "信息展示",
     english: "Information display",
     description: "Identity, status and content surfaces.",
-    icon: createElement(GeneralCard, { width: 15, height: 15, "aria-hidden": true }),
+    icon: createElement(GeneralCard, {
+      width: 15,
+      height: 15,
+      "aria-hidden": true,
+    }),
     components: [
       page(
         "avatar",
@@ -400,7 +399,11 @@ export const STUDIO_SECTIONS: StudioSection[] = [
     label: "基础输入",
     english: "Basic input",
     description: "The action and toggle vocabulary.",
-    icon: createElement(SymbolAdd, { width: 15, height: 15, "aria-hidden": true }),
+    icon: createElement(SymbolAdd, {
+      width: 15,
+      height: 15,
+      "aria-hidden": true,
+    }),
     components: [
       page(
         "button",

@@ -315,10 +315,7 @@ export type PopoverContentProps = Omit<
 const popoverContentState = (state: PopoverContentState) =>
   state.open ? "open" : "closed";
 
-export const PopoverContent = forwardRef<
-  HTMLDivElement,
-  PopoverContentProps
->(
+export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
   (
     {
       className,
@@ -407,7 +404,10 @@ export const PopoverContent = forwardRef<
         container={portalled ? (container ?? overlayContainer) : undefined}
         className={cn("aviala-popover-content", className)}
         style={contentStyle}
-        render={(elementProps: Record<string, any>, state: PopoverContentState) => (
+        render={(
+          elementProps: Record<string, any>,
+          state: PopoverContentState
+        ) => (
           <div
             {...elementProps}
             data-appearance={appearance}

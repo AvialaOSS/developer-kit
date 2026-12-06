@@ -102,12 +102,7 @@ export type ModalProps = Omit<DialogOptions, "onOpenChange"> & {
   onOpenChange?: (open: boolean) => void;
 };
 
-export function Modal({
-  open,
-  onOpenChange,
-  children,
-  ...props
-}: ModalProps) {
+export function Modal({ open, onOpenChange, children, ...props }: ModalProps) {
   const isControlled = open !== undefined;
   const overlayState = useRef<OverlayStateHandle>({
     content: null,
@@ -214,7 +209,10 @@ export type ModalOverlayProps = ComponentPropsWithoutRef<"div"> & {
 };
 
 export const ModalOverlay = forwardRef<HTMLDivElement, ModalOverlayProps>(
-  ({ className, asChild: _asChild, forceMount: _forceMount, ...props }, ref) => {
+  (
+    { className, asChild: _asChild, forceMount: _forceMount, ...props },
+    ref
+  ) => {
     const overlayState = useContext(OverlayStateContext);
 
     const setOverlayRef = useCallback(
@@ -237,10 +235,7 @@ export const ModalOverlay = forwardRef<HTMLDivElement, ModalOverlayProps>(
           elementProps: Record<string, any>,
           state: DialogBackdropState
         ) => (
-          <div
-            {...elementProps}
-            data-state={state.open ? "open" : "closed"}
-          />
+          <div {...elementProps} data-state={state.open ? "open" : "closed"} />
         )}
         {...props}
       />
@@ -319,9 +314,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
     const panel = (
       <UiDialogContent
         ref={setContentRef}
-        initialFocus={
-          initialFocus ?? (onOpenAutoFocus ? "none" : undefined)
-        }
+        initialFocus={initialFocus ?? (onOpenAutoFocus ? "none" : undefined)}
         finalFocus={finalFocus}
         keepMounted={keepMounted ?? forceMount}
         inline={inline ?? !portalled}
@@ -331,10 +324,7 @@ export const ModalContent = forwardRef<HTMLDivElement, ModalContentProps>(
           elementProps: Record<string, any>,
           state: DialogContentState
         ) => (
-          <div
-            {...elementProps}
-            data-state={state.open ? "open" : "closed"}
-          />
+          <div {...elementProps} data-state={state.open ? "open" : "closed"} />
         )}
         {...props}
       >

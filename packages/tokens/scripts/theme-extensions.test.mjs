@@ -118,8 +118,14 @@ test("extensions add foundation and semantic families without touching base toke
   assert.deepEqual(semantic.valuesByMode.light, alias(foundation.id));
   const light = resolveProject(extended, { color: "Light" });
   const dark = resolveProject(extended, { color: "Dark" });
-  assert.deepEqual(light[semantic.id], literals(extensionSet.families[0].light[0]).value);
-  assert.deepEqual(dark[semantic.id], literals(extensionSet.families[0].dark[0]).value);
+  assert.deepEqual(
+    light[semantic.id],
+    literals(extensionSet.families[0].light[0]).value
+  );
+  assert.deepEqual(
+    dark[semantic.id],
+    literals(extensionSet.families[0].dark[0]).value
+  );
 });
 
 test("extension family and CSS names cannot collide", async () => {

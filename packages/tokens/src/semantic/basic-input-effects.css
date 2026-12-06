@@ -938,7 +938,9 @@
   box-shadow: var(
     --segmentator-shadow-tiled,
     var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
-      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(
+        --segmentator-button-size-tiled-normal-selected-shadow-border-offset-y
+      )
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
@@ -960,7 +962,9 @@
       var(--segmentator-button-size-nested-selected-shadow-spread)
       var(--segmentator-button-color-nested-selected-shadow),
     var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
-      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(
+        --segmentator-button-size-tiled-normal-selected-shadow-border-offset-y
+      )
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
@@ -980,7 +984,9 @@
       var(--segmentator-button-size-tiled-selected-shadow-spread)
       var(--segmentator-button-color-tiled-selected-shadow),
     var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
-      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(
+        --segmentator-button-size-tiled-normal-selected-shadow-border-offset-y
+      )
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
@@ -995,7 +1001,9 @@
   .aviala-segmentator-thumb[data-mode="tiled"][data-appearance="normal"] {
   box-shadow:
     var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
-      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(
+        --segmentator-button-size-tiled-normal-selected-shadow-border-offset-y
+      )
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
@@ -1004,19 +1012,24 @@
       var(--segmentator-button-size-tiled-normal-selected-shadow-drop-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-drop-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-drop),
-    0 4px 12px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+    0 4px 12px
+      color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
 
 .aviala-segmentator-group[data-dragging="true"]
   .aviala-segmentator-thumb[data-mode="nested"] {
   box-shadow:
-    0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
+    0 8px 20px
+      color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
     var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
-      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(
+        --segmentator-button-size-tiled-normal-selected-shadow-border-offset-y
+      )
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
-    0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+    0 2px 6px
+      color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
 
 .aviala-segmentator-group[data-dragging="true"]
@@ -1028,24 +1041,32 @@
       var(--segmentator-button-size-tiled-selected-shadow-spread)
       var(--segmentator-button-color-tiled-selected-shadow),
     var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
-      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(
+        --segmentator-button-size-tiled-normal-selected-shadow-border-offset-y
+      )
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
-    0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
-    0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+    0 8px 20px
+      color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
+    0 2px 6px
+      color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
 
 .aviala-segmentator-group[data-dragging="true"]
   .aviala-segmentator-thumb[data-mode="tiled"][data-appearance="normal"] {
   box-shadow:
     var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-x)
-      var(--segmentator-button-size-tiled-normal-selected-shadow-border-offset-y)
+      var(
+        --segmentator-button-size-tiled-normal-selected-shadow-border-offset-y
+      )
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-blur)
       var(--segmentator-button-size-tiled-normal-selected-shadow-border-spread)
       var(--segmentator-button-color-tiled-normal-selected-shadow-border),
-    0 8px 20px color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
-    0 2px 6px color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
+    0 8px 20px
+      color-mix(in srgb, var(--aviala-neutral-neutral-10) 14%, transparent),
+    0 2px 6px
+      color-mix(in srgb, var(--aviala-neutral-neutral-10) 10%, transparent);
 }
 
 /* Phase 2 return: fade elevated drag shadow to transparent while unclipped before re-clipping. */
@@ -1138,7 +1159,9 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .aviala-segmentator-group:not([data-pressing="true"]):not([data-dragging="true"])
+  .aviala-segmentator-group:not([data-pressing="true"]):not(
+      [data-dragging="true"]
+    )
     .aviala-segmentator-item[data-selected="false"]:hover:not(:disabled) {
     background-color: var(
       --segmentator-item-hover-bg,
@@ -1147,7 +1170,9 @@
   }
 }
 
-.aviala-segmentator-group:not([data-pressing="true"]):not([data-dragging="true"])
+.aviala-segmentator-group:not([data-pressing="true"]):not(
+    [data-dragging="true"]
+  )
   .aviala-segmentator-item[data-selected="false"]:active:not(:disabled) {
   background-color: var(
     --segmentator-item-active-bg,

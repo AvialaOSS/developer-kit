@@ -41,7 +41,8 @@ function shape(
     throw new Error(`Invalid object at ${path}`);
   const result = value as Record<string, unknown>;
   for (const key of Object.keys(result))
-    if (!allowed.includes(key)) throw new Error(`Unknown field: ${path}.${key}`);
+    if (!allowed.includes(key))
+      throw new Error(`Unknown field: ${path}.${key}`);
   for (const key of required)
     if (!Object.hasOwn(result, key))
       throw new Error(`Missing field: ${path}.${key}`);
@@ -62,11 +63,11 @@ function baseReference(value: unknown, path: string): ThemePackageBase {
   if (
     typeof base.version !== "string" ||
     !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(base.version) ||
-    base.version
-      .split(".")
-      .some((part) => !Number.isSafeInteger(Number(part)))
+    base.version.split(".").some((part) => !Number.isSafeInteger(Number(part)))
   )
-    throw new Error(`Release version must be major.minor.patch at ${path}.version`);
+    throw new Error(
+      `Release version must be major.minor.patch at ${path}.version`
+    );
   if (
     typeof base.contentHash !== "string" ||
     !/^[a-f0-9]{64}$/.test(base.contentHash)
@@ -104,10 +105,7 @@ export function parseThemePackage(input: unknown): ThemePackage {
   );
   text(meta.name, "themePackage.meta.name");
   const name = meta.name as string;
-  if (
-    name.length > 214 ||
-    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name)
-  )
+  if (name.length > 214 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name))
     throw new Error(
       "Invalid package name at themePackage.meta.name: use lowercase letters, digits and hyphens"
     );

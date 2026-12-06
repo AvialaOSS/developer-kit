@@ -20,7 +20,9 @@ export function SectionHeader({
         <h2 className="studio-section-header__title">{title}</h2>
         <p className="studio-section-header__desc">{description}</p>
       </div>
-      {meta ? <span className="studio-section-header__meta">{meta}</span> : null}
+      {meta ? (
+        <span className="studio-section-header__meta">{meta}</span>
+      ) : null}
     </header>
   );
 }

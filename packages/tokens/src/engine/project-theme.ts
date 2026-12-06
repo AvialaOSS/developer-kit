@@ -44,7 +44,8 @@ function shape(
     throw new Error(`Invalid object at ${path}`);
   const result = value as Record<string, unknown>;
   for (const key of Object.keys(result))
-    if (!allowed.includes(key)) throw new Error(`Unknown field: ${path}.${key}`);
+    if (!allowed.includes(key))
+      throw new Error(`Unknown field: ${path}.${key}`);
   for (const key of required)
     if (!Object.hasOwn(result, key))
       throw new Error(`Missing field: ${path}.${key}`);
@@ -360,8 +361,7 @@ function applyExtensions(
   for (const token of project.tokens)
     if (
       token.path.length &&
-      (token.collectionId === colorSystem!.id ||
-        token.collectionId === adc!.id)
+      (token.collectionId === colorSystem!.id || token.collectionId === adc!.id)
     )
       existingFamilies.add(token.path[0]!);
   const generated = new Map<string, string>();
@@ -370,7 +370,8 @@ function applyExtensions(
       throw new Error(
         `Extension family name collides with an existing family: ${family.name}`
       );
-    const publicPrefix = family.cssName ?? `--aviala-${family.name}-${family.name}`;
+    const publicPrefix =
+      family.cssName ?? `--aviala-${family.name}-${family.name}`;
     const foundationPrefix = `--aviala-adc-${family.name}-${family.name}`;
     if (publicPrefix === foundationPrefix)
       throw new Error(

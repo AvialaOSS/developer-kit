@@ -157,7 +157,11 @@ function buildThumbStyle(): CSSProperties {
 }
 
 export function isSegmentatorDragPointer(pointerType: string): boolean {
-  if (pointerType === "touch" || pointerType === "pen" || pointerType === "mouse") {
+  if (
+    pointerType === "touch" ||
+    pointerType === "pen" ||
+    pointerType === "mouse"
+  ) {
     return true;
   }
   if (typeof window === "undefined") return false;
@@ -437,8 +441,22 @@ function useSegmentatorThumb(
       const scaleStiffness = 480;
       const scaleDamping = 24;
 
-      const nx = stepSpring(s.x.pos, s.x.vel, s.x.target, stiffness, damping, dt);
-      const ny = stepSpring(s.y.pos, s.y.vel, s.y.target, stiffness, damping, dt);
+      const nx = stepSpring(
+        s.x.pos,
+        s.x.vel,
+        s.x.target,
+        stiffness,
+        damping,
+        dt
+      );
+      const ny = stepSpring(
+        s.y.pos,
+        s.y.vel,
+        s.y.target,
+        stiffness,
+        damping,
+        dt
+      );
       const nw = stepSpring(
         s.width.pos,
         s.width.vel,
@@ -528,8 +546,14 @@ function useSegmentatorThumb(
       if (targetEl) {
         targetEl.style.width = `${currentMetrics.width}px`;
         targetEl.style.height = `${currentMetrics.height}px`;
-        targetEl.style.setProperty("--segmentator-thumb-x", `${currentMetrics.x}px`);
-        targetEl.style.setProperty("--segmentator-thumb-y", `${currentMetrics.y}px`);
+        targetEl.style.setProperty(
+          "--segmentator-thumb-x",
+          `${currentMetrics.x}px`
+        );
+        targetEl.style.setProperty(
+          "--segmentator-thumb-y",
+          `${currentMetrics.y}px`
+        );
         targetEl.style.setProperty(
           "--segmentator-thumb-scale",
           String(s.scaleX.pos)
@@ -1307,7 +1331,11 @@ function SegmentatorGroupRoot({
 
     onFrameRef.current = () => {
       const currentDrag = pointerDragRef.current;
-      if (!currentDrag || !currentDrag.moved || !isSegmentatorOverflowing(group)) {
+      if (
+        !currentDrag ||
+        !currentDrag.moved ||
+        !isSegmentatorOverflowing(group)
+      ) {
         return;
       }
       const gRect = group.getBoundingClientRect();
@@ -1398,8 +1426,7 @@ function SegmentatorGroupRoot({
     if (items.length === 0) return;
 
     event.preventDefault();
-    const nextItem =
-      event.key === "Home" ? items[0] : items[items.length - 1];
+    const nextItem = event.key === "Home" ? items[0] : items[items.length - 1];
     nextItem.focus();
     const nextValue = nextItem.dataset.value;
     if (nextValue) setValue(nextValue);

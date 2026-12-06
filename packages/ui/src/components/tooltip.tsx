@@ -230,16 +230,9 @@ export type TooltipContentProps = Omit<
 };
 
 const tooltipContentState = (state: TooltipContentState) =>
-  state.open
-    ? state.instant
-      ? "instant-open"
-      : "delayed-open"
-    : "closed";
+  state.open ? (state.instant ? "instant-open" : "delayed-open") : "closed";
 
-export const TooltipContent = forwardRef<
-  HTMLDivElement,
-  TooltipContentProps
->(
+export const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
   (
     {
       className,
@@ -308,9 +301,10 @@ export const TooltipContent = forwardRef<
         container={container ?? overlayContainer}
         className={cn("aviala-tooltip-content", className)}
         style={contentStyle}
-        render={(elementProps: Record<string, any>, state: TooltipContentState) => (
-          <div {...elementProps} data-state={tooltipContentState(state)} />
-        )}
+        render={(
+          elementProps: Record<string, any>,
+          state: TooltipContentState
+        ) => <div {...elementProps} data-state={tooltipContentState(state)} />}
         {...props}
       >
         <div

@@ -163,11 +163,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         : String(defaultValue)
     );
     const resolvedValue =
-      value !== undefined
-        ? value === ""
-          ? ""
-          : String(value)
-        : internalValue;
+      value !== undefined ? (value === "" ? "" : String(value)) : internalValue;
     const inputState = resolveInputState(resolvedValue, undefined, focused);
     const resolvedError = useResolvedControlError(error);
     const numericValue =

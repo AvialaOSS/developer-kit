@@ -1,7 +1,4 @@
-import {
-  normalizeWheelIndex,
-  stepLoopRawIndex,
-} from "./sticky-wheel";
+import { normalizeWheelIndex, stepLoopRawIndex } from "./sticky-wheel";
 
 const DEFAULT_PAGE_SIZE = 5;
 const DEFAULT_TYPEAHEAD_TIMEOUT_MS = 600;
@@ -16,7 +13,8 @@ export function resolveWheelPageTarget(
   pageSize = DEFAULT_PAGE_SIZE
 ): number {
   if (count <= 0) return 0;
-  const delta = key === "PageUp" ? -Math.min(pageSize, count) : Math.min(pageSize, count);
+  const delta =
+    key === "PageUp" ? -Math.min(pageSize, count) : Math.min(pageSize, count);
   if (loop && count > 1) {
     return stepLoopRawIndex(currentRaw, delta, count, sections, middleSection)
       .rawIndex;

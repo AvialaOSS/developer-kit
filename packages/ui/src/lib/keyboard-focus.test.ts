@@ -7,16 +7,41 @@ import {
 
 describe("keyboard-focus helpers", () => {
   it("detects text-editable inputs vs non-text controls", () => {
-    expect(isTextEditableElement({ tagName: "TEXTAREA" } as unknown as EventTarget)).toBe(true);
-    expect(isTextEditableElement({ tagName: "INPUT", type: "text" } as unknown as EventTarget)).toBe(true);
-    expect(isTextEditableElement({ tagName: "INPUT", type: "search" } as unknown as EventTarget)).toBe(true);
-    expect(isTextEditableElement({ tagName: "INPUT", type: "checkbox" } as unknown as EventTarget)).toBe(false);
-    expect(isTextEditableElement({ tagName: "INPUT", type: "range" } as unknown as EventTarget)).toBe(false);
-    expect(isTextEditableElement({ tagName: "BUTTON" } as unknown as EventTarget)).toBe(false);
+    expect(
+      isTextEditableElement({ tagName: "TEXTAREA" } as unknown as EventTarget)
+    ).toBe(true);
+    expect(
+      isTextEditableElement({
+        tagName: "INPUT",
+        type: "text",
+      } as unknown as EventTarget)
+    ).toBe(true);
+    expect(
+      isTextEditableElement({
+        tagName: "INPUT",
+        type: "search",
+      } as unknown as EventTarget)
+    ).toBe(true);
+    expect(
+      isTextEditableElement({
+        tagName: "INPUT",
+        type: "checkbox",
+      } as unknown as EventTarget)
+    ).toBe(false);
+    expect(
+      isTextEditableElement({
+        tagName: "INPUT",
+        type: "range",
+      } as unknown as EventTarget)
+    ).toBe(false);
+    expect(
+      isTextEditableElement({ tagName: "BUTTON" } as unknown as EventTarget)
+    ).toBe(false);
     expect(
       isTextEditableElement({
         tagName: "DIV",
-        getAttribute: (name: string) => (name === "contenteditable" ? "true" : null),
+        getAttribute: (name: string) =>
+          name === "contenteditable" ? "true" : null,
       } as unknown as EventTarget)
     ).toBe(true);
   });

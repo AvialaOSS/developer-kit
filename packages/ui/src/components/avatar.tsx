@@ -1,7 +1,4 @@
-import {
-  Avatar as UiAvatar,
-  AvatarImage,
-} from "@ui-sdk/react/avatar";
+import { Avatar as UiAvatar, AvatarImage } from "@ui-sdk/react/avatar";
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   cloneElement,

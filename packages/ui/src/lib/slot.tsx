@@ -20,12 +20,9 @@ type AnyRef = Ref<unknown> | undefined;
  * The ref a child element carries. React 19 exposes it as a prop; earlier
  * versions keep it on the element behind a getter that warns on access.
  */
-function getElementRef(
-  element: ReactElement<Record<string, unknown>>
-): AnyRef {
+function getElementRef(element: ReactElement<Record<string, unknown>>): AnyRef {
   let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
-  let mayWarn =
-    getter && "isReactWarning" in getter && getter.isReactWarning;
+  let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
   if (mayWarn) return (element as unknown as { ref?: AnyRef }).ref;
 
   getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;

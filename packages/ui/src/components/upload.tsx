@@ -329,8 +329,8 @@ export const UploadListItem = forwardRef<HTMLDivElement, UploadListItemProps>(
     );
     const hasDefaultActions = Boolean(
       (resolvedStatus === "error" && onRetry) ||
-        (resolvedStatus === "success" && onPreview) ||
-        onRemove
+      (resolvedStatus === "success" && onPreview) ||
+      onRemove
     );
     const trailing =
       actions !== undefined
@@ -370,9 +370,7 @@ export const UploadListItem = forwardRef<HTMLDivElement, UploadListItemProps>(
               ) : null}
             </div>
             {trailing != null ? (
-              <div className="aviala-upload-list-item__actions">
-                {trailing}
-              </div>
+              <div className="aviala-upload-list-item__actions">{trailing}</div>
             ) : null}
           </div>
           {resolvedStatus === "uploading" ? (

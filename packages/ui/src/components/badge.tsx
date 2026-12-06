@@ -12,13 +12,7 @@ import { Typography, type TypographyLevel } from "./typography";
 
 /** Figma Components → Information Display → Badge (166:137) */
 export type BadgeStyle =
-  | "theme"
-  | "info"
-  | "fail"
-  | "warning"
-  | "success"
-  | "normal"
-  | "light";
+  "theme" | "info" | "fail" | "warning" | "success" | "normal" | "light";
 export type BadgeLevel = "caption" | "text";
 export type BadgeSize = "default" | "large";
 export type BadgeLineHeightFix = "text" | "subtitle" | "off";
@@ -100,7 +94,10 @@ function renderBadgeIcon(node: ReactNode): ReactNode {
 }
 
 export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "style"> &
-  Omit<VariantProps<typeof badgeVariants>, "lineHeightFix" | "primary" | "size"> & {
+  Omit<
+    VariantProps<typeof badgeVariants>,
+    "lineHeightFix" | "primary" | "size"
+  > & {
     leftIcon?: ReactNode;
     rightIcon?: ReactNode;
     children: ReactNode;

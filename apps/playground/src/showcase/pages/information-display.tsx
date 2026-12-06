@@ -832,7 +832,10 @@ function TablePage() {
               <TableCell content="text" text="Workspace" />
               <TableCell
                 content="switch"
-                switchProps={{ defaultChecked: true, "aria-label": "Auto save" }}
+                switchProps={{
+                  defaultChecked: true,
+                  "aria-label": "Auto save",
+                }}
               />
               <TableCell
                 content="action"
@@ -924,12 +927,7 @@ function TagPage() {
                 >
                   Dismissible
                 </Tag>,
-                <Tag
-                  key="text"
-                  level="text"
-                  closable
-                  onClose={() => undefined}
-                >
+                <Tag key="text" level="text" closable onClose={() => undefined}>
                   Dismissible
                 </Tag>,
               ],
@@ -994,12 +992,7 @@ function TagPage() {
                 >
                   Alex Chen
                 </Tag>,
-                <Tag
-                  key="text"
-                  level="text"
-                  content="people"
-                  avatarText="AC"
-                >
+                <Tag key="text" level="text" content="people" avatarText="AC">
                   Alex Chen
                 </Tag>,
               ],
@@ -1091,7 +1084,9 @@ function TooltipPage() {
                   </TooltipTrigger>
                   <TooltipContent
                     side={side}
-                    leadingIcon={<GeneralSetting width={14} height={14} aria-hidden />}
+                    leadingIcon={
+                      <GeneralSetting width={14} height={14} aria-hidden />
+                    }
                   >
                     Settings on {side}
                   </TooltipContent>

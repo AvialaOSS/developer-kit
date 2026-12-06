@@ -618,11 +618,7 @@ export function DatePicker(props: DatePickerProps) {
 
   return (
     <DatePickerProvider value={contextValue}>
-      <Popover
-        open={open}
-        onOpenChange={handleOpenChange}
-        modal={false}
-      >
+      <Popover open={open} onOpenChange={handleOpenChange} modal={false}>
         <div className={cn("inline-flex", className)}>{children}</div>
       </Popover>
     </DatePickerProvider>
@@ -688,7 +684,10 @@ function formatRangeSlotValue(
     : formatIsoDate(date);
 }
 
-function splitRangePlaceholder(text: string, fallback: string): [string, string] {
+function splitRangePlaceholder(
+  text: string,
+  fallback: string
+): [string, string] {
   for (const sep of [" 至 ", " - ", " – "]) {
     const idx = text.indexOf(sep);
     if (idx !== -1) {
@@ -844,12 +843,7 @@ export const DatePickerTrigger = forwardRef<
         }
         return ok;
       },
-      [
-        commitTypedValue,
-        endFormatted,
-        rangeSeparator,
-        startFormatted,
-      ]
+      [commitTypedValue, endFormatted, rangeSeparator, startFormatted]
     );
 
     const openPicker = () => {
@@ -1504,9 +1498,7 @@ function getWeekRangeSpan(
 
 function DatePickerRowRangePill({ span }: { span: WeekRangeSpan | null }) {
   const prevSpanRef = useRef<WeekRangeSpan | null>(span);
-  const lastNonNullRef = useRef<WeekRangeSpan>(
-    span ?? { start: 0, span: 1 }
-  );
+  const lastNonNullRef = useRef<WeekRangeSpan>(span ?? { start: 0, span: 1 });
   if (span !== null) {
     lastNonNullRef.current = span;
   }
@@ -1661,7 +1653,9 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
 
   const outgoingWeeks = useMemo(
     () =>
-      monthSlide ? toCalendarWeeks(getCalendarDays(monthSlide.outgoingMonth)) : null,
+      monthSlide
+        ? toCalendarWeeks(getCalendarDays(monthSlide.outgoingMonth))
+        : null,
     [monthSlide]
   );
 
@@ -1843,7 +1837,9 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
                     isDateInRange(day, rangeValue.from, rangeValue.to);
                   const isToday = isSameDay(day, today);
                   const dayDisabled = isDateDisabled(day, minDate, maxDate);
-                  const focused = focusedDay ? isSameDay(day, focusedDay) : false;
+                  const focused = focusedDay
+                    ? isSameDay(day, focusedDay)
+                    : false;
                   const dayKey = formatIsoDate(day);
 
                   return (
@@ -1857,7 +1853,9 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
                       data-outside={outside ? "true" : undefined}
                       data-selected={selected ? "true" : undefined}
                       data-in-range={inRange && !selected ? "true" : undefined}
-                      data-range-pos={rangePos !== "none" ? rangePos : undefined}
+                      data-range-pos={
+                        rangePos !== "none" ? rangePos : undefined
+                      }
                       data-today={isToday ? "true" : undefined}
                       data-disabled={dayDisabled ? "true" : undefined}
                       aria-label={formatDisplayDate(day, code)}

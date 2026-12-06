@@ -79,7 +79,8 @@ html[data-aviala-focus-overlay] :focus-visible {
     transform var(--focus-transition-duration) var(--focus-transition-easing),
     width var(--focus-transition-duration) var(--focus-transition-easing),
     height var(--focus-transition-duration) var(--focus-transition-easing),
-    border-radius var(--focus-transition-duration) var(--focus-transition-easing),
+    border-radius var(--focus-transition-duration)
+      var(--focus-transition-easing),
     opacity 140ms ease;
 }
 

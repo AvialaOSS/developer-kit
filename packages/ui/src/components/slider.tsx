@@ -478,8 +478,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
       {
         className: "aviala-slider__range",
         render: (elementProps: Record<string, any>, state: SliderState) => {
-          const { style: _indicatorStyle, ...indicatorProps } =
-            elementProps;
+          const { style: _indicatorStyle, ...indicatorProps } = elementProps;
           return (
             <span
               {...indicatorProps}
@@ -576,9 +575,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(
               data-size={resolvedSize}
               data-type={resolvedType}
               data-inverted={inverted ? "true" : undefined}
-              data-value-transition={
-                valueTransitionReady ? "true" : undefined
-              }
+              data-value-transition={valueTransitionReady ? "true" : undefined}
               data-value-tooltip={showValueTooltip ? "true" : undefined}
             />
           );

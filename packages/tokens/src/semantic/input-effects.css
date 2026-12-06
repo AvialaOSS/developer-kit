@@ -2707,9 +2707,7 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
       var(--base-input-color-outline-background-hover)
     );
     --_input-border-top: var(--base-input-color-outline-border-top-hover);
-    --_input-border-bottom: var(
-      --base-input-color-outline-border-bottom-hover
-    );
+    --_input-border-bottom: var(--base-input-color-outline-border-bottom-hover);
   }
 }
 .aviala-input[data-input-kind="text"].aviala-input--outline:focus-within:not(

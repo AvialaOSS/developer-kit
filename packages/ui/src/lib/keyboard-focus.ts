@@ -86,7 +86,9 @@ export function resolveFocusRingTarget(
   }
 
   if (active.classList.contains("aviala-slider__thumb")) {
-    const face = active.querySelector<HTMLElement>(".aviala-slider__thumb-face");
+    const face = active.querySelector<HTMLElement>(
+      ".aviala-slider__thumb-face"
+    );
     return face ?? active;
   }
 
@@ -135,7 +137,11 @@ function isSameFocusRingGeometry(
   );
 }
 
-function concentricRadius(r: number, offset: number, maxRadius: number): number {
+function concentricRadius(
+  r: number,
+  offset: number,
+  maxRadius: number
+): number {
   const base = Number.isFinite(r) && r > 0 ? r + offset : 4;
   return Math.max(0, Math.min(base, maxRadius));
 }
@@ -190,7 +196,12 @@ function isTargetVisibleInView(target: HTMLElement, rect: DOMRect): boolean {
   if (!target.isConnected || rect.width < 1 || rect.height < 1) return false;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  if (rect.right <= 0 || rect.left >= vw || rect.bottom <= 0 || rect.top >= vh) {
+  if (
+    rect.right <= 0 ||
+    rect.left >= vw ||
+    rect.bottom <= 0 ||
+    rect.top >= vh
+  ) {
     return false;
   }
 
@@ -201,16 +212,10 @@ function isTargetVisibleInView(target: HTMLElement, rect: DOMRect): boolean {
     const clipsX = cs.overflowX === "auto" || cs.overflowX === "scroll";
     if (clipsY || clipsX) {
       const aRect = ancestor.getBoundingClientRect();
-      if (
-        clipsY &&
-        (rect.bottom <= aRect.top || rect.top >= aRect.bottom)
-      ) {
+      if (clipsY && (rect.bottom <= aRect.top || rect.top >= aRect.bottom)) {
         return false;
       }
-      if (
-        clipsX &&
-        (rect.right <= aRect.left || rect.left >= aRect.right)
-      ) {
+      if (clipsX && (rect.right <= aRect.left || rect.left >= aRect.right)) {
         return false;
       }
     }

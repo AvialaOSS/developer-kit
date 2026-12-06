@@ -566,12 +566,7 @@ export function ScrollPickerColumn<T = string>({
         );
         if (matchIdx === null) return;
         targetRaw = loop
-          ? nearestLoopIndex(
-              currentRaw,
-              matchIdx,
-              values.length,
-              LOOP_SECTIONS
-            )
+          ? nearestLoopIndex(currentRaw, matchIdx, values.length, LOOP_SECTIONS)
           : matchIdx;
         break;
       }

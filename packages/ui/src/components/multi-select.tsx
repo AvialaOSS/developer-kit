@@ -2,7 +2,10 @@ import {
   PopoverContent as UiPopoverContent,
   type PopoverContentState,
 } from "@ui-sdk/react/popover";
-import { DirectionArrowDownLight, SymbolRightCircle } from "@aviala-design/icons";
+import {
+  DirectionArrowDownLight,
+  SymbolRightCircle,
+} from "@aviala-design/icons";
 import {
   forwardRef,
   useCallback,
@@ -328,105 +331,98 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
             />
           )}
         >
-            <div
-              ref={panel}
-              id={id}
-              role="listbox"
-              aria-multiselectable="true"
-              tabIndex={-1}
-              aria-label={props["aria-label"] ?? placeholder}
-              className="aviala-select-group aviala-multi-select__options"
-              onKeyDown={(event) => {
-                const rows = focusable();
-                const index = rows.indexOf(event.target as HTMLElement);
-                const move = resolveRovingMove(event.key, "vertical");
-                if (move && !event.altKey && !event.ctrlKey && !event.metaKey) {
-                  event.preventDefault();
-                  rows[resolveRovingIndex(index, rows.length, move)]?.focus();
-                }
-                if (
-                  event.key.length === 1 &&
-                  event.key !== " " &&
-                  !event.ctrlKey &&
-                  !event.metaKey &&
-                  !event.altKey
-                ) {
-                  const now = Date.now();
-                  const text =
-                    (now - search.current.time < 700
-                      ? search.current.text
-                      : "") + event.key.toLocaleLowerCase();
-                  search.current = { text, time: now };
-                  const query = [...text].every(
-                    (character) => character === text[0]
-                  )
-                    ? text[0]
-                    : text;
-                  const ordered = [
-                    ...rows.slice(index + 1),
-                    ...rows.slice(0, index + 1),
-                  ];
-                  const match = ordered.find((row) =>
-                    row.textContent
-                      ?.trim()
-                      .toLocaleLowerCase()
-                      .startsWith(query)
-                  );
-                  if (match) {
-                    event.preventDefault();
-                    match.focus();
-                  }
-                }
-              }}
-            >
-              {items.map((option) => {
-                const checked = selected.includes(option.value);
-                const toggle = () => {
-                  if (!option.disabled)
-                    change(
-                      checked
-                        ? selected.filter((item) => item !== option.value)
-                        : [...selected, option.value]
-                    );
-                };
-                return (
-                  <div
-                    key={option.value}
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={checked}
-                    aria-disabled={option.disabled || undefined}
-                    data-disabled={option.disabled ? "" : undefined}
-                    data-state={checked ? "checked" : "unchecked"}
-                    className="aviala-select-item aviala-multi-select__option"
-                    onClick={(event) => {
-                      if (!option.disabled) {
-                        event.currentTarget.focus();
-                        toggle();
-                      }
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === " " || event.key === "Enter") {
-                        event.preventDefault();
-                        toggle();
-                      }
-                    }}
-                  >
-                    <Typography
-                      level="text"
-                      className="aviala-select-item__text"
-                    >
-                      {option.label}
-                    </Typography>
-                    {checked && (
-                      <span className="aviala-select-item__indicator">
-                        <SymbolRightCircle thickness="Medium" aria-hidden />
-                      </span>
-                    )}
-                  </div>
+          <div
+            ref={panel}
+            id={id}
+            role="listbox"
+            aria-multiselectable="true"
+            tabIndex={-1}
+            aria-label={props["aria-label"] ?? placeholder}
+            className="aviala-select-group aviala-multi-select__options"
+            onKeyDown={(event) => {
+              const rows = focusable();
+              const index = rows.indexOf(event.target as HTMLElement);
+              const move = resolveRovingMove(event.key, "vertical");
+              if (move && !event.altKey && !event.ctrlKey && !event.metaKey) {
+                event.preventDefault();
+                rows[resolveRovingIndex(index, rows.length, move)]?.focus();
+              }
+              if (
+                event.key.length === 1 &&
+                event.key !== " " &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey
+              ) {
+                const now = Date.now();
+                const text =
+                  (now - search.current.time < 700 ? search.current.text : "") +
+                  event.key.toLocaleLowerCase();
+                search.current = { text, time: now };
+                const query = [...text].every(
+                  (character) => character === text[0]
+                )
+                  ? text[0]
+                  : text;
+                const ordered = [
+                  ...rows.slice(index + 1),
+                  ...rows.slice(0, index + 1),
+                ];
+                const match = ordered.find((row) =>
+                  row.textContent?.trim().toLocaleLowerCase().startsWith(query)
                 );
-              })}
-            </div>
+                if (match) {
+                  event.preventDefault();
+                  match.focus();
+                }
+              }
+            }}
+          >
+            {items.map((option) => {
+              const checked = selected.includes(option.value);
+              const toggle = () => {
+                if (!option.disabled)
+                  change(
+                    checked
+                      ? selected.filter((item) => item !== option.value)
+                      : [...selected, option.value]
+                  );
+              };
+              return (
+                <div
+                  key={option.value}
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={checked}
+                  aria-disabled={option.disabled || undefined}
+                  data-disabled={option.disabled ? "" : undefined}
+                  data-state={checked ? "checked" : "unchecked"}
+                  className="aviala-select-item aviala-multi-select__option"
+                  onClick={(event) => {
+                    if (!option.disabled) {
+                      event.currentTarget.focus();
+                      toggle();
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === " " || event.key === "Enter") {
+                      event.preventDefault();
+                      toggle();
+                    }
+                  }}
+                >
+                  <Typography level="text" className="aviala-select-item__text">
+                    {option.label}
+                  </Typography>
+                  {checked && (
+                    <span className="aviala-select-item__indicator">
+                      <SymbolRightCircle thickness="Medium" aria-hidden />
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </UiPopoverContent>
       </Popover>
     );

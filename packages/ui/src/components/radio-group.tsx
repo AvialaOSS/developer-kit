@@ -82,31 +82,32 @@ export type RadioGroupItemProps = Omit<
   disabled?: boolean;
 };
 
-export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>(
-  ({ className, value, disabled, ...props }, ref) => {
-    const groupDisabled = useContext(RadioGroupDisabledContext);
+export const RadioGroupItem = forwardRef<
+  HTMLButtonElement,
+  RadioGroupItemProps
+>(({ className, value, disabled, ...props }, ref) => {
+  const groupDisabled = useContext(RadioGroupDisabledContext);
 
-    return (
-      <UiRadio
-        {...props}
-        ref={ref}
-        value={value}
-        disabled={disabled || groupDisabled}
-        className={cn("aviala-radio aviala-focus-ring", className)}
-        render={(elementProps: Record<string, any>, state: RadioState) => (
-          <button
-            {...elementProps}
-            data-state={state.checked ? "checked" : "unchecked"}
-            data-disabled={state.disabled ? "true" : undefined}
-          >
-            <span aria-hidden className="aviala-radio__surface" />
-            <span aria-hidden className="aviala-radio__indicator" />
-          </button>
-        )}
-      />
-    );
-  }
-);
+  return (
+    <UiRadio
+      {...props}
+      ref={ref}
+      value={value}
+      disabled={disabled || groupDisabled}
+      className={cn("aviala-radio aviala-focus-ring", className)}
+      render={(elementProps: Record<string, any>, state: RadioState) => (
+        <button
+          {...elementProps}
+          data-state={state.checked ? "checked" : "unchecked"}
+          data-disabled={state.disabled ? "true" : undefined}
+        >
+          <span aria-hidden className="aviala-radio__surface" />
+          <span aria-hidden className="aviala-radio__indicator" />
+        </button>
+      )}
+    />
+  );
+});
 RadioGroupItem.displayName = "RadioGroupItem";
 
 function renderIcon(node: ReactNode): ReactNode {
