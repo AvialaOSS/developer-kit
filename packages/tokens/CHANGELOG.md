@@ -1,5 +1,22 @@
 # @aviala-design/tokens
 
+## 3.0.0-next.0
+
+### Major Changes
+
+- af3a408: Spiral v4 experimental prerelease (`@next`):
+  - Migrates `@aviala-design/spiral` primitives from Radix UI to Vercel UI SDK (`@ui-sdk/core` / `@ui-sdk/react`) and raises React peer dependency to `>=19`.
+  - Adds spatial keyboard focus ring (`initKeyboardFocus`), `defineTheme` / `ThemeProvider` theme registry support, `UploadList` / `UploadListItem`, `SegmentatorGroup` `appearance="normal"` & spring physics, and `Select` `valueText`.
+  - Splits `basicEffect` / `specialEffect`, renames `--special-effort-*` to `--special-effect-*`, aligns ALD v4 tokens and 3-layer overlay shadows, and adds 12-step preset color palettes in `@aviala-design/tokens`.
+
+### Minor Changes
+
+- 7d054db: Add twelve independent, complete twelve-step hue palettes to the existing ADC collection, with Light/Dark aliases in colorSystem. Preserve existing public token IDs and CSS names while migrating the initial colorSystem literals to ADC foundations. Expose preset seeds and generation helpers and include the new colors in static and dynamic theme output for multicolor graphics.
+
+### Patch Changes
+
+- b71ec0e: Run A design-fidelity pass: add Typography footnote level and medium title weight; Badge light style, large size, Fix-height line-height alignment and per-style secondary icon colors; RadioGroup unselected 2px gradient ring; unified 3-layer overlay shadows (ambient/near/border) with borderless surfaces for Select, Cascader, ColorPicker, DatePicker, TimePicker, ScrollPicker, Popover, Tooltip, Modal and Drawer, plus ambient+near Feedback shadow; 3-layer Slider thumb shadow; Input/NumberInput appearance prop (default/outline/no-background) with gradient outline borders and NumberInput numberStyle alias; DatePicker range bottom indicator; List item title radius cleanup; new UploadList/UploadListItem components driven by --upload-list-* tokens.
+
 ## 2.7.0
 
 ### Minor Changes

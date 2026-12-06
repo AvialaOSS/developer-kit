@@ -1,5 +1,27 @@
 # @aviala-design/spiral
 
+## 4.0.0-next.0
+
+### Major Changes
+
+- af3a408: Spiral v4 experimental prerelease (`@next`):
+  - Migrates `@aviala-design/spiral` primitives from Radix UI to Vercel UI SDK (`@ui-sdk/core` / `@ui-sdk/react`) and raises React peer dependency to `>=19`.
+  - Adds spatial keyboard focus ring (`initKeyboardFocus`), `defineTheme` / `ThemeProvider` theme registry support, `UploadList` / `UploadListItem`, `SegmentatorGroup` `appearance="normal"` & spring physics, and `Select` `valueText`.
+  - Splits `basicEffect` / `specialEffect`, renames `--special-effort-*` to `--special-effect-*`, aligns ALD v4 tokens and 3-layer overlay shadows, and adds 12-step preset color palettes in `@aviala-design/tokens`.
+
+### Minor Changes
+
+- b71ec0e: Run A design-fidelity pass: add Typography footnote level and medium title weight; Badge light style, large size, Fix-height line-height alignment and per-style secondary icon colors; RadioGroup unselected 2px gradient ring; unified 3-layer overlay shadows (ambient/near/border) with borderless surfaces for Select, Cascader, ColorPicker, DatePicker, TimePicker, ScrollPicker, Popover, Tooltip, Modal and Drawer, plus ambient+near Feedback shadow; 3-layer Slider thumb shadow; Input/NumberInput appearance prop (default/outline/no-background) with gradient outline borders and NumberInput numberStyle alias; DatePicker range bottom indicator; List item title radius cleanup; new UploadList/UploadListItem components driven by --upload-list-* tokens.
+
+### Patch Changes
+
+- 0fbb290: Fix pickers stealing focus back to their trigger after an outside press. Popover content now uses `finalFocus="none"` and the shared `usePopupFocusReturn` helper restores trigger focus only for keyboard and imperative closes, so the editable DatePicker no longer reopens (and keeps its focus ring painted) when clicking elsewhere.
+- 17c3fd3: Fix tooltip and kept-mounted popover content flashing on open. The open `data-state` is now mirrored onto the content before `@ui-sdk/core` reveals the popup, so the first painted frame runs the enter animation instead of replaying the exit animation.
+- Updated dependencies [7d054db]
+- Updated dependencies [b71ec0e]
+- Updated dependencies [af3a408]
+  - @aviala-design/tokens@3.0.0-next.0
+
 ## 3.1.1
 
 ### Patch Changes
