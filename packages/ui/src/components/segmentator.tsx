@@ -151,7 +151,7 @@ function buildThumbStyle(): CSSProperties {
     top: 0,
     left: 0,
     pointerEvents: "none",
-    zIndex: 0,
+    zIndex: 1,
     transformOrigin: "center center",
   };
 }
@@ -395,7 +395,8 @@ function useSegmentatorThumb(
     }
     const el = thumbElRef.current;
     if (el) el.removeAttribute("data-spring");
-  }, []);
+    groupRef.current?.removeAttribute("data-unclipped");
+  }, [groupRef]);
 
   const ensureSpringRunning = useCallback(() => {
     const s = springRef.current;
@@ -526,6 +527,7 @@ function useSegmentatorThumb(
           );
           targetEl.removeAttribute("data-spring");
         }
+        groupRef.current?.removeAttribute("data-unclipped");
         return;
       }
 
@@ -871,6 +873,9 @@ function SegmentatorGroupRoot({
     const group = groupRef.current;
     if (group) {
       applyDragPreview(group, null);
+      if (!springRef.current.rafId) {
+        group.removeAttribute("data-unclipped");
+      }
     }
     const thumbEl = group?.querySelector<HTMLSpanElement>(
       ".aviala-segmentator-thumb"
@@ -1064,6 +1069,9 @@ function SegmentatorGroupRoot({
 
         if (!drag.moved) {
           drag.moved = true;
+          if (groupRef.current && !isSegmentatorOverflowing(groupRef.current)) {
+            groupRef.current.setAttribute("data-unclipped", "true");
+          }
           setDragState({ pressing: true, active: true });
         }
         event.preventDefault();

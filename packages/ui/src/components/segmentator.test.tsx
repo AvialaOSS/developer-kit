@@ -113,16 +113,25 @@ describe("Segmentator normal appearance CSS", () => {
     }
   });
 
-  it("lets non-overflowing groups render unclipped thumbs and shadows", () => {
+  it("clips nested shadows at rest and unclips tiled or actively dragging non-overflowing groups", () => {
     expect(css).toMatch(
-      /\.aviala-segmentator-group\s*\{[\s\S]*?overflow:\s*visible;/
+      /\.aviala-segmentator-group\s*\{[\s\S]*?overflow:\s*hidden;/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-group\[data-mode="tiled"\]:not\(\[data-overflowing="true"\]\),\s*\.aviala-segmentator-group\[data-mode="nested"\]\[data-unclipped="true"\]:not\(\s*\[data-overflowing="true"\]\s*\)\s*\{\s*overflow:\s*visible;/
     );
     expect(css).toMatch(
       /\.aviala-segmentator-group\[data-overflowing="true"\]\s*\{[\s\S]*?overflow-x:\s*auto;/
     );
   });
 
-  it("hides unselected hover/active fills during press/drag so the thumb is never covered", () => {
+  it("layers thumb above item background while keeping item content on top and preserving fade-out", () => {
+    expect(css).toMatch(
+      /\.aviala-segmentator-thumb\s*\{[\s\S]*?z-index:\s*1;/
+    );
+    expect(css).toMatch(
+      /\.aviala-segmentator-item__content\s*\{[\s\S]*?z-index:\s*2;/
+    );
     expect(css).toMatch(
       /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\[data-dragging="true"\]\)\s*\.aviala-segmentator-item\[data-selected="false"\]:hover:not\(:disabled\)/
     );
@@ -130,7 +139,7 @@ describe("Segmentator normal appearance CSS", () => {
       /\.aviala-segmentator-group:not\(\[data-pressing="true"\]\):not\(\[data-dragging="true"\]\)\s*\.aviala-segmentator-item\[data-selected="false"\]:active:not\(:disabled\)/
     );
     expect(css).toMatch(
-      /\.aviala-segmentator-item\[data-drag-preview="true"\]\s*\{[\s\S]*?background-color:\s*transparent;/
+      /\.aviala-segmentator-item\[data-drag-preview="true"\]\s*\{\s*background-color:\s*transparent;\s*color:/
     );
   });
 });
