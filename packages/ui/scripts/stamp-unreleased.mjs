@@ -12,6 +12,13 @@ if (!version || version === "0.0.0") {
   process.exit(1);
 }
 
+if (version.includes("-")) {
+  console.log(
+    `Skipping changelog:stamp for prerelease ${version}; keeping [Unreleased] intact.`
+  );
+  process.exit(0);
+}
+
 const updated = stampUnreleased(version);
 console.log(
   updated > 0

@@ -13,8 +13,10 @@ audience: consumer
 
 ## Install
 
+Spiral v4 ships under the `next` dist-tag (experimental prerelease). Requires **React >=19** (`react` / `react-dom` peers).
+
 ```bash
-pnpm add @aviala-design/spiral
+pnpm add @aviala-design/spiral@next
 ```
 
 Tokens and icons are transitive dependencies. Default CSS path does **not** require installing `tailwindcss`.
@@ -36,6 +38,7 @@ export function App() {
 
 | Step                             | Required |
 | -------------------------------- | -------- |
+| React / react-dom `>=19`         | Yes      |
 | `styles.css` once at app entry   | Yes      |
 | `ThemeProvider` around Spiral UI | Yes      |
 | Consumer Tailwind / `@source`    | **No**   |
@@ -56,6 +59,7 @@ export function App() {
 
 ## Docs
 
-- Human Chinese start guides: spiral-docs under avialaWebsite (`/docs/start/*`)
-- Site agent index: spiral-docs `llms.txt`
+- Spiral v4 docs site: <https://avialaoss.github.io/developer-kit/>
+- Coding-agent guide: <https://avialaoss.github.io/developer-kit/llms.txt>
+- Machine endpoints: <https://avialaoss.github.io/developer-kit/component-catalog.json> · <https://avialaoss.github.io/developer-kit/props.json>
 - Library contribution: [developer-kit `AGENTS.md`](https://github.com/AvialaOSS/developer-kit/blob/main/AGENTS.md)

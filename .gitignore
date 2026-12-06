@@ -8,6 +8,7 @@ dist
 .DS_Store
 coverage
 storybook-static
+docs-next-dist
 packages/icons/raw/
 *.log
 

@@ -2,14 +2,14 @@ name: Release
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
 
 permissions:
   contents: write
   pull-requests: write # changesets/action opens the version PR
   id-token: write # npm Trusted Publishing (OIDC)
 
-concurrency: release
+concurrency: release-${{ github.ref }}
 
 jobs:
   release:
@@ -56,7 +56,7 @@ jobs:
       # Spiral2 secrets/vars: AVIALA_WEBSITE_APP_CLIENT_ID + AVIALA_WEBSITE_APP_PRIVATE_KEY
       - name: Create token for avialaWebsite
         id: website-app
-        if: steps.changesets.outputs.published == 'true' && vars.AVIALA_WEBSITE_APP_CLIENT_ID != ''
+        if: github.ref == 'refs/heads/main' && steps.changesets.outputs.published == 'true' && vars.AVIALA_WEBSITE_APP_CLIENT_ID != ''
         continue-on-error: true
         uses: actions/create-github-app-token@v3
         with:
@@ -67,13 +67,14 @@ jobs:
 
       - name: Warn if docs dispatch credentials missing or token failed
         if: >
+          github.ref == 'refs/heads/main' &&
           steps.changesets.outputs.published == 'true' &&
           (vars.AVIALA_WEBSITE_APP_CLIENT_ID == '' || steps.website-app.outcome != 'success')
         run: |
           echo "::warning::Docs scaffold dispatch skipped (set AVIALA_WEBSITE_APP_CLIENT_ID + AVIALA_WEBSITE_APP_PRIVATE_KEY). See https://github.com/AvialaOSS/avialaWebsite/blob/main/docs/SPIRAL_DOCS_DISPATCH.md"
 
       - name: Dispatch docs scaffold on avialaWebsite
-        if: steps.changesets.outputs.published == 'true' && steps.website-app.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && steps.changesets.outputs.published == 'true' && steps.website-app.outcome == 'success'
         env:
           GH_TOKEN: ${{ steps.website-app.outputs.token }}
           PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}

@@ -3,6 +3,7 @@ dist
 .turbo
 storybook-static
 coverage
+docs-next-dist
 pnpm-lock.yaml
 
 # SVGR output and its generated barrels — rewritten by `pnpm icons:build`.

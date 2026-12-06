@@ -2,12 +2,14 @@
 
 **Audience: app / consumer agents only.** Use this file when installing and rendering `@aviala-design/spiral` in a product repo. Do **not** treat monorepo `AGENTS.md`, playground, changesets, or `icons:export` as part of app setup.
 
-Human docs (Chinese): [spiral-docs · 安装](https://github.com/AvialaOSS/avialaWebsite/blob/main/apps/spiral-docs/src/content/start/installation.mdx) — keep that page aligned with this file.
+Human docs (Chinese): [Spiral v4 next docs](https://avialaoss.github.io/developer-kit/) · agent guide [llms.txt](https://avialaoss.github.io/developer-kit/llms.txt). Legacy v3 pages: [spiral-docs · 安装](https://github.com/AvialaOSS/avialaWebsite/blob/main/apps/spiral-docs/src/content/start/installation.mdx).
 
 ## Install
 
+Spiral v4 is published under the `next` dist-tag (experimental prerelease) and requires **React >=19** (`react` / `react-dom` peers).
+
 ```bash
-pnpm add @aviala-design/spiral
+pnpm add @aviala-design/spiral@next
 # npm install / yarn add also fine
 ```
 
@@ -40,7 +42,7 @@ export function App() {
 }
 ```
 
-`defaultPresetId="ald"` uses the built-in ALD static theme (variables are already in `styles.css`). Wrap the tree that uses Spiral components in `ThemeProvider`.
+`defaultPresetId="ald"` uses the built-in ALD static theme (variables are already in `styles.css`). Wrap the tree that uses Spiral components in `ThemeProvider`. `ThemeProvider` also auto-initializes `initKeyboardFocus` — do not call it manually. Custom themes: `defineTheme({ package, base })` + the `themes` registry prop.
 
 ## Entries
 
@@ -49,7 +51,7 @@ export function App() {
 | `@aviala-design/spiral`      | Components, `ThemeProvider`, hooks (except form bindings) | `react`, `react-dom`              |
 | `@aviala-design/spiral/form` | `Form`, `FormField`, …                                    | also `react-hook-form` (`>=7.50`) |
 
-Machine index: `@aviala-design/spiral/component-catalog.json` (name, import path, provider hints). Props detail: `@aviala-design/spiral/props.json`.
+Machine index: `@aviala-design/spiral/component-catalog.json` (name, import path, provider hints). Props detail: `@aviala-design/spiral/props.json`. Hosted copies: <https://avialaoss.github.io/developer-kit/component-catalog.json> and <https://avialaoss.github.io/developer-kit/props.json>.
 
 ## Common mistakes
 
@@ -57,9 +59,10 @@ Machine index: `@aviala-design/spiral/component-catalog.json` (name, import path
 - Adding Tailwind only for Spiral → unnecessary; styles ship prebundled.
 - Running `icons:export`, `changeset`, or playground commands in the **app** repo → those belong to [developer-kit](https://github.com/AvialaOSS/developer-kit) maintainers (`AGENTS.md`).
 - Importing `Form` / `FormField` from the main entry → use `@aviala-design/spiral/form` and install `react-hook-form`.
+- Using React 18 with Spiral v4 → `react` / `react-dom` must be `>=19`.
 
 ## Next
 
-- Theme / density: spiral-docs [主题](https://github.com/AvialaOSS/avialaWebsite/blob/main/apps/spiral-docs/src/content/start/theme.mdx)
-- Locale: spiral-docs [国际化](https://github.com/AvialaOSS/avialaWebsite/blob/main/apps/spiral-docs/src/content/start/locale.mdx)
+- Docs site: [Spiral v4 next docs](https://avialaoss.github.io/developer-kit/)
+- Coding agents: [llms.txt](https://avialaoss.github.io/developer-kit/llms.txt)
 - Agent skill: `skills/spiral-consume` (`audience: consumer`)

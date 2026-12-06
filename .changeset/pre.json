@@ -1,0 +1,12 @@
+{
+  "mode": "pre",
+  "tag": "next",
+  "initialVersions": {
+    "@spiral/docs": "0.0.1",
+    "@spiral/playground": "0.0.1",
+    "@aviala-design/icons": "2.6.0",
+    "@aviala-design/tokens": "2.7.0",
+    "@aviala-design/spiral": "3.1.1"
+  },
+  "changesets": []
+}
