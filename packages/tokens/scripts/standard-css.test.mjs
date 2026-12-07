@@ -253,3 +253,34 @@ test("ScrollPicker clip item inherits typography size and focus-effects uses spa
   assert.match(focusCss, /outline:\s*var\(--focus-ring-width\)\s+solid/);
   assert.doesNotMatch(focusCss, /@keyframes\s+aviala-focus-ring-settle/);
 });
+
+test("Select trigger outline/no-background, menu slots, and dangerous item use token variables", () => {
+  const inputCss = readFileSync(
+    new URL("../src/semantic/input-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-select-trigger--outline\s*\{[^}]*?--select-input-color-outline-background-default/
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-select-trigger--no-background\s*\{[^}]*?--select-input-color-no-background-background-default/
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-select-header,\s*\.aviala-select-footer\s*\{[^}]*?--select-menu-size-slot-gap[^}]*?--select-menu-size-slot-padding-y/
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-select-header\s*\{[^}]*?--select-menu-color-slot-divider-default/
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-select-footer\s*\{[^}]*?--select-menu-color-slot-divider-default/
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-select-item\[data-variant="dangerous"\]\s*\{[^}]*?--select-menu-item-color-dangerous-text-default[^}]*?--select-menu-item-color-dangerous-background-default/
+  );
+});

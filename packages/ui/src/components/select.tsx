@@ -30,6 +30,7 @@ import {
   cloneElement,
   createContext,
   forwardRef,
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -74,12 +75,17 @@ import { useResolvedControlError } from "./form-field-context";
 /** Figma Components → Information Collect → Select */
 export type SelectSize = "regular" | "big";
 
+export type SelectAppearance = "default" | "outline" | "no-background";
+
 /** Figma Select Menu Item `Function` variant */
 export type SelectItemFunction =
   "action" | "simple" | "checkbox" | "form-checkbox" | "radio" | "form-radio";
 
 /** Figma Select Menu Item `Type` variant */
 export type SelectItemLayout = "default" | "title" | "people" | "checked";
+
+/** Figma Select Menu Item `Style` variant */
+export type SelectItemVariant = "default" | "dangerous";
 
 const SELECT_MENU_ITEM_SELECTOR = ".aviala-select-item";
 /** Sub-menu panels also carry `aviala-select-content`, so this matches the closest panel. */
@@ -869,6 +875,7 @@ export type SelectTriggerProps = Omit<
   "value"
 > & {
   size?: SelectSize;
+  appearance?: SelectAppearance;
   allRound?: boolean;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
@@ -890,6 +897,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
     {
       className,
       size = "regular",
+      appearance = "default",
       allRound = false,
       leftIcon,
       rightIcon,
@@ -914,7 +922,13 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
         ) => (
           <button
             {...elementProps}
-            className={cn("aviala-select-trigger aviala-focus-ring", className)}
+            className={cn(
+              "aviala-select-trigger aviala-focus-ring",
+              appearance === "outline" && "aviala-select-trigger--outline",
+              appearance === "no-background" &&
+                "aviala-select-trigger--no-background",
+              className
+            )}
             data-size={size}
             data-all-round={allRound ? "true" : "false"}
             data-state={state.open ? "open" : "closed"}
@@ -977,6 +991,79 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
   }
 );
 SelectTrigger.displayName = "SelectTrigger";
+
+export type SelectHeaderProps = ComponentPropsWithoutRef<"div">;
+
+/** Pinned top slot inside SelectContent (Figma Select Menu `Top Slot`). */
+export const SelectHeader = forwardRef<HTMLDivElement, SelectHeaderProps>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn("aviala-select-header", className)}
+      {...spiralDebugId("select.content.header")}
+      {...props}
+    />
+  )
+);
+SelectHeader.displayName = "SelectHeader";
+
+export type SelectFooterProps = ComponentPropsWithoutRef<"div">;
+
+/** Pinned bottom slot inside SelectContent (Figma Select Menu `Bottom Slot`). */
+export const SelectFooter = forwardRef<HTMLDivElement, SelectFooterProps>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn("aviala-select-footer", className)}
+      {...spiralDebugId("select.content.footer")}
+      {...props}
+    />
+  )
+);
+SelectFooter.displayName = "SelectFooter";
+
+function partitionSelectContentChildren(children: ReactNode): {
+  headers: ReactNode[];
+  body: ReactNode[];
+  footers: ReactNode[];
+} {
+  const headers: ReactNode[] = [];
+  const body: ReactNode[] = [];
+  const footers: ReactNode[] = [];
+
+  const visit = (nodes: ReactNode) => {
+    Children.forEach(nodes, (child, index) => {
+      if (child == null || typeof child === "boolean") return;
+      if (isValidElement(child)) {
+        if (child.type === Fragment) {
+          visit((child.props as { children?: ReactNode }).children);
+          return;
+        }
+        const name = getComponentDisplayName(child.type);
+        if (child.type === SelectHeader || name === "SelectHeader") {
+          headers.push(child);
+          return;
+        }
+        if (child.type === SelectFooter || name === "SelectFooter") {
+          footers.push(child);
+          return;
+        }
+        if (child.type === SelectSearch || name === "SelectSearch") {
+          headers.push(
+            <SelectHeader key={child.key ?? `auto-search-${index}`}>
+              {child}
+            </SelectHeader>
+          );
+          return;
+        }
+      }
+      body.push(child);
+    });
+  };
+
+  visit(children);
+  return { headers, body, footers };
+}
 
 export type SelectContentProps = ComponentPropsWithoutRef<"div"> & {
   /** Render without Portal — use inside nested overlays (e.g. ColorPicker popover). */
@@ -1063,6 +1150,8 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
       ...style,
     } as CSSProperties;
 
+    const { headers, body, footers } = partitionSelectContentChildren(children);
+
     return (
       <SelectSubMenuContext.Provider value={subMenuLayer}>
         <UiSelectContent
@@ -1093,12 +1182,14 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
           )}
           {...props}
         >
+          {headers}
           <div
             className="aviala-select-viewport"
             {...spiralDebugId("select.content.viewport")}
           >
-            {wrapUngroupedSelectItems(children)}
+            {wrapUngroupedSelectItems(body)}
           </div>
+          {footers}
         </UiSelectContent>
       </SelectSubMenuContext.Provider>
     );
@@ -1208,6 +1299,8 @@ export type SelectItemProps = Omit<ComponentPropsWithoutRef<"div">, "value"> & {
   itemFunction?: SelectItemFunction;
   /** Figma Type variant */
   layout?: SelectItemLayout;
+  /** Figma Style variant (`dangerous` applies destructive styling on action rows). */
+  variant?: SelectItemVariant;
   leftIcon?: ReactNode;
   showLeftIcon?: boolean;
   rightIcon?: ReactNode;
@@ -1238,6 +1331,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
       textValue,
       itemFunction = "radio",
       layout = "default",
+      variant = "default",
       leftIcon,
       showLeftIcon = false,
       rightIcon,
@@ -1322,6 +1416,7 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
             data-state={state.selected ? "checked" : "unchecked"}
             data-layout={layout !== "default" ? layout : undefined}
             data-function={itemFunction}
+            data-variant={variant !== "default" ? variant : undefined}
             {...spiralDebugId("select.content.item")}
           >
             {elementProps.children}

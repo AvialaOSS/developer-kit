@@ -28,20 +28,25 @@ import {
   ScrollPickerColumn,
   Select,
   SelectContent,
+  SelectFooter,
+  SelectHeader,
   SelectItem,
   SelectItemGroup,
   SelectItemPeople,
+  SelectSearch,
   SelectSubItem,
   SelectSubMenu,
   SelectTrigger,
   Slider,
   Textarea,
   TimePickerField,
+  Typography,
   Upload,
   UploadList,
   UploadListItem,
   useTheme,
   type DateRange,
+  type SelectAppearance,
   type UploadListItemStatus,
   type UploadListVariant,
 } from "@aviala-design/spiral";
@@ -81,12 +86,14 @@ const APPEARANCES = ["default", "outline", "no-background"] as const;
 
 function TeamSelectSample({
   size = "regular",
+  appearance = "default",
   allRound,
   error,
   disabled,
   valueText = "Design",
 }: {
   size?: FormSize;
+  appearance?: SelectAppearance;
   allRound?: boolean;
   error?: boolean;
   disabled?: boolean;
@@ -96,6 +103,7 @@ function TeamSelectSample({
     <Select defaultValue="design" disabled={disabled}>
       <SelectTrigger
         size={size}
+        appearance={appearance}
         allRound={allRound}
         error={error}
         placeholder="Select team"
@@ -108,6 +116,64 @@ function TeamSelectSample({
           <SelectItem value="engineering">Engineering</SelectItem>
           <SelectItem value="research">Research</SelectItem>
         </SelectItemGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+
+const WORKSPACE_ACTIONS = [
+  { value: "rename", label: "Rename workspace" },
+  { value: "duplicate", label: "Duplicate workspace" },
+  { value: "members", label: "Manage members" },
+  { value: "tokens", label: "Sync design tokens" },
+  { value: "export", label: "Export JSON" },
+  { value: "archive", label: "Archive workspace" },
+] as const;
+
+function SlotsAndDangerousSelectSample() {
+  const [query, setQuery] = useState("");
+  const normalized = query.trim().toLowerCase();
+  const filtered = WORKSPACE_ACTIONS.filter((item) =>
+    item.label.toLowerCase().includes(normalized)
+  );
+  const showDelete = "delete workspace".includes(normalized);
+
+  return (
+    <Select defaultValue="rename">
+      <SelectTrigger
+        placeholder="Workspace actions"
+        valueText="Rename workspace"
+        className="studio-matrix__full"
+      />
+      <SelectContent>
+        <SelectHeader>
+          <SelectSearch
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Filter actions..."
+          />
+        </SelectHeader>
+        <SelectItemGroup label="Workspace">
+          {filtered.map((item) => (
+            <SelectItem key={item.value} value={item.value} itemFunction="action">
+              {item.label}
+            </SelectItem>
+          ))}
+          {showDelete ? (
+            <SelectItem
+              value="delete"
+              itemFunction="action"
+              variant="dangerous"
+            >
+              Delete workspace
+            </SelectItem>
+          ) : null}
+        </SelectItemGroup>
+        <SelectFooter>
+          <Typography level="caption">
+            Pinned footer · {filtered.length + (showDelete ? 1 : 0)} actions
+          </Typography>
+        </SelectFooter>
       </SelectContent>
     </Select>
   );
@@ -1628,6 +1694,26 @@ function SelectPage() {
               )),
             },
             {
+              label: "outline",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamSelectSample
+                  key={size}
+                  size={size}
+                  appearance="outline"
+                />
+              )),
+            },
+            {
+              label: "no-background",
+              cells: (["regular", "big"] as const).map((size) => (
+                <TeamSelectSample
+                  key={size}
+                  size={size}
+                  appearance="no-background"
+                />
+              )),
+            },
+            {
               label: "allRound",
               cells: (["regular", "big"] as const).map((size) => (
                 <TeamSelectSample key={size} size={size} allRound />
@@ -1669,14 +1755,19 @@ function SelectPage() {
 
       <ShowcaseCard
         title="Rich content"
-        description="Grouped sections with a flyout submenu, people rows and title rows."
+        description="Grouped sections with a flyout submenu, people rows, title rows, pinned slots and dangerous actions."
         span="full"
         align="start"
       >
         <VariantMatrix
           caption="Select — menu composition."
-          columns={["groups + submenu", "people", "title layout"]}
-          minWidth={640}
+          columns={[
+            "groups + submenu",
+            "people",
+            "title layout",
+            "slots + dangerous",
+          ]}
+          minWidth={760}
           rows={[
             {
               label: "menu item types",
@@ -1684,6 +1775,7 @@ function SelectPage() {
                 <RichSelectSample key="rich" />,
                 <PeopleSelectSample key="people" />,
                 <TitleSelectSample key="title" />,
+                <SlotsAndDangerousSelectSample key="slots" />,
               ],
             },
           ]}

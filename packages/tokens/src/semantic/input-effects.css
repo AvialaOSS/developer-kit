@@ -1851,6 +1851,9 @@
 
 .aviala-select-content {
   z-index: 50;
+  display: flex;
+  flex-direction: column;
+  max-height: min(var(--radix-select-content-available-height, 360px), 360px);
   overflow: hidden;
   border: none;
   border-radius: var(--select-menu-radius, var(--select-menu-size-radius));
@@ -1858,8 +1861,7 @@
     --select-menu-bg,
     var(--select-menu-color-background-default)
   );
-  padding: var(--select-menu-py, var(--select-menu-size-padding-y))
-    var(--select-menu-size-padding-x);
+  padding: 0;
   box-shadow: var(
     --select-menu-shadow,
     var(--select-menu-effect-shadow-ambient-offset-x, 0px)
@@ -1878,6 +1880,24 @@
       var(--select-menu-effect-shadow-border-spread, 0px)
       var(--select-menu-effect-shadow-border-color, rgba(0, 0, 0, 0.25))
   );
+}
+
+.aviala-select-header,
+.aviala-select-footer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--select-menu-size-slot-gap);
+  padding: var(--select-menu-size-slot-padding-y)
+    var(--select-menu-size-slot-padding-x);
+}
+
+.aviala-select-header {
+  border-bottom: 1px solid var(--select-menu-color-slot-divider-default);
+}
+
+.aviala-select-footer {
+  border-top: 1px solid var(--select-menu-color-slot-divider-default);
 }
 
 .aviala-select-content[data-state="open"][data-side="bottom"] {
@@ -1899,11 +1919,14 @@
 .aviala-select-viewport {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   gap: var(--select-menu-size-gap);
-  max-height: min(var(--radix-select-content-available-height, 320px), 320px);
   width: 100%;
   min-width: var(--radix-select-trigger-width, 165px);
-  padding: 0;
+  padding: var(--select-menu-py, var(--select-menu-size-padding-y))
+    var(--select-menu-size-padding-x);
 }
 
 .aviala-select-group {
@@ -2007,6 +2030,32 @@ html[data-aviala-kbd]
 
 .aviala-select-item:not([data-layout="title"]):not([data-disabled]):active {
   background-color: var(--aviala-interaction-filled-active, #d6d5d4);
+}
+
+.aviala-select-item[data-variant="dangerous"] {
+  color: var(--select-menu-item-color-dangerous-text-default);
+  background-color: var(--select-menu-item-color-dangerous-background-default);
+}
+
+.aviala-select-item[data-variant="dangerous"] .aviala-select-item__icon,
+.aviala-select-item[data-variant="dangerous"] .aviala-select-item__function {
+  color: var(--select-menu-item-color-dangerous-icon-default);
+}
+
+.aviala-select-item[data-variant="dangerous"]:not([data-layout="title"]):not(
+    [data-disabled]
+  ):hover,
+html[data-aviala-kbd]
+  .aviala-select-item[data-variant="dangerous"][data-highlighted]:not(
+    [data-layout="title"]
+  ):not([data-disabled]) {
+  background-color: var(--select-menu-item-color-dangerous-background-hover);
+}
+
+.aviala-select-item[data-variant="dangerous"]:not([data-layout="title"]):not(
+    [data-disabled]
+  ):active {
+  background-color: var(--select-menu-item-color-dangerous-background-active);
 }
 
 /* Selection is communicated by the indicator; row states stay identical. */
@@ -2650,7 +2699,9 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
 
 .aviala-input[data-input-kind="text"][data-appearance="default"]::before,
 .aviala-input--outline::before,
-.aviala-input--no-background::before {
+.aviala-input--no-background::before,
+.aviala-select-trigger--outline::before,
+.aviala-select-trigger--no-background::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2676,6 +2727,11 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
 
 .aviala-input--outline[data-error="true"]::before,
 .aviala-input--no-background[data-error="true"]::before {
+  opacity: 0;
+}
+
+.aviala-select-trigger--outline[data-error="true"]::before,
+.aviala-select-trigger--no-background[data-error="true"]::before {
   opacity: 0;
 }
 
@@ -2928,11 +2984,122 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
   --_input-border-bottom: transparent;
 }
 
+/* SelectTrigger — Outline */
+.aviala-select-trigger--outline {
+  background-color: var(
+    --input-bg-default,
+    var(--select-input-color-outline-background-default)
+  );
+  --_input-ring-width: var(--select-input-size-border-width, 1px);
+  --_input-border-top: var(--select-input-color-outline-border-top-default);
+  --_input-border-bottom: var(
+    --select-input-color-outline-border-bottom-default
+  );
+}
+.aviala-select-trigger--outline:not([data-error="true"]):not(
+    [data-state="open"]
+  ) {
+  box-shadow: var(
+    --input-shell-shadow,
+    var(--input-surface-shadow, var(--_select-shadow))
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .aviala-select-trigger--outline:hover:not([data-state="open"]):not(
+      :focus-visible
+    ):not(:disabled):not([data-error="true"]) {
+    background-color: var(
+      --input-bg-hover,
+      var(--select-input-color-outline-background-hover)
+    );
+    --_input-border-top: var(--select-input-color-outline-border-top-hover);
+    --_input-border-bottom: var(
+      --select-input-color-outline-border-bottom-hover
+    );
+  }
+}
+.aviala-select-trigger--outline[data-state="open"]:not([data-error="true"]),
+.aviala-select-trigger--outline:focus-visible:not([data-error="true"]) {
+  background-color: var(
+    --input-bg-activated,
+    var(--select-input-color-outline-background-active)
+  );
+  --_input-border-top: var(--select-input-color-outline-border-top-active);
+  --_input-border-bottom: var(
+    --select-input-color-outline-border-bottom-active
+  );
+  box-shadow: var(
+    --input-shell-focus-shadow,
+    var(--input-surface-shadow, var(--_select-shadow))
+  );
+}
+.aviala-select-trigger--outline:disabled {
+  background-color: var(
+    --input-bg-default,
+    var(--select-input-color-outline-background-disabled)
+  );
+  --_input-border-top: var(--select-input-color-outline-border-top-default);
+  --_input-border-bottom: var(
+    --select-input-color-outline-border-bottom-default
+  );
+}
+
+/* SelectTrigger — NoBackground */
+.aviala-select-trigger--no-background {
+  background-color: var(
+    --input-bg-default,
+    var(--select-input-color-no-background-background-default)
+  );
+  --_input-ring-width: var(--select-input-size-border-width, 1px);
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
+}
+.aviala-select-trigger--no-background:not([data-error="true"]) {
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aviala-select-trigger--no-background:hover:not([data-state="open"]):not(
+      :focus-visible
+    ):not(:disabled):not([data-error="true"]) {
+    background-color: var(
+      --input-bg-hover,
+      var(--select-input-color-no-background-background-hover)
+    );
+  }
+}
+.aviala-select-trigger--no-background[data-state="open"]:not(
+    [data-error="true"]
+  ),
+.aviala-select-trigger--no-background:focus-visible:not([data-error="true"]) {
+  background-color: var(
+    --input-bg-activated,
+    var(--select-input-color-no-background-background-active)
+  );
+  --_input-border-top: var(
+    --select-input-color-no-background-border-top-active
+  );
+  --_input-border-bottom: var(
+    --select-input-color-no-background-border-bottom-active
+  );
+  box-shadow: none;
+}
+.aviala-select-trigger--no-background:disabled {
+  background-color: var(
+    --input-bg-default,
+    var(--select-input-color-no-background-background-default)
+  );
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aviala-input,
   .aviala-input[data-input-kind="text"][data-appearance="default"]::before,
   .aviala-input--outline::before,
   .aviala-input--no-background::before,
+  .aviala-select-trigger,
+  .aviala-select-trigger--outline::before,
+  .aviala-select-trigger--no-background::before,
   .aviala-number-input__step {
     transition: none;
   }

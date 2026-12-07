@@ -52238,6 +52238,441 @@
           "targetId": "token_dbd8ec8b-97c5-466b-a010-ff414b87bbc9"
         }
       }
+    },
+    {
+      "id": "token_e27e5b44-5340-4d0f-b198-7e18894e2fd8",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenuItem",
+        "color",
+        "dangerous",
+        "text-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_b33de63f-4ce2-4d09-a868-46b1bfb4af74"
+        }
+      }
+    },
+    {
+      "id": "token_81eacfb9-404d-4b32-80b7-81df5e925eef",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenuItem",
+        "color",
+        "dangerous",
+        "icon-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_b33de63f-4ce2-4d09-a868-46b1bfb4af74"
+        }
+      }
+    },
+    {
+      "id": "token_86c62009-b542-495b-955a-2b6fd96f9f49",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenuItem",
+        "color",
+        "dangerous",
+        "background-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
+        }
+      }
+    },
+    {
+      "id": "token_7521c254-19e7-4747-9078-f1ff015fa706",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenuItem",
+        "color",
+        "dangerous",
+        "background-hover"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_c2f087d2-08ab-4fa5-8136-6e5aaf555f0f"
+        }
+      }
+    },
+    {
+      "id": "token_10b037a0-56da-4407-875c-e045b79639ec",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenuItem",
+        "color",
+        "dangerous",
+        "background-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_05df9461-fa39-470e-8486-5fd6fdd17f99"
+        }
+      }
+    },
+    {
+      "id": "token_ac5bbba0-687c-4b93-8913-e6997ca1530e",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenu",
+        "size",
+        "slot",
+        "padding-x"
+      ],
+      "layer": "component",
+      "type": "number",
+      "unit": "px",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_b33cf360-30cd-4b60-8579-7bd2eeab0c06"
+        }
+      }
+    },
+    {
+      "id": "token_9baa782c-b53f-4508-b6fe-e691baa58249",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenu",
+        "size",
+        "slot",
+        "padding-y"
+      ],
+      "layer": "component",
+      "type": "number",
+      "unit": "px",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_b33cf360-30cd-4b60-8579-7bd2eeab0c06"
+        }
+      }
+    },
+    {
+      "id": "token_ed695777-b407-4e44-86e8-f3e622df487e",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenu",
+        "size",
+        "slot",
+        "gap"
+      ],
+      "layer": "component",
+      "type": "number",
+      "unit": "px",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_f0163322-f279-4146-81a5-b46f9de59f84"
+        }
+      }
+    },
+    {
+      "id": "token_c8feb46c-020d-4537-9c4d-7417b1f9f7b4",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectMenu",
+        "color",
+        "slot",
+        "divider-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_4dc8f4f5-4d0e-4c5f-b1fb-c459881aefcf"
+        }
+      }
+    },
+    {
+      "id": "token_c37380ac-ceab-42c7-8a2e-82d4b326bf7e",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "background-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
+        }
+      }
+    },
+    {
+      "id": "token_e6ff054b-2a91-460b-940a-528697c3b6a1",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "background-hover"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_59bfe061-5b6e-49f1-a4bd-d6f941a5c139"
+        }
+      }
+    },
+    {
+      "id": "token_fe8c40f6-910f-40f3-b16b-72b834f8b203",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "background-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_b55b8288-fb2c-4f5c-8d23-c945147767e4"
+        }
+      }
+    },
+    {
+      "id": "token_6bdbb0ea-e597-4b4f-b3cc-375345c3a1fb",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "background-disabled"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
+        }
+      }
+    },
+    {
+      "id": "token_852fcd41-ef20-4957-93fb-50d09ea24847",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "border-top-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_cde06a1d-08d1-4e91-9e5b-153980e789e3"
+        }
+      }
+    },
+    {
+      "id": "token_777cd942-9d36-4b92-9496-ef1541efcb20",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "border-bottom-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_97480523-12a6-4e2f-b82f-96743f2535c9"
+        }
+      }
+    },
+    {
+      "id": "token_7a657f24-bc19-4e79-bef5-65dde67f1d2c",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "border-top-hover"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_97480523-12a6-4e2f-b82f-96743f2535c9"
+        }
+      }
+    },
+    {
+      "id": "token_7b824a8d-21b8-4d56-b864-69427d9468e2",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "border-bottom-hover"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_0729b985-fa08-4d7e-a95a-a110041335c8"
+        }
+      }
+    },
+    {
+      "id": "token_9dbe4308-7823-4f82-9d04-0759370e1c6f",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "border-top-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_ce1dc8ce-8a34-4dce-b08a-ff9f3884c8b4"
+        }
+      }
+    },
+    {
+      "id": "token_4ff114ef-f512-430f-8acd-af01b0fe4030",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "outline",
+        "border-bottom-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_9e488ce5-39db-4335-aa49-8d7dedd01400"
+        }
+      }
+    },
+    {
+      "id": "token_8f7940de-7398-4ce9-9819-4d7ab2883537",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "noBackground",
+        "background-default"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_19f9c6bc-5af2-4c9e-82f0-28dc0d50660b"
+        }
+      }
+    },
+    {
+      "id": "token_ee87728a-1e5c-483f-8250-272ad7588e65",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "noBackground",
+        "background-hover"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_59bfe061-5b6e-49f1-a4bd-d6f941a5c139"
+        }
+      }
+    },
+    {
+      "id": "token_013e35e4-0f3c-49a7-a9d1-98647e793f2b",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "noBackground",
+        "background-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_b55b8288-fb2c-4f5c-8d23-c945147767e4"
+        }
+      }
+    },
+    {
+      "id": "token_64f5ae9f-e4c7-4164-b2f6-57b88c7ef34f",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "noBackground",
+        "border-top-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_ce1dc8ce-8a34-4dce-b08a-ff9f3884c8b4"
+        }
+      }
+    },
+    {
+      "id": "token_b6e9f6d4-6e6c-49a9-899d-eb4de497a4f6",
+      "collectionId": "collection_5930e50c-3e17-4e58-afad-02e19661317c",
+      "path": [
+        "selectInput",
+        "color",
+        "noBackground",
+        "border-bottom-active"
+      ],
+      "layer": "component",
+      "type": "color",
+      "valuesByMode": {
+        "mode_d693375f-2ae2-450a-b495-5ea86a126cd0": {
+          "kind": "alias",
+          "targetId": "token_9e488ce5-39db-4335-aa49-8d7dedd01400"
+        }
+      }
     }
   ],
   "cssCompatibility": [
