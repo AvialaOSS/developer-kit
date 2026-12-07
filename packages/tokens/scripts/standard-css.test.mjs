@@ -283,4 +283,21 @@ test("Select trigger outline/no-background, menu slots, and dangerous item use t
     inputCss,
     /\.aviala-select-item\[data-variant="dangerous"\]\s*\{[^}]*?--select-menu-item-color-dangerous-text-default[^}]*?--select-menu-item-color-dangerous-background-default/
   );
+
+  const aldCss = readFileSync(
+    new URL("../dist/ald-theme.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    aldCss,
+    /--base-input-color-outline-background-default:\s*var\(--control-neutral-white-only-background\);/
+  );
+  assert.match(
+    aldCss,
+    /--number-input-color-outline-background-default:\s*var\(--control-neutral-white-only-background\);/
+  );
+  assert.match(
+    aldCss,
+    /--select-input-color-outline-background-default:\s*var\(--control-neutral-white-only-background\);/
+  );
 });
