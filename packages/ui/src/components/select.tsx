@@ -1166,6 +1166,10 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
           alignItemWithTrigger={_position === "item-aligned"}
           container={portalled ? overlayContainer : undefined}
           style={contentStyle}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            handleMixedSelectPanelKeys(event, event.currentTarget);
+          }}
           render={(
             elementProps: Record<string, any>,
             state: SelectContentState
@@ -1174,10 +1178,6 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
               {...elementProps}
               data-state={state.open ? "open" : "closed"}
               {...spiralDebugId("select.content")}
-              onKeyDown={(event) => {
-                onKeyDown?.(event);
-                handleMixedSelectPanelKeys(event, event.currentTarget);
-              }}
             />
           )}
           {...props}
@@ -1238,7 +1238,12 @@ export const SelectSearch = forwardRef<HTMLInputElement, SelectSearchProps>(
           }}
           onKeyDown={(event) => {
             onKeyDown?.(event);
-            if (event.defaultPrevented || event.key === "Escape") return;
+            if (
+              event.defaultPrevented ||
+              event.key === "Escape" ||
+              event.key === "Tab"
+            )
+              return;
             // Do not feed input text, selection keys or IME events to select typeahead.
             event.stopPropagation();
             if (

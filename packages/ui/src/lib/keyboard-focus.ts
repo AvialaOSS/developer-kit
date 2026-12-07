@@ -192,7 +192,60 @@ function readFocusOffset(): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function isTargetVisibleInView(target: HTMLElement, rect: DOMRect): boolean {
+export function supportsPopoverApi(el: HTMLElement): boolean {
+  return (
+    typeof el.showPopover === "function" && typeof el.hidePopover === "function"
+  );
+}
+
+export function isTopLayerElement(el: Element): boolean {
+  try {
+    return el.matches(":popover-open, :modal");
+  } catch {
+    return false;
+  }
+}
+
+export function findTopLayerAncestor(el: Element | null): Element | null {
+  let node: Element | null = el;
+  while (node && node !== document.documentElement) {
+    if (isTopLayerElement(node)) {
+      return node;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function isOverlayPopoverOpen(el: HTMLElement): boolean {
+  try {
+    return el.matches(":popover-open");
+  } catch {
+    return false;
+  }
+}
+
+function promoteOverlayToTopLayer(el: HTMLElement): boolean {
+  if (!supportsPopoverApi(el)) return false;
+  if (isOverlayPopoverOpen(el)) {
+    try {
+      el.hidePopover();
+    } catch {
+      // Ignore if already closed or disconnected.
+    }
+  }
+  try {
+    el.showPopover();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isTargetVisibleInView(
+  target: HTMLElement,
+  rect: DOMRect
+): boolean {
   if (!target.isConnected || rect.width < 1 || rect.height < 1) return false;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
@@ -205,8 +258,13 @@ function isTargetVisibleInView(target: HTMLElement, rect: DOMRect): boolean {
     return false;
   }
 
-  let ancestor = target.parentElement;
-  while (ancestor && ancestor !== document.documentElement) {
+  let node: HTMLElement | null = target;
+  while (node && node !== document.documentElement) {
+    if (isTopLayerElement(node)) break;
+    if (getComputedStyle(node).position === "fixed") break;
+    const ancestor: HTMLElement | null = node.parentElement;
+    if (!ancestor || ancestor === document.documentElement) break;
+
     const cs = getComputedStyle(ancestor);
     const clipsY = cs.overflowY === "auto" || cs.overflowY === "scroll";
     const clipsX = cs.overflowX === "auto" || cs.overflowX === "scroll";
@@ -219,7 +277,7 @@ function isTargetVisibleInView(target: HTMLElement, rect: DOMRect): boolean {
         return false;
       }
     }
-    ancestor = ancestor.parentElement;
+    node = ancestor;
   }
   return true;
 }
@@ -261,6 +319,8 @@ export function initKeyboardFocus(): void {
   let pendingMode: "focus" | "track" | null = null;
   let resizeObserver: ResizeObserver | null = null;
   let ignoreInitialResize = false;
+  let lastTopLayerHost: Element | null = null;
+  let needsTopLayerPromote = true;
 
   const ensureOverlay = (): HTMLDivElement | null => {
     if (!document.body) return null;
@@ -268,10 +328,14 @@ export function initKeyboardFocus(): void {
       overlay = document.createElement("div");
       overlay.className = OVERLAY_CLASS;
       overlay.setAttribute("aria-hidden", "true");
+      if (supportsPopoverApi(overlay)) {
+        overlay.setAttribute("popover", "manual");
+      }
       overlay.dataset.visible = "false";
       overlay.dataset.motion = "snap";
       document.body.appendChild(overlay);
       root.setAttribute(OVERLAY_ATTR, "");
+      needsTopLayerPromote = true;
     }
     return overlay;
   };
@@ -285,6 +349,8 @@ export function initKeyboardFocus(): void {
   const hideOverlay = () => {
     overlayVisible = false;
     currentTarget = null;
+    lastTopLayerHost = null;
+    needsTopLayerPromote = true;
     detachResizeObserver();
     if (overlay) {
       overlay.dataset.visible = "false";
@@ -319,17 +385,31 @@ export function initKeyboardFocus(): void {
     const el = ensureOverlay();
     if (!el) return;
 
+    const topLayerHost = findTopLayerAncestor(target);
+    const hasPopoverApi = supportsPopoverApi(el);
+    const shouldPromote =
+      hasPopoverApi &&
+      (!isOverlayPopoverOpen(el) ||
+        needsTopLayerPromote ||
+        topLayerHost !== lastTopLayerHost);
+
     const radii = readTargetRadii(target);
     const offset = readFocusOffset();
     const geom = computeFocusRingGeometry(rect, radii, offset);
 
     if (
+      !shouldPromote &&
       overlayVisible &&
       target === currentTarget &&
       lastGeometry &&
       isSameFocusRingGeometry(geom, lastGeometry)
     ) {
       return;
+    }
+
+    let repromoted = false;
+    if (shouldPromote) {
+      repromoted = promoteOverlayToTopLayer(el);
     }
 
     if (target !== currentTarget) {
@@ -354,11 +434,16 @@ export function initKeyboardFocus(): void {
       el.dataset.motion = "reduced";
       applyGeometry(el, geom);
       el.dataset.visible = "true";
-    } else if (mode === "track" && overlayVisible && target === currentTarget) {
+    } else if (
+      mode === "track" &&
+      overlayVisible &&
+      target === currentTarget &&
+      !repromoted
+    ) {
       el.dataset.motion = "track";
       applyGeometry(el, geom);
       el.dataset.visible = "true";
-    } else if (overlayVisible && lastGeometry) {
+    } else if (overlayVisible && lastGeometry && !repromoted) {
       const prevCx = lastGeometry.x + lastGeometry.width / 2;
       const prevCy = lastGeometry.y + lastGeometry.height / 2;
       const nextCx = geom.x + geom.width / 2;
@@ -393,6 +478,8 @@ export function initKeyboardFocus(): void {
     currentTarget = target;
     lastGeometry = geom;
     overlayVisible = true;
+    lastTopLayerHost = topLayerHost;
+    needsTopLayerPromote = false;
   };
 
   const scheduleSync = (mode: "focus" | "track") => {
@@ -485,6 +572,46 @@ export function initKeyboardFocus(): void {
     },
     { signal }
   );
+
+  document.addEventListener(
+    "toggle",
+    (event) => {
+      if (event.target === overlay) return;
+      if ((event as ToggleEvent).newState === "open") {
+        needsTopLayerPromote = true;
+        if (kbdActive && overlayVisible) scheduleSync("track");
+      }
+    },
+    { capture: true, signal }
+  );
+  document.addEventListener(
+    "fullscreenchange",
+    () => {
+      needsTopLayerPromote = true;
+      if (kbdActive && overlayVisible) scheduleSync("track");
+    },
+    { signal }
+  );
+
+  const onAncestorMotionEnd = (event: Event) => {
+    if (!kbdActive || !overlayVisible || !currentTarget) return;
+    if (
+      event.target === overlay ||
+      !(event.target instanceof Node) ||
+      !event.target.contains(currentTarget)
+    ) {
+      return;
+    }
+    scheduleSync("track");
+  };
+  document.addEventListener("animationend", onAncestorMotionEnd, {
+    capture: true,
+    signal,
+  });
+  document.addEventListener("transitionend", onAncestorMotionEnd, {
+    capture: true,
+    signal,
+  });
 
   globalStore[CLEANUP_KEY] = () => {
     controller.abort();
