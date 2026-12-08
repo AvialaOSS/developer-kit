@@ -2701,7 +2701,9 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
 .aviala-input--outline::before,
 .aviala-input--no-background::before,
 .aviala-select-trigger--outline::before,
-.aviala-select-trigger--no-background::before {
+.aviala-select-trigger--no-background::before,
+.aviala-cascader-trigger--outline::before,
+.aviala-cascader-trigger--no-background::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2731,7 +2733,9 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
 }
 
 .aviala-select-trigger--outline[data-error="true"]::before,
-.aviala-select-trigger--no-background[data-error="true"]::before {
+.aviala-select-trigger--no-background[data-error="true"]::before,
+.aviala-cascader-trigger--outline[data-error="true"]::before,
+.aviala-cascader-trigger--no-background[data-error="true"]::before {
   opacity: 0;
 }
 
@@ -3100,6 +3104,8 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
   .aviala-select-trigger,
   .aviala-select-trigger--outline::before,
   .aviala-select-trigger--no-background::before,
+  .aviala-cascader-trigger--outline::before,
+  .aviala-cascader-trigger--no-background::before,
   .aviala-number-input__step {
     transition: none;
   }

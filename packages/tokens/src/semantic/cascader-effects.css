@@ -137,6 +137,133 @@
   cursor: not-allowed;
 }
 
+/* CascaderTrigger — Outline / NoBackground share the masked ::before ring in
+ * input-effects.css; these rules only drive its colors per state. */
+.aviala-cascader-trigger--outline,
+.aviala-cascader-trigger--no-background {
+  --_input-ring-width: var(--cascader-input-size-border-width, 1px);
+  transition:
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    --_input-border-top 250ms ease,
+    --_input-border-bottom 250ms ease;
+}
+
+/* CascaderTrigger — Outline */
+.aviala-cascader-trigger--outline {
+  background-color: var(
+    --input-bg-default,
+    var(--cascader-input-color-outline-background-default)
+  );
+  --_input-border-top: var(--cascader-input-color-outline-border-top-default);
+  --_input-border-bottom: var(
+    --cascader-input-color-outline-border-bottom-default
+  );
+}
+.aviala-cascader-trigger--outline:not([data-error="true"]):not(
+    [data-state="open"]
+  ) {
+  box-shadow: var(
+    --input-shell-shadow,
+    var(--input-surface-shadow, var(--_cascader-shadow))
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .aviala-cascader-trigger--outline:hover:not([data-state="open"]):not(
+      :focus-visible
+    ):not(:disabled):not([data-error="true"]) {
+    background-color: var(
+      --input-bg-hover,
+      var(--cascader-input-color-outline-background-hover)
+    );
+    --_input-border-top: var(--cascader-input-color-outline-border-top-hover);
+    --_input-border-bottom: var(
+      --cascader-input-color-outline-border-bottom-hover
+    );
+  }
+}
+.aviala-cascader-trigger--outline[data-state="open"]:not([data-error="true"]),
+.aviala-cascader-trigger--outline:focus-visible:not([data-error="true"]) {
+  background-color: var(
+    --input-bg-activated,
+    var(--cascader-input-color-outline-background-active)
+  );
+  --_input-border-top: var(--cascader-input-color-outline-border-top-active);
+  --_input-border-bottom: var(
+    --cascader-input-color-outline-border-bottom-active
+  );
+  box-shadow: var(
+    --input-shell-focus-shadow,
+    var(--input-surface-shadow, var(--_cascader-shadow))
+  );
+}
+.aviala-cascader-trigger--outline:disabled {
+  background-color: var(
+    --input-bg-default,
+    var(--cascader-input-color-outline-background-disabled)
+  );
+  --_input-border-top: var(--cascader-input-color-outline-border-top-default);
+  --_input-border-bottom: var(
+    --cascader-input-color-outline-border-bottom-default
+  );
+}
+
+/* CascaderTrigger — NoBackground */
+.aviala-cascader-trigger--no-background {
+  background-color: var(
+    --input-bg-default,
+    var(--cascader-input-color-no-background-background-default)
+  );
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
+}
+.aviala-cascader-trigger--no-background:not([data-error="true"]) {
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aviala-cascader-trigger--no-background:hover:not([data-state="open"]):not(
+      :focus-visible
+    ):not(:disabled):not([data-error="true"]) {
+    background-color: var(
+      --input-bg-hover,
+      var(--cascader-input-color-no-background-background-hover)
+    );
+  }
+}
+.aviala-cascader-trigger--no-background[data-state="open"]:not(
+    [data-error="true"]
+  ),
+.aviala-cascader-trigger--no-background:focus-visible:not(
+    [data-error="true"]
+  ) {
+  background-color: var(
+    --input-bg-activated,
+    var(--cascader-input-color-no-background-background-active)
+  );
+  --_input-border-top: var(
+    --cascader-input-color-no-background-border-top-active
+  );
+  --_input-border-bottom: var(
+    --cascader-input-color-no-background-border-bottom-active
+  );
+  box-shadow: none;
+}
+.aviala-cascader-trigger--no-background:disabled {
+  background-color: var(
+    --input-bg-default,
+    var(--cascader-input-color-no-background-background-default)
+  );
+  --_input-border-top: transparent;
+  --_input-border-bottom: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviala-cascader-trigger--outline,
+  .aviala-cascader-trigger--no-background {
+    transition: none;
+  }
+}
+
 .aviala-cascader-trigger__slot {
   position: relative;
   z-index: 1;
@@ -446,10 +573,16 @@
     var(--select-item-line-height, var(--typography-text-line-height))
   );
   text-align: start;
+  outline: none;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
+    background-color 250ms ease,
+    color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+/* Menu highlight is data-highlighted / hover — never the keyboard focus ring */
+.aviala-cascader-item.aviala-focus-ring:focus-visible {
+  animation: none;
 }
 
 .aviala-cascader-item[data-layout="title"] {
@@ -484,7 +617,8 @@
 .aviala-cascader-item:not([data-layout="title"]):not(
     [data-disabled="true"]
   ):hover,
-.aviala-cascader-item[data-highlighted="true"]:not([data-layout="title"]):not(
+html[data-aviala-kbd]
+  .aviala-cascader-item[data-highlighted="true"]:not([data-layout="title"]):not(
     [data-disabled="true"]
   ) {
   background-color: var(
@@ -509,8 +643,40 @@
 }
 
 .aviala-cascader-item[data-disabled="true"] {
-  cursor: not-allowed;
+  pointer-events: none;
   opacity: var(--input-disabled-opacity, 0.55);
+}
+
+.aviala-cascader-item[data-layout="people"]:not([data-function="form-radio"]):not(
+    [data-function="form-checkbox"]
+  ) {
+  padding-inline-start: var(--cascader-menu-item-size-people-padding-x-start);
+}
+
+.aviala-cascader-item[data-variant="dangerous"] {
+  color: var(--cascader-menu-item-color-dangerous-text-default);
+  background-color: var(--cascader-menu-item-color-dangerous-background-default);
+}
+
+.aviala-cascader-item[data-variant="dangerous"] .aviala-cascader-item__icon,
+.aviala-cascader-item[data-variant="dangerous"] .aviala-cascader-item__function {
+  color: var(--cascader-menu-item-color-dangerous-icon-default);
+}
+
+.aviala-cascader-item[data-variant="dangerous"]:not([data-layout="title"]):not(
+    [data-disabled="true"]
+  ):hover,
+html[data-aviala-kbd]
+  .aviala-cascader-item[data-variant="dangerous"][data-highlighted="true"]:not(
+    [data-layout="title"]
+  ):not([data-disabled="true"]) {
+  background-color: var(--cascader-menu-item-color-dangerous-background-hover);
+}
+
+.aviala-cascader-item[data-variant="dangerous"]:not([data-layout="title"]):not(
+    [data-disabled="true"]
+  ):active {
+  background-color: var(--cascader-menu-item-color-dangerous-background-active);
 }
 
 .aviala-cascader-item__icon {
@@ -574,6 +740,77 @@
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+}
+
+/* People layout — Figma Select Menu Item People (avatar + title + caption) */
+.aviala-cascader-item__content {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  gap: var(--gap-inside, 4px);
+  justify-content: center;
+}
+
+.aviala-cascader-item__content > .aviala-cascader-item__text {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.aviala-cascader-item .aviala-cascader-item__subtitle.aviala-typography {
+  font-family: var(--font-sans);
+  color: var(
+    --cascader-item-subtitle-fg,
+    var(--cascader-menu-item-color-caption-default)
+  );
+  font-size: var(
+    --cascader-item-subtitle-font-size,
+    var(--typography-caption-size)
+  );
+  line-height: var(
+    --cascader-item-subtitle-line-height,
+    var(--typography-caption-line-height)
+  );
+  word-break: break-word;
+}
+
+.aviala-cascader-item__avatar {
+  display: inline-flex;
+  width: var(
+    --cascader-item-avatar-size,
+    var(--select-item-avatar-size, 1.625rem)
+  );
+  height: var(
+    --cascader-item-avatar-size,
+    var(--select-item-avatar-size, 1.625rem)
+  );
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--border-radius-allround, 99px);
+  background-color: var(--control-control-normal-lightbackground-2);
+  color: var(--cascader-menu-item-color-group-title-default);
+}
+
+.aviala-cascader-item__more {
+  display: inline-flex;
+  height: var(
+    --cascader-item-function-height,
+    var(--cascader-menu-item-size-function-height)
+  );
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  border-inline-end: 1px solid
+    var(--cascader-menu-item-color-function-divider-default);
+  padding-inline-end: var(--cascader-menu-item-size-function-padding-x-end);
+}
+
+.aviala-cascader-item:has(.aviala-cascader-item__more)
+  .aviala-cascader-item__function {
+  margin-inline-start: 0;
 }
 
 .aviala-cascader-item__function {

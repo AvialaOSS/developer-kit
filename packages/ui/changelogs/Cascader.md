@@ -2,12 +2,23 @@
 
 ## [Unreleased]
 
+### Added
+
+- `CascaderTrigger` / `CascaderField` 新增 `appearance`（`default` / `outline` / `no-background`），对齐 Figma Cascader Input Style 变体；描边、背景及悬浮/展开/聚焦/禁用状态消费 `--cascader-input-color-outline-*` 与 `--cascader-input-color-no-background-*` Token，错误态保持原错误描边。
+- `CascaderItem` 新增 `variant="dangerous"`，文字、图标及默认/悬浮/按下背景消费 `--cascader-menu-item-color-dangerous-*` Token。
+- `CascaderItem` 新增 `layout="people"`（默认 UsersUserCircle 头像，可用 `avatar` 覆盖，`subtitle` 显示说明行）及 `showMoreFunction` + `moreAction` 槽，留白、分隔线和高度消费对应菜单项 Token。
+
+### Removed
+
+- `CascaderItemFunction` 移除未实现的 `"search"`；搜索请在菜单顶部使用 `CascaderSearch`。
+
 ### Fixed
 
 - 点击浮层外部时焦点留在用户点击的位置，不再被拉回触发器；Esc 等键盘关闭仍会返回触发器。
 
 ### Changed
 
+- 菜单项交互与 Select 对齐：过渡时长统一为 250ms，键盘高亮仅在键盘模式下显示，菜单项不再绘制空间焦点环，禁用项不响应指针。
 - 菜单表面改用统一三层浮层阴影（`--cascader-menu-effect-shadow-ambient/near/border-*`），移除 1px 外边框；显式 `--cascader-menu-shadow` 覆盖仍优先。
 
 ## 3.1.0

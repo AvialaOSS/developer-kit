@@ -7,6 +7,7 @@ import {
   DirectionArrowLeftLight,
   DirectionArrowRightLight,
   SymbolRight,
+  UsersUserCircle,
   type AvialaIconProps,
   type IconLevel,
 } from "@aviala-design/icons";
@@ -53,6 +54,9 @@ import { useResolvedControlError } from "./form-field-context";
 /** Figma Components → Information Collect → Cascader Input */
 export type CascaderSize = "regular" | "big";
 
+/** Figma Cascader Input `Style` variant */
+export type CascaderAppearance = "default" | "outline" | "no-background";
+
 /** Figma Cascader Menu Item `Function` variant */
 export type CascaderItemFunction =
   | "simple"
@@ -60,11 +64,13 @@ export type CascaderItemFunction =
   | "form-checkbox"
   | "radio"
   | "form-radio"
-  | "search"
   | "custom";
 
 /** Figma Cascader Menu Item `Type` variant */
-export type CascaderItemLayout = "default" | "title" | "custom";
+export type CascaderItemLayout = "default" | "title" | "people" | "custom";
+
+/** Figma Cascader Menu Item `Style` variant */
+export type CascaderItemVariant = "default" | "dangerous";
 
 export type CascaderOption = {
   value: string;
@@ -556,6 +562,8 @@ export type CascaderTriggerProps = Omit<
   "value"
 > & {
   size?: CascaderSize;
+  /** Figma Style variant (`outline` / `no-background`). */
+  appearance?: CascaderAppearance;
   allRound?: boolean;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
@@ -576,6 +584,7 @@ export const CascaderTrigger = forwardRef<
     {
       className,
       size: sizeProp,
+      appearance = "default",
       allRound = false,
       leftIcon,
       rightIcon,
@@ -639,7 +648,13 @@ export const CascaderTrigger = forwardRef<
         <button
           ref={setRefs}
           type="button"
-          className={cn("aviala-cascader-trigger aviala-focus-ring", className)}
+          className={cn(
+            "aviala-cascader-trigger aviala-focus-ring",
+            appearance === "outline" && "aviala-cascader-trigger--outline",
+            appearance === "no-background" &&
+              "aviala-cascader-trigger--no-background",
+            className
+          )}
           data-size={size}
           data-all-round={allRound ? "true" : "false"}
           data-state={open ? "open" : "closed"}
@@ -959,14 +974,23 @@ export type CascaderItemProps = {
   pathPrefix?: string[];
   itemFunction?: CascaderItemFunction;
   layout?: CascaderItemLayout;
+  /** Figma Style variant (`dangerous` applies destructive styling on action rows). */
+  variant?: CascaderItemVariant;
   leftIcon?: ReactNode;
   showLeftIcon?: boolean;
   rightIcon?: ReactNode;
   showRightIcon?: boolean;
   badge?: ReactNode;
   showBadge?: boolean;
+  showMoreFunction?: boolean;
+  /** Inline action before the function icon (Figma MoreFunction) */
+  moreAction?: ReactNode;
   showFunctionIcon?: boolean;
   icon?: ReactNode;
+  /** People layout — 26px avatar node; defaults to UsersUserCircle */
+  avatar?: ReactNode;
+  /** People layout — secondary caption line */
+  subtitle?: ReactNode;
   disabled?: boolean;
   children?: ReactNode;
   className?: string;
@@ -981,14 +1005,19 @@ export const CascaderItem = forwardRef<HTMLButtonElement, CascaderItemProps>(
       pathPrefix = [],
       itemFunction = "simple",
       layout = "default",
+      variant = "default",
       leftIcon,
       showLeftIcon = false,
       rightIcon,
       showRightIcon = false,
       badge,
       showBadge = false,
+      showMoreFunction = false,
+      moreAction,
       showFunctionIcon = true,
       icon,
+      avatar,
+      subtitle,
       disabled = false,
       children,
       className,
@@ -1011,6 +1040,7 @@ export const CascaderItem = forwardRef<HTMLButtonElement, CascaderItemProps>(
     const option = getOptionAtPath(path);
     const hasChildren = hasChildrenProp ?? Boolean(option?.children?.length);
     const isTitle = layout === "title";
+    const isPeople = layout === "people";
     const isSelected = isPathSelected(path);
     const isExpanded = isPathExpanded(path);
     const isHighlighted = highlightedValue === value;
@@ -1076,8 +1106,10 @@ export const CascaderItem = forwardRef<HTMLButtonElement, CascaderItemProps>(
         aria-expanded={hasChildren ? isExpanded : undefined}
         disabled={isDisabled}
         className={cn("aviala-cascader-item aviala-focus-ring", className)}
+        data-focus-ring="none"
         data-layout={layout !== "default" ? layout : undefined}
         data-function={itemFunction !== "simple" ? itemFunction : undefined}
+        data-variant={variant !== "default" ? variant : undefined}
         data-selected={isSelected ? "true" : undefined}
         data-highlighted={isHighlighted ? "true" : undefined}
         data-disabled={isDisabled ? "true" : undefined}
@@ -1114,19 +1146,54 @@ export const CascaderItem = forwardRef<HTMLButtonElement, CascaderItemProps>(
             )
           : null}
 
-        <span
-          className={cn(
-            "aviala-cascader-item__text",
-            typographyVariants({ level: isTitle ? "caption" : "text" })
-          )}
-        >
-          {children ?? option?.label}
-        </span>
+        {isPeople
+          ? (avatar ?? (
+              <span className="aviala-cascader-item__avatar" aria-hidden>
+                <UsersUserCircle level="text" biggerSize aria-hidden />
+              </span>
+            ))
+          : null}
+
+        {isPeople ? (
+          <span className="aviala-cascader-item__content">
+            <span
+              className={cn(
+                "aviala-cascader-item__text",
+                typographyVariants({ level: "text" })
+              )}
+            >
+              {children ?? option?.label}
+            </span>
+            {subtitle != null && subtitle !== false ? (
+              <span
+                className={cn(
+                  "aviala-cascader-item__subtitle",
+                  typographyVariants({ level: "caption" })
+                )}
+              >
+                {subtitle}
+              </span>
+            ) : null}
+          </span>
+        ) : (
+          <span
+            className={cn(
+              "aviala-cascader-item__text",
+              typographyVariants({ level: isTitle ? "caption" : "text" })
+            )}
+          >
+            {children ?? option?.label}
+          </span>
+        )}
 
         {showBadge ? renderBadgeSlot(badge) : null}
         {showRightIcon && rightIcon
           ? renderItemIcon(rightIcon, leftIconLevel)
           : null}
+
+        {showMoreFunction && moreAction != null ? (
+          <span className="aviala-cascader-item__more">{moreAction}</span>
+        ) : null}
 
         {renderFunctionSlot(
           itemFunction,

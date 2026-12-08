@@ -6,7 +6,14 @@ import {
 import {
   Badge,
   Button,
+  Cascader,
+  CascaderColumn,
+  CascaderContent,
   CascaderField,
+  CascaderItem,
+  CascaderItemGroup,
+  CascaderMenu,
+  CascaderTrigger,
   Checkbox,
   CheckboxGroup,
   CheckboxInput,
@@ -46,6 +53,7 @@ import {
   UploadListItem,
   useTheme,
   type DateRange,
+  type CascaderAppearance,
   type SelectAppearance,
   type UploadListItemStatus,
   type UploadListVariant,
@@ -283,12 +291,14 @@ function TitleSelectSample() {
 
 function RegionCascaderSample({
   size = "regular",
+  appearance = "default",
   allRound,
   error,
   disabled,
   changeOnSelect,
 }: {
   size?: FormSize;
+  appearance?: CascaderAppearance;
   allRound?: boolean;
   error?: boolean;
   disabled?: boolean;
@@ -299,6 +309,7 @@ function RegionCascaderSample({
       options={regionCascaderOptions}
       defaultValue={["cn", "gd", "sz", "ns"]}
       size={size}
+      appearance={appearance}
       allRound={allRound}
       error={error}
       disabled={disabled}
@@ -306,6 +317,70 @@ function RegionCascaderSample({
       placeholder="Select region"
       className="studio-matrix__full"
     />
+  );
+}
+
+const ASSIGNEE_MEMBERS = [
+  { value: "alex", label: "Alex Chen", subtitle: "Design lead" },
+  { value: "sam", label: "Sam Rivera", subtitle: "Frontend" },
+  {
+    value: "jordan",
+    label: "Jordan Lee",
+    subtitle: "Research · unavailable",
+    disabled: true,
+  },
+];
+
+const ASSIGNEE_CASCADER_OPTIONS = [
+  { value: "design", label: "Design", children: ASSIGNEE_MEMBERS },
+  { value: "archive", label: "Archive team" },
+];
+
+function AssigneeCascaderSample() {
+  return (
+    <Cascader
+      options={ASSIGNEE_CASCADER_OPTIONS}
+      defaultValue={["design", "alex"]}
+    >
+      <CascaderTrigger
+        placeholder="Assign to"
+        className="studio-matrix__full"
+      />
+      <CascaderContent>
+        <CascaderMenu>
+          <CascaderColumn>
+            <CascaderItemGroup label="Teams" showDivider>
+              <CascaderItem
+                value="design"
+                showMoreFunction
+                moreAction={<GeneralSetting aria-hidden />}
+              />
+            </CascaderItemGroup>
+            <CascaderItemGroup label="Danger zone">
+              <CascaderItem
+                value="archive"
+                variant="dangerous"
+                showFunctionIcon={false}
+              />
+            </CascaderItemGroup>
+          </CascaderColumn>
+          <CascaderColumn>
+            <CascaderItemGroup label="Members">
+              {ASSIGNEE_MEMBERS.map((person) => (
+                <CascaderItem
+                  key={person.value}
+                  value={person.value}
+                  pathPrefix={["design"]}
+                  layout="people"
+                  subtitle={person.subtitle}
+                  itemFunction="radio"
+                />
+              ))}
+            </CascaderItemGroup>
+          </CascaderColumn>
+        </CascaderMenu>
+      </CascaderContent>
+    </Cascader>
   );
 }
 
@@ -832,6 +907,86 @@ function CascaderPage() {
               cells: (["regular", "big"] as const).map((size) => (
                 <RegionCascaderSample key={size} size={size} changeOnSelect />
               )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Appearance"
+        description="Default, outline and no-background triggers — hover, open and Tab-focus to test each surface."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Cascader — appearance against size and state."
+          columns={["default", "outline", "no-background"]}
+          minWidth={640}
+          rows={[
+            {
+              label: "regular",
+              cells: APPEARANCES.map((appearance) => (
+                <RegionCascaderSample key={appearance} appearance={appearance} />
+              )),
+            },
+            {
+              label: "big",
+              cells: APPEARANCES.map((appearance) => (
+                <RegionCascaderSample
+                  key={appearance}
+                  appearance={appearance}
+                  size="big"
+                />
+              )),
+            },
+            {
+              label: "allRound",
+              cells: APPEARANCES.map((appearance) => (
+                <RegionCascaderSample
+                  key={appearance}
+                  appearance={appearance}
+                  allRound
+                />
+              )),
+            },
+            {
+              label: "disabled",
+              cells: APPEARANCES.map((appearance) => (
+                <RegionCascaderSample
+                  key={appearance}
+                  appearance={appearance}
+                  disabled
+                />
+              )),
+            },
+            {
+              label: "error",
+              cells: APPEARANCES.map((appearance) => (
+                <RegionCascaderSample
+                  key={appearance}
+                  appearance={appearance}
+                  error
+                />
+              )),
+            },
+          ]}
+        />
+      </ShowcaseCard>
+
+      <ShowcaseCard
+        title="Menu items"
+        description="People rows with captions, a MoreFunction slot, a dangerous action and a disabled member."
+        span="full"
+        align="start"
+      >
+        <VariantMatrix
+          caption="Cascader — menu item layouts and styles."
+          columns={["people · more · dangerous"]}
+          minWidth={420}
+          rows={[
+            {
+              label: "assignee",
+              cells: [<AssigneeCascaderSample key="assignee" />],
             },
           ]}
         />

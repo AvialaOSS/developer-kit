@@ -275,8 +275,10 @@ export {
   type CascaderFieldProps,
   type CascaderOption,
   type CascaderSize,
+  type CascaderAppearance,
   type CascaderItemFunction,
   type CascaderItemLayout,
+  type CascaderItemVariant,
 } from "./components/cascader";
 export {
   DatePicker,

@@ -301,3 +301,59 @@ test("Select trigger outline/no-background, menu slots, and dangerous item use t
     /--select-input-color-outline-background-default:\s*var\(--control-neutral-white-only-background\);/
   );
 });
+
+test("Cascader trigger outline/no-background and dangerous/people items use token variables", () => {
+  const cascaderCss = readFileSync(
+    new URL("../src/semantic/cascader-effects.css", import.meta.url),
+    "utf8"
+  );
+  const inputCss = readFileSync(
+    new URL("../src/semantic/input-effects.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    cascaderCss,
+    /\n\.aviala-cascader-trigger--outline\s*\{[^}]*?--cascader-input-color-outline-background-default[^}]*?--cascader-input-color-outline-border-top-default[^}]*?--cascader-input-color-outline-border-bottom-default/
+  );
+  assert.match(
+    cascaderCss,
+    /\n\.aviala-cascader-trigger--no-background\s*\{[^}]*?--cascader-input-color-no-background-background-default/
+  );
+  assert.match(
+    inputCss,
+    /\.aviala-cascader-trigger--outline::before,\s*\.aviala-cascader-trigger--no-background::before\s*\{[^}]*?mask/
+  );
+  assert.match(
+    cascaderCss,
+    /\.aviala-cascader-item\[data-variant="dangerous"\]\s*\{[^}]*?--cascader-menu-item-color-dangerous-text-default[^}]*?--cascader-menu-item-color-dangerous-background-default/
+  );
+  assert.match(
+    cascaderCss,
+    /\.aviala-cascader-item\[data-layout="people"\][^{]*\{[^}]*?--cascader-menu-item-size-people-padding-x-start/
+  );
+  assert.match(
+    cascaderCss,
+    /\.aviala-cascader-item__more\s*\{[^}]*?--cascader-menu-item-size-function-height[^}]*?--cascader-menu-item-color-function-divider-default[^}]*?--cascader-menu-item-size-function-padding-x-end/
+  );
+  assert.match(
+    cascaderCss,
+    /html\[data-aviala-kbd\]\s*\.aviala-cascader-item\[data-highlighted="true"\]/
+  );
+  assert.match(
+    cascaderCss,
+    /\.aviala-cascader-item\[data-disabled="true"\]\s*\{[^}]*?pointer-events:\s*none/
+  );
+
+  const aldCss = readFileSync(
+    new URL("../dist/ald-theme.css", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    aldCss,
+    /--cascader-input-color-outline-background-default:\s*var\(--control-neutral-white-only-background\);/
+  );
+  assert.match(
+    aldCss,
+    /--cascader-menu-item-color-dangerous-text-default:\s*var\(--text-text-fail-primary-black\);/
+  );
+});
