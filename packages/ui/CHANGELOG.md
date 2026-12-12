@@ -1,5 +1,13 @@
 # @aviala-design/spiral
 
+## 4.0.0-next.1
+
+### Patch Changes
+
+- f3ef3ce: Show a theme gradient on Default Input only while focused, with a dedicated token for its bottom stop. Add four NoBackground border tokens for the resting and hover gradients. Disabled NoBackground inputs reuse the resting gradient.
+- Updated dependencies [f3ef3ce]
+  - @aviala-design/tokens@3.0.0-next.1
+
 ## 4.0.0-next.0
 
 ### Major Changes
