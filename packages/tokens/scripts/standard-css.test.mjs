@@ -90,6 +90,60 @@ test("outline and outlineCustom button strokes stay flush with background border
   );
 });
 
+test("BaseInput shows the Default gradient only on focus and themes all appearances", () => {
+  const css = readFileSync(
+    new URL("../src/semantic/input-effects.css", import.meta.url),
+    "utf8"
+  );
+  const tokens = buildComponentTokenCss(root);
+  const base = '.aviala-input[data-input-kind="text"]';
+  const rule = (selector) => {
+    const start = css.indexOf(selector);
+    assert.notEqual(start, -1, selector);
+    return css.slice(css.indexOf("{", start), css.indexOf("}", start));
+  };
+  const focus = rule(base + ':focus-within:not([data-error="true"])');
+  assert.match(focus, /--input-surface-shadow/);
+  assert.doesNotMatch(focus, /inset|border|ring-shadow/);
+  const filled = base + '[data-appearance="default"]';
+  const ring = rule(filled + "::before {");
+  assert.match(ring, /opacity: 0/);
+  assert.match(ring, /var\(--base-input-color-border-active\)/);
+  assert.match(ring, /--base-input-color-border-bottom-active/);
+  assert.ok(
+    tokens.includes(
+      "--base-input-color-border-bottom-active: var(--border-border-theme-primary-hover);"
+    )
+  );
+  assert.match(rule(filled + ":focus-within:not("), /opacity: 1/);
+
+  for (const appearance of ["outline", "no-background"]) {
+    const selector = base + ".aviala-input--" + appearance;
+    for (const [state, suffix, top, bottom] of [
+      ["default", " {", "neutral-2", "neutral-3"],
+      ["hover", ":hover", "neutral-3", "neutral-4"],
+      ["active", ":focus-within", "theme-primary", "theme-primary-hover"],
+    ]) {
+      const body = rule(selector + suffix).replace(/\s/g, "");
+      for (const [stop, color] of [
+        ["top", top],
+        ["bottom", bottom],
+      ]) {
+        const name = `--base-input-color-${appearance}-border-${stop}-${state}`;
+        assert.ok(
+          tokens.includes(`${name}: var(--border-border-${color});`),
+          name
+        );
+        assert.ok(body.includes(`--_input-border-${stop}:var(${name});`), name);
+      }
+    }
+    assert.doesNotMatch(
+      rule(selector + ":is("),
+      /--_input-border-\w+:\s*transparent/
+    );
+  }
+});
+
 test("Radio dot size, Input outline error ring, DatePicker range gap, and Alert/Feedback title weight stay aligned", () => {
   const inputCss = readFileSync(
     new URL("../src/semantic/input-effects.css", import.meta.url),
