@@ -24,6 +24,10 @@ const meta: Meta<typeof Input> = {
   component: Input,
   tags: ["autodocs"],
   argTypes: {
+    appearance: {
+      control: "select",
+      options: ["default", "outline", "no-background"],
+    },
     size: {
       control: "select",
       options: ["regular", "big"] satisfies InputSize[],
@@ -274,6 +278,34 @@ export const ComponentIcons: Story = {
   ),
 };
 
+export const Appearances: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      {(["default", "outline", "no-background"] as const).map((appearance) => (
+        <div key={appearance} className="flex w-80 flex-col gap-2">
+          <Input
+            appearance={appearance}
+            aria-label={appearance}
+            defaultValue={appearance}
+          />
+          <Input
+            appearance={appearance}
+            aria-label={`${appearance} disabled`}
+            placeholder="禁用"
+            disabled
+          />
+          <Input
+            appearance={appearance}
+            aria-label={`${appearance} error`}
+            defaultValue="错误"
+            error
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const ComponentColors: Story = {
   render: () => (
     <div className="flex w-80 flex-col gap-4">
@@ -290,7 +322,10 @@ export const ComponentColors: Story = {
             "--base-input-color-background-disabled": "rgb(200, 210, 220)",
             "--base-input-color-text-default": "rgb(30, 50, 70)",
             "--base-input-color-icon-default": "rgb(80, 40, 100)",
-            "--base-input-color-border-active": "rgb(40, 90, 60)",
+            "--base-input-color-outline-border-top-active":
+              "var(--border-border-theme-primary)",
+            "--base-input-color-outline-border-bottom-active":
+              "var(--border-border-theme-primary-hover)",
             "--base-input-size-border-width": "3px",
             "--base-input-color-shadow-default": "rgb(70, 80, 90)",
           } as CSSProperties
@@ -300,6 +335,11 @@ export const ComponentColors: Story = {
           aria-label="组件颜色"
           defaultValue="独立颜色"
           leftIcon={<GeneralSetting />}
+        />
+        <Input
+          appearance="outline"
+          aria-label="自定义描边"
+          defaultValue="渐变描边"
         />
         <Input
           aria-label="禁用组件颜色"

@@ -383,7 +383,7 @@
   );
 }
 
-/* NumberInput — Figma Information Collect → NumberInput (197:3237) */
+/* BaseInput — filled surfaces keep their bottom shadow on focus. */
 .aviala-input[data-input-kind="text"] {
   --_base-input-shadow: inset 0 -0.5px 0 var(--base-input-color-shadow-default);
   background-color: var(
@@ -408,8 +408,6 @@
 .aviala-input[data-input-kind="text"]:focus-within:not([data-error="true"]) {
   box-shadow: var(
     --input-shell-focus-shadow,
-    inset 0 0 0 var(--base-input-size-border-width)
-      var(--input-border-activated, var(--base-input-color-border-active)),
     var(--input-surface-shadow, var(--_base-input-shadow))
   );
 }
@@ -2644,12 +2642,13 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
   height: var(--select-menu-item-size-icon-height);
 }
 
-/* ---- Appearance: Outline / NoBackground ----
+/* ---- Gradient strokes ----
  * Uses real background-color + a masked ::before 1px gradient ring so
  * transparent hover fills never bleed through the border-box gradient,
  * height matches Default (no extra border box), and @property stops
  * interpolate smoothly over 250ms ease. */
 
+.aviala-input[data-input-kind="text"][data-appearance="default"]::before,
 .aviala-input--outline::before,
 .aviala-input--no-background::before {
   content: "";
@@ -2678,6 +2677,29 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
 .aviala-input--outline[data-error="true"]::before,
 .aviala-input--no-background[data-error="true"]::before {
   opacity: 0;
+}
+
+/* BaseInput — Default shows its ring only while focused. */
+.aviala-input[data-input-kind="text"][data-appearance="default"]::before {
+  --_input-ring-width: var(--base-input-size-border-width, 1px);
+  --_input-border-top: var(
+    --input-border-activated,
+    var(--base-input-color-border-active)
+  );
+  --_input-border-bottom: var(
+    --input-border-activated,
+    var(
+      --base-input-color-border-bottom-active,
+      var(--border-border-theme-primary-hover)
+    )
+  );
+  opacity: 0;
+}
+.aviala-input[data-input-kind="text"][data-appearance="default"]:focus-within:not(
+    [data-error="true"],
+    [data-disabled="true"]
+  )::before {
+  opacity: 1;
 }
 
 /* BaseInput — Outline */
@@ -2743,8 +2765,10 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
     var(--base-input-color-no-background-background-default)
   );
   --_input-ring-width: var(--base-input-size-border-width, 1px);
-  --_input-border-top: transparent;
-  --_input-border-bottom: transparent;
+  --_input-border-top: var(--base-input-color-no-background-border-top-default);
+  --_input-border-bottom: var(
+    --base-input-color-no-background-border-bottom-default
+  );
 }
 .aviala-input[data-input-kind="text"].aviala-input--no-background:not(
     [data-error="true"]
@@ -2758,6 +2782,10 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
     background-color: var(
       --input-bg-hover,
       var(--base-input-color-no-background-background-hover)
+    );
+    --_input-border-top: var(--base-input-color-no-background-border-top-hover);
+    --_input-border-bottom: var(
+      --base-input-color-no-background-border-bottom-hover
     );
   }
 }
@@ -2782,8 +2810,6 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
     --input-bg-default,
     var(--base-input-color-no-background-background-default)
   );
-  --_input-border-top: transparent;
-  --_input-border-bottom: transparent;
 }
 
 /* NumberInput — Outline */
@@ -2904,6 +2930,7 @@ html[data-aviala-kbd] .aviala-multi-select__option:focus:not([data-disabled]) {
 
 @media (prefers-reduced-motion: reduce) {
   .aviala-input,
+  .aviala-input[data-input-kind="text"][data-appearance="default"]::before,
   .aviala-input--outline::before,
   .aviala-input--no-background::before,
   .aviala-number-input__step {
