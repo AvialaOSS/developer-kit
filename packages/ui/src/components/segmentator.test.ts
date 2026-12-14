@@ -8,8 +8,10 @@ import {
   stepSpring,
 } from "../lib/segmentator-spring";
 import {
+  getPressedItemFromTarget,
   isSegmentatorDragPointer,
   metricsApproxEqual,
+  segmentatorOwnerView,
   type SegmentatorThumbMetrics,
 } from "./segmentator";
 
@@ -56,6 +58,54 @@ describe("isSegmentatorDragPointer", () => {
 
   it("returns true for mouse", () => {
     expect(isSegmentatorDragPointer("mouse")).toBe(true);
+  });
+
+  it("reads pointer capability from the given view, not the module global", () => {
+    const coarse = {
+      matchMedia: (query: string) => ({ matches: query.includes("coarse") }),
+    } as unknown as Window;
+    const fine = {
+      matchMedia: () => ({ matches: false }),
+    } as unknown as Window;
+    expect(isSegmentatorDragPointer("", coarse)).toBe(true);
+    expect(isSegmentatorDragPointer("", fine)).toBe(false);
+  });
+});
+
+describe("getPressedItemFromTarget", () => {
+  it("resolves the item from a target that is not an Element of this realm", () => {
+    const item = { disabled: false };
+    const target = {
+      closest: (selector: string) =>
+        selector === ".aviala-segmentator-item" ? item : null,
+    };
+    expect(getPressedItemFromTarget(target as unknown as EventTarget)).toBe(
+      item
+    );
+  });
+
+  it("returns null for targets without closest or for disabled items", () => {
+    expect(getPressedItemFromTarget(null)).toBeNull();
+    expect(getPressedItemFromTarget({} as unknown as EventTarget)).toBeNull();
+    const disabled = { disabled: true };
+    const target = { closest: () => disabled };
+    expect(getPressedItemFromTarget(target as unknown as EventTarget)).toBeNull();
+  });
+});
+
+describe("segmentatorOwnerView", () => {
+  it("returns the window that owns the node", () => {
+    const view = {} as Window;
+    const node = { ownerDocument: { defaultView: view } } as unknown as Node;
+    expect(segmentatorOwnerView(node)).toBe(view);
+  });
+
+  it("returns null without a node or an owning document view", () => {
+    expect(segmentatorOwnerView(null)).toBeNull();
+    expect(segmentatorOwnerView(undefined)).toBeNull();
+    expect(
+      segmentatorOwnerView({ ownerDocument: { defaultView: null } } as unknown as Node)
+    ).toBeNull();
   });
 });
 

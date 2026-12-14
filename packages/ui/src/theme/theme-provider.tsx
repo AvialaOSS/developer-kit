@@ -34,6 +34,7 @@ import {
 import { initKeyboardFocus } from "../lib/keyboard-focus";
 import { ThemeOverlayContainerProvider } from "../overlay/overlay-container";
 import type { DefinedTheme } from "./define-theme";
+import { readThemeSetting, writeThemeSetting } from "./theme-storage";
 import {
   findThemeById,
   resolveInitialThemeId,
@@ -122,31 +123,22 @@ export function ThemeProvider({
   const [registryThemeId, setRegistryThemeId] = useState<string>(() => {
     if (themeMode !== "registry") return "";
     const initialThemeId = resolveInitialThemeId(themes!, defaultThemeId);
-    if (typeof window === "undefined") return initialThemeId;
     return resolveStoredThemeId(
       themes!,
-      localStorage.getItem(`${storageKey}:theme`),
+      readThemeSetting(`${storageKey}:theme`),
       initialThemeId
     );
   });
 
   const [effects, setEffects] = useState(defaultEffects);
   const [mode, setModeState] = useState<ThemeMode>(() => {
-    if (typeof window === "undefined") return defaultMode;
-    const stored = localStorage.getItem(`${storageKey}:mode`);
+    const stored = readThemeSetting(`${storageKey}:mode`);
     return (stored as ThemeMode) || defaultMode;
   });
 
   const [primaryColor, setPrimaryColorState] = useState(() => {
-    if (typeof window === "undefined") {
-      return (
-        defaultPrimary ??
-        getPreset(defaultPresetId)?.primary ??
-        DEFAULT_PRIMARY_COLOR
-      );
-    }
     return (
-      localStorage.getItem(`${storageKey}:primary`) ??
+      readThemeSetting(`${storageKey}:primary`) ??
       defaultPrimary ??
       getPreset(defaultPresetId)?.primary ??
       DEFAULT_PRIMARY_COLOR
@@ -154,8 +146,7 @@ export function ThemeProvider({
   });
 
   const [presetId, setPresetId] = useState<string | undefined>(() => {
-    if (typeof window === "undefined") return defaultPresetId;
-    return localStorage.getItem(`${storageKey}:preset`) ?? defaultPresetId;
+    return readThemeSetting(`${storageKey}:preset`) ?? defaultPresetId;
   });
 
   const [paletteConfig, setPaletteConfigState] = useState<PaletteConfig>(() => {
@@ -163,8 +154,7 @@ export function ThemeProvider({
       ...DEFAULT_PALETTE_CONFIG,
       ...defaultPaletteConfig,
     };
-    if (typeof window === "undefined") return base;
-    const stored = localStorage.getItem(`${storageKey}:palette`);
+    const stored = readThemeSetting(`${storageKey}:palette`);
     if (!stored) return base;
     try {
       return { ...base, ...(JSON.parse(stored) as PaletteConfig) };
@@ -174,8 +164,7 @@ export function ThemeProvider({
   });
 
   const [density, setDensityState] = useState<BaseNumbersDensity>(() => {
-    if (typeof window === "undefined") return defaultDensity;
-    const stored = localStorage.getItem(`${storageKey}:density`);
+    const stored = readThemeSetting(`${storageKey}:density`);
     return stored === "mobile-friendly" ? "mobile-friendly" : defaultDensity;
   });
 
@@ -361,7 +350,7 @@ export function ThemeProvider({
   const setMode = useCallback(
     (next: ThemeMode) => {
       setModeState(next);
-      localStorage.setItem(`${storageKey}:mode`, next);
+      writeThemeSetting(`${storageKey}:mode`, next);
     },
     [storageKey]
   );
@@ -370,8 +359,8 @@ export function ThemeProvider({
     (color: string) => {
       setPrimaryColorState(color);
       setPresetId(undefined);
-      localStorage.setItem(`${storageKey}:primary`, color);
-      localStorage.removeItem(`${storageKey}:preset`);
+      writeThemeSetting(`${storageKey}:primary`, color);
+      writeThemeSetting(`${storageKey}:preset`, null);
     },
     [storageKey]
   );
@@ -382,8 +371,8 @@ export function ThemeProvider({
       if (!preset) return;
       setPresetId(id);
       setPrimaryColorState(preset.primary);
-      localStorage.setItem(`${storageKey}:primary`, preset.primary);
-      localStorage.setItem(`${storageKey}:preset`, id);
+      writeThemeSetting(`${storageKey}:primary`, preset.primary);
+      writeThemeSetting(`${storageKey}:preset`, id);
     },
     [storageKey]
   );
@@ -392,7 +381,7 @@ export function ThemeProvider({
     (config: Partial<PaletteConfig>) => {
       setPaletteConfigState((prev) => {
         const next = { ...prev, ...config };
-        localStorage.setItem(`${storageKey}:palette`, JSON.stringify(next));
+        writeThemeSetting(`${storageKey}:palette`, JSON.stringify(next));
         return next;
       });
     },
@@ -405,17 +394,16 @@ export function ThemeProvider({
       ...defaultPaletteConfig,
     };
     setPaletteConfigState(base);
-    localStorage.removeItem(`${storageKey}:palette`);
+    writeThemeSetting(`${storageKey}:palette`, null);
   }, [storageKey, defaultPaletteConfig]);
 
   const setDensity = useCallback(
     (next: BaseNumbersDensity) => {
       setDensityState(next);
-      if (next === "mobile-friendly") {
-        localStorage.setItem(`${storageKey}:density`, next);
-      } else {
-        localStorage.removeItem(`${storageKey}:density`);
-      }
+      writeThemeSetting(
+        `${storageKey}:density`,
+        next === "mobile-friendly" ? next : null
+      );
     },
     [storageKey]
   );
@@ -427,7 +415,7 @@ export function ThemeProvider({
         throw new Error(`Unknown theme id: ${id}`);
       }
       setRegistryThemeId(id);
-      localStorage.setItem(`${storageKey}:theme`, id);
+      writeThemeSetting(`${storageKey}:theme`, id);
     },
     [activeThemeId, contextThemes, storageKey]
   );

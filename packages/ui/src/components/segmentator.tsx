@@ -96,11 +96,14 @@ const SEGMENTATOR_DRAG_THRESHOLD_PX = 3;
 const SEGMENTATOR_HAPTIC_PRESS_PATTERN = [20, 30, 15] as const;
 const SEGMENTATOR_HAPTIC_SELECT_MS = 16;
 
-function getPressedItemFromTarget(
+export function getPressedItemFromTarget(
   target: EventTarget | null
 ): HTMLButtonElement | null {
-  if (!(target instanceof Element)) return null;
-  const item = target.closest<HTMLButtonElement>(".aviala-segmentator-item");
+  // `instanceof Element` fails across documents (iframe preview, portal), so
+  // duck-type instead of comparing against this realm's constructor.
+  const element = target as Element | null;
+  if (!element || typeof element.closest !== "function") return null;
+  const item = element.closest<HTMLButtonElement>(".aviala-segmentator-item");
   if (!item || item.disabled) return null;
   return item;
 }
@@ -156,7 +159,21 @@ function buildThumbStyle(): CSSProperties {
   };
 }
 
-export function isSegmentatorDragPointer(pointerType: string): boolean {
+/**
+ * The window that owns `node`. Pointer events and media state never cross
+ * document boundaries, so a group rendered into another document (iframe
+ * preview, portal) must listen on its own view instead of the module global.
+ */
+export function segmentatorOwnerView(
+  node: Node | null | undefined
+): Window | null {
+  return node?.ownerDocument?.defaultView ?? null;
+}
+
+export function isSegmentatorDragPointer(
+  pointerType: string,
+  view?: Window | null
+): boolean {
   if (
     pointerType === "touch" ||
     pointerType === "pen" ||
@@ -164,8 +181,9 @@ export function isSegmentatorDragPointer(pointerType: string): boolean {
   ) {
     return true;
   }
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  const target = view ?? (typeof window !== "undefined" ? window : null);
+  if (!target) return false;
+  return target.matchMedia("(hover: none), (pointer: coarse)").matches;
 }
 
 function getEnabledSegmentatorItems(group: HTMLElement): HTMLButtonElement[] {
@@ -254,10 +272,10 @@ function measureItemThumbMetrics(
   };
 }
 
-function prefersSegmentatorReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+function prefersSegmentatorReducedMotion(view?: Window | null): boolean {
+  const target = view ?? (typeof window !== "undefined" ? window : null);
+  return Boolean(
+    target?.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
 
@@ -704,7 +722,12 @@ function useSegmentatorThumb(
       }
 
       const prev = metricsRef.current;
-      if (prev && !prefersSegmentatorReducedMotion()) {
+      if (
+        prev &&
+        !prefersSegmentatorReducedMotion(
+          segmentatorOwnerView(groupRef.current)
+        )
+      ) {
         const dx = Math.abs(metrics.x - prev.x);
         const dy = Math.abs(metrics.y - prev.y);
         if (Math.hypot(dx, dy) > 1) {
@@ -808,9 +831,9 @@ function useSegmentatorThumb(
     }
 
     const startMetrics = metricsRef.current ?? next;
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedMotion = prefersSegmentatorReducedMotion(
+      segmentatorOwnerView(el)
+    );
 
     if (prefersReducedMotion) {
       syncThumb(next, true);
@@ -871,10 +894,13 @@ function useSegmentatorThumb(
     const layoutObserver = new MutationObserver(() => {
       requestAnimationFrame(updateOverflowAndThumb);
     });
-    layoutObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-density", "data-mode"],
-    });
+    layoutObserver.observe(
+      group.ownerDocument?.documentElement ?? document.documentElement,
+      {
+        attributes: true,
+        attributeFilter: ["data-density", "data-mode"],
+      }
+    );
 
     return () => {
       observer.disconnect();
@@ -1037,7 +1063,9 @@ function SegmentatorGroupRoot({
       });
       if (!result) return;
 
-      const reducedMotion = prefersSegmentatorReducedMotion();
+      const reducedMotion = prefersSegmentatorReducedMotion(
+        segmentatorOwnerView(group)
+      );
 
       if (result.crossed) {
         drag.activeIndex = result.activeIndex;
@@ -1128,7 +1156,9 @@ function SegmentatorGroupRoot({
       }
 
       const vertical = direction === "vertical";
-      const reducedMotion = prefersSegmentatorReducedMotion();
+      const reducedMotion = prefersSegmentatorReducedMotion(
+        segmentatorOwnerView(group)
+      );
       springRef.current.contentX.target = 0;
       springRef.current.contentY.target = 0;
 
@@ -1218,6 +1248,9 @@ function SegmentatorGroupRoot({
 
   const attachWindowDragListeners = useCallback(
     (pointerId: number) => {
+      // The group can live in another document (iframe preview, portal); pointer
+      // events never cross document boundaries, so listen on the group's view.
+      const view = segmentatorOwnerView(groupRef.current) ?? window;
       const onPointerMove = (event: PointerEvent) => {
         const drag = pointerDragRef.current;
         if (!drag || drag.pointerId !== pointerId) return;
@@ -1248,23 +1281,23 @@ function SegmentatorGroupRoot({
         finishPointerInteraction(event.pointerId);
       };
 
-      window.addEventListener("pointermove", onPointerMove, {
+      view.addEventListener("pointermove", onPointerMove, {
         capture: true,
         passive: false,
       });
-      window.addEventListener("pointerup", onPointerEnd, { capture: true });
-      window.addEventListener("pointercancel", onPointerEnd, {
+      view.addEventListener("pointerup", onPointerEnd, { capture: true });
+      view.addEventListener("pointercancel", onPointerEnd, {
         capture: true,
       });
 
       return () => {
-        window.removeEventListener("pointermove", onPointerMove, {
+        view.removeEventListener("pointermove", onPointerMove, {
           capture: true,
         });
-        window.removeEventListener("pointerup", onPointerEnd, {
+        view.removeEventListener("pointerup", onPointerEnd, {
           capture: true,
         });
-        window.removeEventListener("pointercancel", onPointerEnd, {
+        view.removeEventListener("pointercancel", onPointerEnd, {
           capture: true,
         });
       };
@@ -1280,7 +1313,14 @@ function SegmentatorGroupRoot({
   );
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (disabled || !isSegmentatorDragPointer(event.pointerType)) return;
+    if (
+      disabled ||
+      !isSegmentatorDragPointer(
+        event.pointerType,
+        segmentatorOwnerView(event.currentTarget)
+      )
+    )
+      return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
 
     const pressedItem = getPressedItemFromTarget(event.target);
@@ -1307,7 +1347,9 @@ function SegmentatorGroupRoot({
 
     const vertical = direction === "vertical";
     const isSelected = pressedItem.getAttribute("data-selected") === "true";
-    const reducedMotion = prefersSegmentatorReducedMotion();
+    const reducedMotion = prefersSegmentatorReducedMotion(
+      segmentatorOwnerView(group)
+    );
 
     triggerSegmentatorHaptic("press");
     event.preventDefault();
