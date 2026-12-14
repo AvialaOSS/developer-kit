@@ -74,7 +74,8 @@ function readDraft(): Draft {
       saved.displayName === "业务品牌（名称待定）" &&
       typeof saved.seed === "string" &&
       saved.seed.toUpperCase() === DEFAULT_DRAFT.seed
-    ) return DEFAULT_DRAFT;
+    )
+      return DEFAULT_DRAFT;
     return {
       seed:
         typeof saved?.seed === "string" && isBrandSeed(saved.seed)

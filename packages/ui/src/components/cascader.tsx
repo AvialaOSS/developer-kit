@@ -59,12 +59,7 @@ export type CascaderAppearance = "default" | "outline" | "no-background";
 
 /** Figma Cascader Menu Item `Function` variant */
 export type CascaderItemFunction =
-  | "simple"
-  | "checkbox"
-  | "form-checkbox"
-  | "radio"
-  | "form-radio"
-  | "custom";
+  "simple" | "checkbox" | "form-checkbox" | "radio" | "form-radio" | "custom";
 
 /** Figma Cascader Menu Item `Type` variant */
 export type CascaderItemLayout = "default" | "title" | "people" | "custom";

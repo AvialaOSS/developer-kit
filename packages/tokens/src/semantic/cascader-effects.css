@@ -233,9 +233,7 @@
 .aviala-cascader-trigger--no-background[data-state="open"]:not(
     [data-error="true"]
   ),
-.aviala-cascader-trigger--no-background:focus-visible:not(
-    [data-error="true"]
-  ) {
+.aviala-cascader-trigger--no-background:focus-visible:not([data-error="true"]) {
   background-color: var(
     --input-bg-activated,
     var(--cascader-input-color-no-background-background-active)
@@ -647,19 +645,22 @@ html[data-aviala-kbd]
   opacity: var(--input-disabled-opacity, 0.55);
 }
 
-.aviala-cascader-item[data-layout="people"]:not([data-function="form-radio"]):not(
-    [data-function="form-checkbox"]
-  ) {
+.aviala-cascader-item[data-layout="people"]:not(
+    [data-function="form-radio"]
+  ):not([data-function="form-checkbox"]) {
   padding-inline-start: var(--cascader-menu-item-size-people-padding-x-start);
 }
 
 .aviala-cascader-item[data-variant="dangerous"] {
   color: var(--cascader-menu-item-color-dangerous-text-default);
-  background-color: var(--cascader-menu-item-color-dangerous-background-default);
+  background-color: var(
+    --cascader-menu-item-color-dangerous-background-default
+  );
 }
 
 .aviala-cascader-item[data-variant="dangerous"] .aviala-cascader-item__icon,
-.aviala-cascader-item[data-variant="dangerous"] .aviala-cascader-item__function {
+.aviala-cascader-item[data-variant="dangerous"]
+  .aviala-cascader-item__function {
   color: var(--cascader-menu-item-color-dangerous-icon-default);
 }
 

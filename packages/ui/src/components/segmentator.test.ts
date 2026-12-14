@@ -89,7 +89,9 @@ describe("getPressedItemFromTarget", () => {
     expect(getPressedItemFromTarget({} as unknown as EventTarget)).toBeNull();
     const disabled = { disabled: true };
     const target = { closest: () => disabled };
-    expect(getPressedItemFromTarget(target as unknown as EventTarget)).toBeNull();
+    expect(
+      getPressedItemFromTarget(target as unknown as EventTarget)
+    ).toBeNull();
   });
 });
 
@@ -104,7 +106,9 @@ describe("segmentatorOwnerView", () => {
     expect(segmentatorOwnerView(null)).toBeNull();
     expect(segmentatorOwnerView(undefined)).toBeNull();
     expect(
-      segmentatorOwnerView({ ownerDocument: { defaultView: null } } as unknown as Node)
+      segmentatorOwnerView({
+        ownerDocument: { defaultView: null },
+      } as unknown as Node)
     ).toBeNull();
   });
 });

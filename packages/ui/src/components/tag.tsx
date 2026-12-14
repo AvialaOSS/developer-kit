@@ -28,12 +28,12 @@ const tagVariants = cva("aviala-tag", {
     },
     content: {
       text: "",
-      people: "aviala-tag--content-people",
+      people: "",
     },
     lineHeightFix: {
       text: "aviala-tag--lhf-text",
       subtitle: "aviala-tag--lhf-subtitle",
-      off: "aviala-tag--lhf-off",
+      off: "",
     },
   },
   defaultVariants: {

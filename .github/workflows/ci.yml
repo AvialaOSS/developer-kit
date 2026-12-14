@@ -34,6 +34,7 @@ jobs:
       # Icons: build from committed src/components (raw/ is gitignored; no Figma in CI).
       - run: pnpm sync:ald || true
       - run: pnpm build
+      - run: pnpm check:hygiene -- --require-dist
       - name: Verify standalone next docs generation
         run: node scripts/build-next-docs.mjs --out docs-next-dist
       - run: pnpm --filter @aviala-design/spiral smoke:styles

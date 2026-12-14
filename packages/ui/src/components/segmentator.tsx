@@ -724,9 +724,7 @@ function useSegmentatorThumb(
       const prev = metricsRef.current;
       if (
         prev &&
-        !prefersSegmentatorReducedMotion(
-          segmentatorOwnerView(groupRef.current)
-        )
+        !prefersSegmentatorReducedMotion(segmentatorOwnerView(groupRef.current))
       ) {
         const dx = Math.abs(metrics.x - prev.x);
         const dy = Math.abs(metrics.y - prev.y);

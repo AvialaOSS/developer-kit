@@ -163,7 +163,11 @@ function SlotsAndDangerousSelectSample() {
         </SelectHeader>
         <SelectItemGroup label="Workspace">
           {filtered.map((item) => (
-            <SelectItem key={item.value} value={item.value} itemFunction="action">
+            <SelectItem
+              key={item.value}
+              value={item.value}
+              itemFunction="action"
+            >
               {item.label}
             </SelectItem>
           ))}
@@ -926,7 +930,10 @@ function CascaderPage() {
             {
               label: "regular",
               cells: APPEARANCES.map((appearance) => (
-                <RegionCascaderSample key={appearance} appearance={appearance} />
+                <RegionCascaderSample
+                  key={appearance}
+                  appearance={appearance}
+                />
               )),
             },
             {
@@ -1851,11 +1858,7 @@ function SelectPage() {
             {
               label: "outline",
               cells: (["regular", "big"] as const).map((size) => (
-                <TeamSelectSample
-                  key={size}
-                  size={size}
-                  appearance="outline"
-                />
+                <TeamSelectSample key={size} size={size} appearance="outline" />
               )),
             },
             {
