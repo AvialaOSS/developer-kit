@@ -62,6 +62,6 @@ Export writes to `packages/icons/raw/.staging/` first. Promote into `raw/` only 
 
 After export, see `packages/icons/raw/manifest.json` (includes `skipped` when you chose skip).
 
-## Cursor MCP
+## Figma MCP Setup
 
-Add a Figma MCP server in Cursor settings pointing at `FIGMA_ACCESS_TOKEN`.
+Configure the Figma MCP server in your AI client (Antigravity, Claude Code, Cursor, Codex, etc.) with `FIGMA_ACCESS_TOKEN` or OAuth so `get_design_context`, `get_variable_defs`, `get_metadata`, `get_screenshot`, and `use_figma` are available.

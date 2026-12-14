@@ -9,22 +9,40 @@ audience: maintainer
 ## API
 
 ```tsx
-import { generateTheme, applyTheme, presets } from "@aviala-design/tokens";
-import { ThemeProvider, useTheme } from "@aviala-design/spiral";
+import {
+  generateTheme,
+  applyTheme,
+  applyProjectTheme,
+  presets,
+} from "@aviala-design/tokens";
+import { ThemeProvider, defineTheme, useTheme } from "@aviala-design/spiral";
 
-const vars = generateTheme({ mode: "dark", primary: "#165DFF" });
-applyTheme(vars);
-
-<ThemeProvider defaultPresetId="default">
+// Built-in ALD static theme (variables already ship in @aviala-design/spiral/styles.css)
+<ThemeProvider defaultMode="light" defaultPresetId="ald">
   <App />
 </ThemeProvider>;
+
+// ThemeCat 0.2.0 package (recommended for custom / business themes)
+<ThemeProvider theme={omniWeb}>
+  <App />
+</ThemeProvider>;
+
+// Or register multiple themes via defineTheme({ package, base })
+const ocean = defineTheme({ package: themePackage, base: baseRelease });
+<ThemeProvider themes={[ocean]} defaultThemeId={ocean.id}>
+  <App />
+</ThemeProvider>;
+
+// Programmatic runtime vars
+const vars = generateTheme({ mode: "dark", primary: "#165DFF" });
+applyTheme(vars);
 ```
 
 ## Dynamic primary
 
 Uses `@aviala-design/color` `palette.generate()` with **designer step map** (8/10/7/5/4/2) — not fixed palette index.
 
-## Static ALD theme
+## Static ALD theme (legacy Node helper)
 
 Node-only entry (reads `packages/tokens/source/ald/`):
 

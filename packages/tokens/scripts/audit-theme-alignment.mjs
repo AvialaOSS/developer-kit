@@ -235,7 +235,7 @@ const md = [
   "",
   "## 已确认的处理规则",
   "",
-  "缺失依赖完整导入；特效支持 ON/OFF；旧名持续兼容直至明确破坏性升级；text-normal-text-white 允许随模式反转。详细实施规则见 ../THEME_ENGINE_PLAN.md。",
+  "缺失依赖完整导入；特效支持 ON/OFF；旧名持续兼容直至明确破坏性升级；text-normal-text-white 允许随模式反转。详细实施规则见 ./THEME_ENGINE_PLAN.md。",
   "",
 ];
 writeFileSync(join(out, "ALIGNMENT.md"), md.join("\n"));

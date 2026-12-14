@@ -25,7 +25,7 @@ When you add a new `*-effects.css` or `*-extras.css`, update `STANDALONE_CSS_MAN
 
 ## Class ↔ CSS (both directions)
 
-After renames or new `aviala-*` classes, run the cross-check from root `AGENTS.md` (emitted classes vs styled classes). Ghost classes (emitted, never styled) are bugs unless they match the known false-positive baseline. Prefer mapping unused variants to `""` instead of empty semantic class names.
+After renames or new `aviala-*` classes, run `pnpm check:hygiene` (which runs the bidirectional emitted-class vs styled-CSS check from `AGENTS.md`). Ghost classes (emitted, never styled) are bugs unless they match the known 5-item false-positive baseline. Prefer mapping unused variants to `""` instead of empty semantic class names.
 
 ## Residual Tailwind
 

@@ -38,7 +38,25 @@ export function App() {
 }
 ```
 
-`ThemeProvider` also auto-initializes keyboard focus handling (`initKeyboardFocus`) — do not call it manually. Custom themes go through `defineTheme({ package, base })` and the `themes` registry prop.
+`ThemeProvider` also auto-initializes keyboard focus handling (`initKeyboardFocus`) — do not call it manually. Custom themes go through `defineTheme({ package, base })` and the `themes` registry prop, or pass a ThemeCat 0.2.0 package directly via `<ThemeProvider theme={omniWeb}>`.
+
+## ThemeCat packages
+
+Install a published ThemeCat 0.2.0 theme (or local `.tgz` draft) alongside Spiral v4 and pass its default export directly to `ThemeProvider`:
+
+```tsx
+import "@aviala-design/spiral/styles.css";
+import { ThemeProvider, Button } from "@aviala-design/spiral";
+import omniWeb from "@aviala-bot/omniweb";
+
+export function App() {
+  return (
+    <ThemeProvider theme={omniWeb}>
+      <Button mode="primary">Save</Button>
+    </ThemeProvider>
+  );
+}
+```
 
 ## Form subpath
 
@@ -65,6 +83,7 @@ Hosted copies (same data, refreshed on every `next` push):
 
 - <https://avialaoss.github.io/developer-kit/component-catalog.json>
 - <https://avialaoss.github.io/developer-kit/props.json>
+- <https://avialaoss.github.io/developer-kit/token-index.json> (compact ALD component-token index)
 
 Coding agents: start from <https://avialaoss.github.io/developer-kit/llms.txt>.
 

@@ -16,8 +16,9 @@ Spiral 使用 **pnpm workspace** + **Turborepo** 管理 monorepo。本文档汇�
 
 ```bash
 pnpm install
-pnpm sync:ald          # 同步 ALD 设计 token 到 packages/tokens/source/ald
-pnpm build             # 构建全部 workspace（Turbo 拓扑排序）
+pnpm --filter @spiral/playground dev   # 零构建开发，tokens vite-plugin 直接从源码热重载
+# 或构建全部产物（CI / 发版前）：
+pnpm build
 ```
 
 **Workspace 包一览（6 个 `package.json`）：**
@@ -44,29 +45,46 @@ pnpm --filter <包名> <script>
 
 在仓库根目录执行 `pnpm <script>`。
 
-| 命令                    | 说明                                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`            | Turbo 并行构建全部 workspace（`dependsOn: ^build`）                                                                 |
-| `pnpm dev`              | Turbo 启动各包 `dev`（持久任务，不缓存）                                                                            |
-| `pnpm lint`             | Turbo 运行各包 `eslint .`，再补跑根 `scripts/` 与 `eslint.config.mjs`（见 [LINTING.md](./LINTING.md)）              |
-| `pnpm lint:fix`         | 单次全仓 `eslint --fix`                                                                                             |
-| `pnpm format`           | `prettier --write .`                                                                                                |
-| `pnpm format:check`     | `prettier --check .`（CI 门禁）                                                                                     |
-| `pnpm typecheck`        | Turbo 运行各包 `typecheck`（依赖上游 `build`）                                                                      |
-| `pnpm clean`            | Turbo 清理各包产物，并删除根 `node_modules`                                                                         |
-| `pnpm sync:ald`         | 从本地 ALD 仓库复制 token 到 `packages/tokens/source/ald`                                                           |
-| `pnpm icons:export`     | 从 Icons File **已发布 library catalog** 导出 SVG（经 `raw/.staging/` 再 promote）；TTY 可对失败项 retry/skip/abort |
-| `pnpm icons:export:dry` | 图标导出预检（不写入文件）                                                                                          |
-| `pnpm icons:build`      | 仅运行 `@aviala-design/icons` 的 SVGR 构建                                                                          |
-| `pnpm icons:sync`       | 图标导出 + `@aviala-design/icons` 完整构建                                                                          |
+| 命令                     | 说明                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`             | Turbo 并行构建全部 workspace（`dependsOn: ^build`）                                                                 |
+| `pnpm dev`               | Turbo 启动各包 `dev`（持久任务，不缓存）                                                                            |
+| `pnpm lint`              | Turbo 运行各包 `eslint .`，再补跑根 `scripts/` 与 `eslint.config.mjs`（见 [LINTING.md](./LINTING.md)）              |
+| `pnpm lint:fix`          | 单次全仓 `eslint --fix`                                                                                             |
+| `pnpm format`            | `prettier --write .`                                                                                                |
+| `pnpm format:check`      | `prettier --check .`（CI 门禁）                                                                                     |
+| `pnpm typecheck`         | Turbo 运行各包 `typecheck`（依赖上游 `build`）                                                                      |
+| `pnpm test`              | Turbo 运行各包 `test`（tokens `node:test` + ui `vitest`）                                                           |
+| `pnpm check:hygiene`     | 跨平台卫生检查（`aviala-*` 类与 CSS 双向同步、硬编码色、内联 SVG 白名单、`/form` 隔离、skills 同步、文档契约）      |
+| `pnpm skills:install`    | 将 `skills/` 同步到 Antigravity / Claude Code / Cursor / Codex 全局目录                                             |
+| `pnpm clean`             | Turbo 清理各包产物，并删除根 `node_modules`                                                                         |
+| `pnpm sync:ald`          | 从本地 ALD 仓库复制 token 到 `packages/tokens/source/ald`                                                           |
+| `pnpm sync:themebuilder` | 同步 ThemeBuilder 变量导出                                                                                          |
+| `pnpm icons:export`      | 从 Icons File **已发布 library catalog** 导出 SVG（经 `raw/.staging/` 再 promote）；TTY 可对失败项 retry/skip/abort |
+| `pnpm icons:export:dry`  | 图标导出预检（不写入文件）                                                                                          |
+| `pnpm icons:build`       | 仅运行 `@aviala-design/icons` 的 SVGR 构建                                                                          |
+| `pnpm icons:build:merge` | 仅重新生成 `raw/` 中存在的图标（局部导出后使用）                                                                    |
+| `pnpm icons:sync`        | 图标导出 + `@aviala-design/icons` 完整构建                                                                          |
+| `pnpm changelog:check`   | 检查 UI changeset 与组件 changelog 配对                                                                             |
+| `pnpm version:packages`  | `changeset version` + 为组件 changelog 盖章版本号                                                                   |
+| `pnpm release:publish`   | 构建可发布包并执行 `changeset publish`                                                                              |
 
 ---
 
 ## Apps
 
-### Spiral Docs（已迁出本仓库）
+### Spiral v4 文档站（`next` 通道，主文档）
 
-公开文档站源码现位于 `avialaWebsite/apps/spiral-docs`，通过 npm 上已发布的 `@aviala-design/*` 消费本库，并随 Hugo 站部署到 `/docs/spiral/`。
+由 `scripts/build-next-docs.mjs` 生成并随 `pages-next.yml` 部署到 <https://avialaoss.github.io/developer-kit/>（含 `llms.txt`、`component-catalog.json`、`props.json`、`token-index.json`）。
+
+```bash
+pnpm build
+node scripts/build-next-docs.mjs --out docs-next-dist
+```
+
+### Spiral v3 公开文档站（旧版）
+
+v3 公开文档站源码位于 `avialaWebsite/apps/spiral-docs`，通过 npm 上已发布的 v3 `@aviala-design/*` 消费本库，并随 Hugo 站部署到 `/docs/spiral/`。
 
 在 `avialaWebsite` 仓库运行：
 
@@ -156,54 +174,19 @@ Figma 图标 → SVGR → React 组件。
 ### 日常组件开发
 
 ```bash
-pnpm sync:ald                    # token 有更新时
-pnpm --filter @aviala-design/tokens build
-pnpm --filter @aviala-design/spiral dev # 或 build 一次后：
-pnpm --filter @spiral/playground dev
-```
-
-### Storybook 预览
-
-```bash
-pnpm build                       # 确保依赖包已构建
+pnpm --filter @spiral/playground dev   # 零构建开发，tokens vite-plugin 直接热重载
+# 或打开 Storybook：
 pnpm --filter @spiral/docs dev
-```
-
-### 公开文档站
-
-组件改动需要先发版，文档站才会更新：
-
-```bash
-pnpm changeset                   # 记录版本变更
-# 合并到 main 后由 release.yml 发布到 npm
-```
-
-发布成功后 Spiral 会向 avialaWebsite 派发 `spiral-released`：脚手架自动开 docs PR（manifest / stubs、workspace 依赖 + lockfile bump）。人工按 bot checklist 补文档后把 manifest 标为 `ready` 并更新 `default`。详见 `avialaWebsite/docs/SPIRAL_DOCS_DISPATCH.md`。
-
-### 图标同步（Figma → 代码）
-
-```bash
-pnpm icons:export:dry            # 预检
-pnpm icons:sync                  # 导出 + 构建 @aviala-design/icons
-pnpm build                       # 刷新依赖图标的包
-```
-
-可选过滤器与 CLI 参数见 [figma-mcp.md](./figma-mcp.md#icons-export-workflow)。
-
-### ALD token 更新
-
-```bash
-pnpm sync:ald
-pnpm --filter @aviala-design/tokens build
-pnpm build
 ```
 
 ### 全量验证（与 CI 一致）
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm sync:ald || true            # CI 无 ALD 时跳过
 pnpm build
+node scripts/build-next-docs.mjs --out docs-next-dist
+pnpm check:hygiene -- --require-dist
+pnpm --filter @aviala-design/spiral smoke:styles
 pnpm typecheck
 pnpm lint
 pnpm format:check
@@ -227,6 +210,9 @@ pnpm test
 | `packages/tokens/scripts/build-css.mjs`           | 经 `@aviala-design/tokens build` 调用                          | 生成各 `*-effects.css` 等 CSS 产物                               |
 | `packages/ui/scripts/copy-css.mjs`                | 经 `@aviala-design/spiral build` 调用                          | 复制样式到 `dist/styles.css`                                     |
 | `packages/ui/scripts/generate-props.mjs`          | 经 `@aviala-design/spiral build` 调用                          | react-docgen-typescript 生成 `dist/props.json`，随包发布给文档站 |
+| `scripts/build-next-docs.mjs`                     | `node scripts/build-next-docs.mjs --out docs-next-dist`        | 生成 Spiral v4 静态站与 `llms.txt`/`token-index.json`            |
+| `scripts/check-hygiene.mjs`                       | `pnpm check:hygiene`                                           | 跨平台检查类↔CSS、硬编码色、内联 SVG、`/form`、skills、文档契约  |
+| `scripts/install-skills.mjs`                      | `pnpm skills:install`                                          | 同步 `skills/` 到多客户端全局目录                                |
 
 **`export-icons.mjs` 额外 CLI 参数：**
 
@@ -241,7 +227,7 @@ node scripts/figma-export/export-icons.mjs --no-clean   # 保留旧 raw SVG（�
 
 ### CI（`.github/workflows/ci.yml`）
 
-触发：`push` / `pull_request` → `main`（Node 22 + pnpm 9）
+触发：`push` / `pull_request` → `main`、`next`（Node 22 + pnpm 9）
 
 | 步骤     | 命令 / 动作                                                                |
 | -------- | -------------------------------------------------------------------------- |
@@ -249,6 +235,9 @@ node scripts/figma-export/export-icons.mjs --no-clean   # 保留旧 raw SVG（�
 | 安装     | `pnpm install --frozen-lockfile`                                           |
 | 同步 ALD | `pnpm sync:ald \|\| true`                                                  |
 | 构建     | `pnpm build`（icons 从已提交的 `packages/icons/src` 构建，**不调 Figma**） |
+| 静态文档 | `node scripts/build-next-docs.mjs --out docs-next-dist`                    |
+| 卫生门禁 | `pnpm check:hygiene -- --require-dist`                                     |
+| 样式冒烟 | `pnpm --filter @aviala-design/spiral smoke:styles`                         |
 | 类型检查 | `pnpm typecheck`                                                           |
 | Lint     | `pnpm lint`（零 error 门禁，warning 见 [LINTING.md](./LINTING.md)）        |
 | 格式检查 | `pnpm format:check`                                                        |

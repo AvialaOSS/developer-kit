@@ -16,7 +16,7 @@ audience: maintainer
 
 ## ALD tokens
 
-Local export: `packages/tokens/source/ald/` (sync via `pnpm sync:ald`).
+Canonical standard project: `packages/tokens/source/theme-engine/ald.project.json` (legacy raw export: `packages/tokens/source/ald/` via `pnpm sync:ald`).
 `control/*` lives in `Components/token-colors/` (no separate control collection).
 
 Semantic step mapping (designer-defined):
@@ -36,7 +36,8 @@ Semantic step mapping (designer-defined):
 
 - Never hardcode colors; use CSS variables from `@aviala-design/tokens`
 - Never import `lucide-react`
-- New components: follow Components Figma section order — prefer **Basic Input**, then **System Composition**, then later sections
+- Never add `@radix-ui/*` dependencies (Spiral v4 uses `@ui-sdk/core` + `@ui-sdk/react`)
+- Align new/updated components and component tokens with Figma and `ald.project.json` (use `ald-align` for designer Base alignment)
 
 ## Quick check
 

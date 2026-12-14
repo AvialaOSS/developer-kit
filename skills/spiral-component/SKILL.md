@@ -8,12 +8,12 @@ audience: maintainer
 
 ## Steps
 
-1. Read component spec from Components Figma (`aykyMmGyzVPkAsf8oRBZg0`) — when prioritizing new work, prefer **Basic Input**, then **System Composition**
+1. Read component spec from Components Figma (`aykyMmGyzVPkAsf8oRBZg0`)
 2. Map variants to `@aviala-design/tokens` CSS variables (no magic numbers)
 3. Use `@aviala-design/icons` for icons
-4. Base on Radix primitives where applicable (shadcn pattern)
+4. Build on `@ui-sdk/core` + `@ui-sdk/react` primitives where applicable (Radix-free)
 5. Add `*.stories.tsx` under `packages/ui/src/components/`
-6. Export from `packages/ui/src/index.ts`
+6. Export public non-form components from `packages/ui/src/index.ts` (form bindings belong in `packages/ui/src/form.ts`)
 7. If the change is user-visible: update `packages/ui/changelogs/{DisplayName}.md` **and** add a changeset — follow skill `spiral-changelog` for Unreleased / Chinese bullets / stamping rules
 
 ## File layout
@@ -67,11 +67,10 @@ Build emits `dist/component-changelogs.json` (export `@aviala-design/spiral/comp
 
 After creating or modifying a component:
 
-1. Run `pnpm typecheck` — must pass with no new errors.
+1. Run `pnpm typecheck` and `pnpm check:hygiene` — both must pass with no new errors.
 2. Open Storybook (`pnpm --filter @spiral/docs dev`) — confirm the component story renders with all variants.
-3. Confirm no hardcoded colors (no hex/rgb) and no `lucide-react` imports in the component file.
-4. Confirm the component is re-exported from `packages/ui/src/index.ts`.
-5. If user-visible: confirm `changelogs/{DisplayName}.md` is updated and a changeset exists.
+3. Confirm the component is re-exported from `packages/ui/src/index.ts` (or `src/form.ts` for form bindings).
+4. If user-visible: confirm `changelogs/{DisplayName}.md` is updated and a changeset exists.
 
 ## Storybook
 

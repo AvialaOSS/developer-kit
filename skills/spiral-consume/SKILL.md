@@ -61,5 +61,5 @@ export function App() {
 
 - Spiral v4 docs site: <https://avialaoss.github.io/developer-kit/>
 - Coding-agent guide: <https://avialaoss.github.io/developer-kit/llms.txt>
-- Machine endpoints: <https://avialaoss.github.io/developer-kit/component-catalog.json> · <https://avialaoss.github.io/developer-kit/props.json>
+- Machine endpoints: <https://avialaoss.github.io/developer-kit/component-catalog.json> · <https://avialaoss.github.io/developer-kit/props.json> · <https://avialaoss.github.io/developer-kit/token-index.json>
 - Library contribution: [developer-kit `AGENTS.md`](https://github.com/AvialaOSS/developer-kit/blob/main/AGENTS.md)

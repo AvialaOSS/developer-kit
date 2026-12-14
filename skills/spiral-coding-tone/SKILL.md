@@ -15,18 +15,17 @@ audience: maintainer
 - Match existing `packages/ui` structure: flat `components/{name}.tsx` + `{name}.stories.tsx` (subfolders only for compound components like `date-picker/`).
 - Style via `@aviala-design/tokens` CSS variables — no magic hex/rgb.
 - Icons from `@aviala-design/icons` only — no `lucide-react`, no inline SVG.
-- Prefer Radix / shadcn patterns already used in the package.
+- Prefer `@ui-sdk/core` + `@ui-sdk/react` primitives already used in the package (no `@radix-ui/*`).
 - Comments: **English**, sparse — explain non-obvious intent, not what the code already says.
 
 ## Verify
 
 After implementing or refactoring code in `packages/ui`:
 
-1. Run `pnpm typecheck` — must pass with no new errors.
+1. Run `pnpm typecheck` and `pnpm check:hygiene` — must pass with no new errors.
 2. Run `pnpm --filter @spiral/playground dev` and `pnpm --filter @spiral/docs dev` — confirm the component renders without console errors.
-3. Grep the changed files for forbidden patterns: no hardcoded hex/rgb colors, no `lucide-react` imports, no inline SVG.
-4. Confirm file naming matches the flat layout: `components/{name}.tsx` + `{name}.stories.tsx` (subfolder only for compound components).
-5. Review commit message: English subject, correct scope (`fix(ui):`, `fix(tokens):`, etc.), no Chinese subject line.
+3. Confirm file naming matches the flat layout: `components/{name}.tsx` + `{name}.stories.tsx` (subfolder only for compound components).
+4. Review commit message: English subject, correct scope (`feat(ui):`, `fix(ui):`, `fix(tokens):`, etc.), no Chinese subject line.
 
 ## Commits and PRs (Spiral)
 

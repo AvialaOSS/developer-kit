@@ -16,7 +16,7 @@ Use these probes to confirm the audience split. Each side must succeed **without
 
 **Pass criteria:**
 
-1. Empty Vite + React app (no `tailwindcss` in `package.json`).
+1. Empty Vite + React `>=19` app (no `tailwindcss` in `package.json`).
 2. App entry matches:
 
    ```tsx
@@ -25,6 +25,7 @@ Use these probes to confirm the audience split. Each side must succeed **without
    ```
 
 3. Primary `Button` renders with ALD styling (filled primary, layout utilities present).
+4. Optional ThemeCat 0.2.0 check: `<ThemeProvider theme={omniWeb}>` applies without `defineTheme`.
 
 ## Maintainer probe
 

@@ -63,7 +63,7 @@ for (const token of project.tokens.filter((t) => t.layer === "component")) {
             status: "intentionally-unused",
             reason:
               "User confirmed continuous tables with zero row/column gaps on 2026-09-24; retain this token without a Web consumer.",
-            evidence: "docs/theme-engine/TABLE_MIGRATION.md",
+            evidence: "docs/archive/theme-engine-migration/TABLE_MIGRATION.md",
           },
         }
       : reason
@@ -71,7 +71,7 @@ for (const token of project.tokens.filter((t) => t.layer === "component")) {
             review: {
               status: "surface-not-implemented",
               reason,
-              evidence: "docs/theme-engine/CARD_MIGRATION.md",
+              evidence: "docs/archive/theme-engine-migration/CARD_MIGRATION.md",
             },
           }
         : {}),
@@ -103,7 +103,8 @@ const entries = [...groups]
         ? {
             reason:
               "User confirmed design-only placeholder helpers on 2026-09-24.",
-            evidence: "docs/theme-engine/LAYOUT_HELPER_MIGRATION.md",
+            evidence:
+              "docs/archive/theme-engine-migration/LAYOUT_HELPER_MIGRATION.md",
           }
         : absence
           ? { reason: absence }
@@ -195,7 +196,7 @@ const surfaceLines = [
   "\n这些项目仍计入待验收范围；不自动用相近名称替换现有绑定，也不按直接引用率判定完成。\n",
 ];
 writeFileSync(
-  resolve(root, "docs/theme-engine/COMPONENT_MIGRATION.md"),
+  resolve(root, "docs/archive/theme-engine-migration/COMPONENT_MIGRATION.md"),
   lines.join("\n") +
     entryLines.join("\n") +
     surfaceLines.join("\n") +
