@@ -44,6 +44,32 @@ export function App() {
 
 `defaultPresetId="ald"` uses the built-in ALD static theme (variables are already in `styles.css`). Wrap the tree that uses Spiral components in `ThemeProvider`. `ThemeProvider` also auto-initializes `initKeyboardFocus` — do not call it manually. Custom themes: `defineTheme({ package, base })` + the `themes` registry prop.
 
+## ThemeCat packages
+
+The omniWeb preview includes its matching Base snapshot. Install it alongside Spiral v4 and pass its default export directly to ThemeProvider.
+
+```bash
+pnpm add @aviala-design/spiral@next @aviala-bot/omniweb@next
+```
+
+For an unpublished ThemeCat draft, install its local .tgz instead of the registry theme. The same entry point works for archives generated in the 0.2.0 format.
+
+```tsx
+import "@aviala-design/spiral/styles.css";
+import { ThemeProvider, Button } from "@aviala-design/spiral";
+import omniWeb from "@aviala-bot/omniweb";
+
+export function App() {
+  return (
+    <ThemeProvider theme={omniWeb}>
+      <Button mode="primary">Save</Button>
+    </ThemeProvider>
+  );
+}
+```
+
+When upgrading from a 0.1.0 draft, remove the manual Base import and the call to `defineTheme`. Tools that need the raw files can still use the package's `/theme.json` and `/base-release.json` subpaths.
+
 ## Entries
 
 | Import                       | Contents                                                  | Extra peers                       |

@@ -10,6 +10,7 @@ export * from "./engine/themebuilder-export";
 export * from "./engine/preset-colors";
 export * from "./engine/content-hash";
 export * from "./engine/theme-package";
+export * from "./engine/theme-archive";
 export * from "./engine/semantic-ramp";
 export * from "./engine/upgrade-review";
 export * from "./engine/project-compatibility";

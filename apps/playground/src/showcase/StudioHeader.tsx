@@ -231,6 +231,10 @@ export function StudioHeader() {
             </PopoverContent>
           </Popover>
 
+          <Button asChild mode="noBackground" size="small">
+            <a href="/theme">业务主题</a>
+          </Button>
+
           <span aria-hidden className="studio-divider" />
 
           <Button
