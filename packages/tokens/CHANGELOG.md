@@ -1,5 +1,16 @@
 # @aviala-design/tokens
 
+## 3.0.0-next.2
+
+### Minor Changes
+
+- 4fe4df4: Add Cascader trigger `appearance` (outline / no-background) with gradient outline borders, plus `CascaderItem` `variant="dangerous"`, `layout="people"` (avatar + subtitle) and a MoreFunction slot, backed by 24 new `cascaderInput` / `cascaderMenuItem` component tokens. Cascader menu items now share Select's interaction model: 250ms transitions, keyboard-only highlight, no spatial focus ring on rows, and no pointer events on disabled rows. Drop the unimplemented `"search"` value from `CascaderItemFunction`; use `CascaderSearch` at the top of the menu instead.
+- f3c4374: Share a private npm theme archive generator across ThemeCat and the playground. Generated 0.2.0 packages export a ready-to-use Spiral DefinedTheme by default and retain both JSON subpaths for tools.
+
+### Patch Changes
+
+- 258af92: Use linked, consecutive month columns for DatePicker range selection, matching the Figma layout with per-endpoint date/time footers and a shared month window. Preserve the single-date layout and explicit time overrides, and paint cross-month ranges only in their owning month.
+
 ## 3.0.0-next.1
 
 ### Minor Changes
