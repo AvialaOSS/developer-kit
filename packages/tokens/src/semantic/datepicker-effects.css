@@ -692,6 +692,31 @@
     );
 }
 
+.aviala-datepicker-calendar[data-columns="2"] {
+  width: auto;
+  flex-direction: row;
+  gap: 0;
+}
+
+.aviala-datepicker-calendar__column {
+  display: flex;
+  box-sizing: border-box;
+  width: var(--datepicker-panel-width, 290px);
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--date-picker-list-size-gap);
+}
+
+.aviala-datepicker-calendar__column[data-column="start"] {
+  width: var(--datepicker-panel-width, 300px);
+  border-inline-end: 1px solid var(--date-picker-list-color-border-default);
+}
+
+.aviala-datepicker-calendar__column[data-column="end"] {
+  width: var(--datepicker-panel-width, 280px);
+  border-inline-start: 1px solid var(--date-picker-list-color-border-default);
+}
+
 .aviala-datepicker-calendar__body {
   display: flex;
   height: var(

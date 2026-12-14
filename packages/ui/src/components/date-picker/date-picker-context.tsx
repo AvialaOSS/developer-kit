@@ -39,8 +39,14 @@ export type DatePickerContextValue = {
   enableTime: boolean;
   activePanel: DatePickerPanel;
   setActivePanel: (panel: DatePickerPanel) => void;
+  endActivePanel: DatePickerPanel;
+  setEndActivePanel: (panel: DatePickerPanel) => void;
   timeValue: DatePickerTimeValue;
   setTimeValue: (value: DatePickerTimeValue) => void;
+  endTimeValue: DatePickerTimeValue;
+  setEndTimeValue: (value: DatePickerTimeValue) => void;
+  revealDay: (date: Date) => void;
+  rangeColumn?: DatePickerRangeSlot;
   /** The element that opened the popover, used to restore focus on close. */
   triggerRef: MutableRefObject<HTMLElement | null>;
   /**

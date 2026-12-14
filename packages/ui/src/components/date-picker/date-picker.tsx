@@ -24,6 +24,7 @@ import {
   type CSSProperties,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MutableRefObject,
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/utils";
@@ -170,8 +171,12 @@ export function DatePicker(props: DatePickerProps) {
     undefined
   );
   const [activePanel, setActivePanel] = useState<DatePickerPanel>("date");
+  const [endActivePanel, setEndActivePanel] = useState<DatePickerPanel>("date");
   const [internalTime, setInternalTime] = useState<DatePickerTimeValue>(
     defaultTimeValue ?? { hours: 17, minutes: 0 }
+  );
+  const [internalEndTime, setInternalEndTime] = useState<DatePickerTimeValue>(
+    () => defaultTimeValue ?? timeValueProp ?? { hours: 17, minutes: 0 }
   );
 
   const isOpenControlled = openProp !== undefined;
@@ -193,13 +198,21 @@ export function DatePicker(props: DatePickerProps) {
 
   // A separately configured time keeps its own state. Otherwise the selected
   // Date is authoritative, including subsequent controlled value updates.
-  const timeAnchor =
-    mode === "single" ? singleValue : (rangeValue.from ?? rangeValue.to);
+  const timeAnchor = mode === "single" ? singleValue : rangeValue.from;
   const timeValue =
     timeValueProp ??
     (defaultTimeValue === undefined && timeAnchor
       ? { hours: timeAnchor.getHours(), minutes: timeAnchor.getMinutes() }
       : internalTime);
+  const endTimeAnchor = mode === "range" ? rangeValue.to : undefined;
+  const endTimeValue =
+    timeValueProp ??
+    (defaultTimeValue === undefined && endTimeAnchor
+      ? {
+          hours: endTimeAnchor.getHours(),
+          minutes: endTimeAnchor.getMinutes(),
+        }
+      : internalEndTime);
 
   const setTimeValue = useCallback(
     (next: DatePickerTimeValue) => {
@@ -235,9 +248,10 @@ export function DatePicker(props: DatePickerProps) {
         from: currentRange.from
           ? applyTimeToDate(currentRange.from, next.hours, next.minutes)
           : undefined,
-        to: currentRange.to
-          ? applyTimeToDate(currentRange.to, next.hours, next.minutes)
-          : undefined,
+        to:
+          timeValueProp !== undefined && currentRange.to
+            ? applyTimeToDate(currentRange.to, next.hours, next.minutes)
+            : currentRange.to,
       };
       if (!controlled) {
         setInternalRange(merged);
@@ -294,6 +308,7 @@ export function DatePicker(props: DatePickerProps) {
     if (!open) {
       setRangeDraftFrom(undefined);
       setActivePanel("date");
+      setEndActivePanel("date");
       setActiveRangeSlot("start");
       return;
     }
@@ -381,6 +396,51 @@ export function DatePicker(props: DatePickerProps) {
     [mode, props]
   );
 
+  const setEndTimeValue = useCallback(
+    (next: DatePickerTimeValue) => {
+      if (timeValueProp !== undefined) {
+        setTimeValue(next);
+        return;
+      }
+      setInternalEndTime(next);
+      onTimeChange?.(next);
+      if (!enableTime || mode !== "range") return;
+      const currentRange =
+        (props as DatePickerRangeProps).value !== undefined
+          ? ((props as DatePickerRangeProps).value ?? {})
+          : internalRange;
+      if (!currentRange.to) return;
+      commitRange({
+        from: currentRange.from,
+        to: applyTimeToDate(currentRange.to, next.hours, next.minutes),
+      });
+    },
+    [
+      commitRange,
+      enableTime,
+      internalRange,
+      mode,
+      onTimeChange,
+      props,
+      setTimeValue,
+      timeValueProp,
+    ]
+  );
+
+  const revealDay = useCallback(
+    (day: Date) => {
+      const target = new Date(day.getFullYear(), day.getMonth(), 1);
+      const offset = monthDiff(viewMonth, target);
+      const visibleMonths = mode === "range" ? 2 : 1;
+      if (offset < 0) {
+        setViewMonth(target);
+      } else if (offset >= visibleMonths) {
+        setViewMonth(addMonths(target, 1 - visibleMonths));
+      }
+    },
+    [mode, viewMonth]
+  );
+
   const commitTypedValue = useCallback(
     (text: string) => {
       const trimmed = text.trim();
@@ -427,14 +487,14 @@ export function DatePicker(props: DatePickerProps) {
         return false;
       }
 
-      const withTime = (date: Date) =>
-        enableTime
-          ? applyTimeToDate(date, timeValue.hours, timeValue.minutes)
-          : date;
+      const withTime = (date: Date, time: DatePickerTimeValue) =>
+        enableTime ? applyTimeToDate(date, time.hours, time.minutes) : date;
 
       const next: DateRange = {
-        from: parsedRange.from ? withTime(parsedRange.from) : undefined,
-        to: parsedRange.to ? withTime(parsedRange.to) : undefined,
+        from: parsedRange.from
+          ? withTime(parsedRange.from, timeValue)
+          : undefined,
+        to: parsedRange.to ? withTime(parsedRange.to, endTimeValue) : undefined,
       };
       setRangeDraftFrom(
         next.to ? undefined : next.from ? startOfDay(next.from) : undefined
@@ -451,6 +511,7 @@ export function DatePicker(props: DatePickerProps) {
       commitRange,
       commitSingle,
       enableTime,
+      endTimeValue,
       maxDate,
       minDate,
       mode,
@@ -468,12 +529,11 @@ export function DatePicker(props: DatePickerProps) {
       if (disabled || isDateDisabled(date, minDate, maxDate)) return;
       const day = startOfDay(date);
       setFocusedDay(day);
+      revealDay(day);
 
-      if (!isSameMonth(day, viewMonth)) {
-        setViewMonth(new Date(day.getFullYear(), day.getMonth(), 1));
-      }
-
-      const switchToTime = options?.switchToTime ?? enableTime;
+      // Range columns switch to time through their own footers.
+      const switchToTime =
+        options?.switchToTime ?? (enableTime && mode === "single");
       const shouldClose = options?.close ?? !enableTime;
       const dismiss = () =>
         options?.pointer ? closeFromPointer() : handleOpenChange(false);
@@ -493,53 +553,39 @@ export function DatePicker(props: DatePickerProps) {
 
       const currentFrom = rangeDraftFrom ?? rangeValue.from;
       const currentTo = rangeValue.to;
-      const withTime = (d: Date) =>
-        enableTime ? applyTimeToDate(d, timeValue.hours, timeValue.minutes) : d;
-
-      if (activeRangeSlot === "end" && currentFrom && currentTo) {
-        const normalized = normalizeRange(currentFrom, day);
+      const withTime = (d: Date, time: DatePickerTimeValue) =>
+        enableTime ? applyTimeToDate(d, time.hours, time.minutes) : d;
+      const finishRange = (range: DateRange) => {
         commitRange({
-          from: normalized.from ? withTime(normalized.from) : undefined,
-          to: normalized.to ? withTime(normalized.to) : undefined,
+          from: range.from ? withTime(range.from, timeValue) : undefined,
+          to: range.to ? withTime(range.to, endTimeValue) : undefined,
         });
         setRangeDraftFrom(undefined);
         if (switchToTime) {
-          setActivePanel("time");
+          setEndActivePanel("time");
         } else if (shouldClose) {
           dismiss();
         }
+      };
+
+      if (activeRangeSlot === "end" && currentFrom && currentTo) {
+        finishRange(normalizeRange(currentFrom, day));
         return;
       }
 
       if (!currentFrom || (currentFrom && currentTo)) {
         setRangeDraftFrom(day);
-        commitRange({ from: withTime(day), to: undefined });
+        commitRange({ from: withTime(day, timeValue), to: undefined });
         setActiveRangeSlot("end");
         return;
       }
 
       if (isSameDay(day, currentFrom)) {
-        commitRange({ from: withTime(day), to: withTime(day) });
-        setRangeDraftFrom(undefined);
-        if (switchToTime) {
-          setActivePanel("time");
-        } else if (shouldClose) {
-          dismiss();
-        }
+        finishRange({ from: day, to: day });
         return;
       }
 
-      const normalized = normalizeRange(currentFrom, day);
-      commitRange({
-        from: normalized.from ? withTime(normalized.from) : undefined,
-        to: normalized.to ? withTime(normalized.to) : undefined,
-      });
-      setRangeDraftFrom(undefined);
-      if (switchToTime) {
-        setActivePanel("time");
-      } else if (shouldClose) {
-        dismiss();
-      }
+      finishRange(normalizeRange(currentFrom, day));
     },
     [
       activeRangeSlot,
@@ -548,6 +594,7 @@ export function DatePicker(props: DatePickerProps) {
       commitSingle,
       disabled,
       enableTime,
+      endTimeValue,
       handleOpenChange,
       maxDate,
       minDate,
@@ -555,9 +602,8 @@ export function DatePicker(props: DatePickerProps) {
       rangeDraftFrom,
       rangeValue.from,
       rangeValue.to,
-      timeValue.hours,
-      timeValue.minutes,
-      viewMonth,
+      revealDay,
+      timeValue,
     ]
   );
 
@@ -588,8 +634,13 @@ export function DatePicker(props: DatePickerProps) {
       enableTime,
       activePanel,
       setActivePanel,
+      endActivePanel,
+      setEndActivePanel,
       timeValue,
       setTimeValue,
+      endTimeValue,
+      setEndTimeValue,
+      revealDay,
       triggerRef,
       restoreFocusRef,
     }),
@@ -599,6 +650,8 @@ export function DatePicker(props: DatePickerProps) {
       commitTypedValue,
       disabled,
       enableTime,
+      endActivePanel,
+      endTimeValue,
       focusedDay,
       handleOpenChange,
       maxDate,
@@ -607,7 +660,9 @@ export function DatePicker(props: DatePickerProps) {
       open,
       rangeDraftFrom,
       rangeValue,
+      revealDay,
       selectDate,
+      setEndTimeValue,
       singleValue,
       size,
       timeValue,
@@ -649,6 +704,7 @@ function formatTriggerValue(
   rangeValue: DateRange,
   enableTime: boolean,
   timeValue: DatePickerTimeValue,
+  endTimeValue: DatePickerTimeValue,
   rangeSeparator: string
 ): string | null {
   if (mode === "single") {
@@ -660,7 +716,7 @@ function formatTriggerValue(
 
   if (rangeValue.from && rangeValue.to) {
     return enableTime
-      ? `${formatDisplayDateTime(rangeValue.from, timeValue.hours, timeValue.minutes)}${rangeSeparator}${formatDisplayDateTime(rangeValue.to, timeValue.hours, timeValue.minutes)}`
+      ? `${formatDisplayDateTime(rangeValue.from, timeValue.hours, timeValue.minutes)}${rangeSeparator}${formatDisplayDateTime(rangeValue.to, endTimeValue.hours, endTimeValue.minutes)}`
       : `${formatIsoDate(rangeValue.from)}${rangeSeparator}${formatIsoDate(rangeValue.to)}`;
   }
 
@@ -739,6 +795,7 @@ export const DatePickerTrigger = forwardRef<
       setActiveRangeSlot,
       enableTime,
       timeValue,
+      endTimeValue,
       commitTypedValue,
       triggerRef,
       restoreFocusRef,
@@ -782,6 +839,7 @@ export const DatePickerTrigger = forwardRef<
         rangeValue,
         enableTime,
         timeValue,
+        endTimeValue,
         rangeSeparator
       );
 
@@ -799,7 +857,7 @@ export const DatePickerTrigger = forwardRef<
     const endFormatted = formatRangeSlotValue(
       rangeValue.to,
       enableTime,
-      timeValue
+      endTimeValue
     );
     const [startPlaceholder, endPlaceholder] = splitRangePlaceholder(
       resolvedRangePlaceholder,
@@ -1405,12 +1463,26 @@ function DatePickerPanelFooter() {
     activePanel,
     setActivePanel,
     timeValue,
+    rangeColumn,
   } = useDatePickerContext();
 
   if (!enableTime) return null;
 
   const panelValue = activePanel === "time" ? "time" : "date";
-  const isRangeMode = mode === "range";
+  const isRangeMode = mode === "range" && !rangeColumn;
+  let dateLabel = getFooterDateLabel(mode, singleValue, rangeValue, locale);
+  if (rangeColumn) {
+    const date = rangeColumn === "start" ? rangeValue.from : rangeValue.to;
+    const [startPlaceholder, endPlaceholder] = splitRangePlaceholder(
+      locale.rangePlaceholder,
+      locale.selectDate
+    );
+    dateLabel = date
+      ? formatIsoDate(date)
+      : rangeColumn === "start"
+        ? startPlaceholder
+        : endPlaceholder;
+  }
 
   return (
     <div className="aviala-datepicker-footer-wrap">
@@ -1428,7 +1500,7 @@ function DatePickerPanelFooter() {
           leftIcon={<TimeAndDateDate level="text" biggerSize aria-hidden />}
           iconOnly={isRangeMode && panelValue === "time"}
         >
-          {getFooterDateLabel(mode, singleValue, rangeValue, locale)}
+          {dateLabel}
         </SegmentatorItem>
         <SegmentatorItem
           value="time"
@@ -1482,13 +1554,15 @@ type WeekRangeSpan = { start: number; span: number };
 
 function getWeekRangeSpan(
   week: readonly Date[],
+  month: Date,
   from?: Date,
   to?: Date
 ): WeekRangeSpan | null {
   let start = -1;
   let end = -1;
   for (let index = 0; index < week.length; index++) {
-    if (isDateInRange(week[index], from, to)) {
+    const day = week[index];
+    if (isSameMonth(day, month) && isDateInRange(day, from, to)) {
       if (start === -1) start = index;
       end = index;
     }
@@ -1534,7 +1608,11 @@ function toCalendarWeeks(days: Date[]): Date[][] {
   return weeks;
 }
 
-export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
+function DatePickerCalendarColumn({
+  pendingDayFocusRef,
+}: {
+  pendingDayFocusRef: MutableRefObject<boolean>;
+}) {
   const calendarId = useId();
   const { code } = useLocale();
   const locale = useLocaleMessages("DatePicker");
@@ -1555,6 +1633,8 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
     activePanel,
     setActivePanel,
     enableTime,
+    revealDay,
+    rangeColumn,
   } = useDatePickerContext();
 
   const today = useMemo(() => startOfDay(new Date()), []);
@@ -1562,7 +1642,6 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
   const weeks = useMemo(() => toCalendarWeeks(days), [days]);
   const prevViewMonthRef = useRef(viewMonth);
   const dayGridRef = useRef<HTMLDivElement>(null);
-  const pendingDayFocusRef = useRef(false);
   const [monthSlide, setMonthSlide] = useState<MonthSlideState | null>(null);
   /** Remount keys so prev/next icons replay exit→enter after each press. */
   const [prevNavAnimKey, setPrevNavAnimKey] = useState(0);
@@ -1644,7 +1723,7 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
     const grid = dayGridRef.current;
     if (!grid) return;
     const target = grid.querySelector<HTMLButtonElement>(
-      `button[data-day="${formatIsoDate(focusedDay)}"]`
+      `button[data-day="${formatIsoDate(focusedDay)}"]:not([data-outside])`
     );
     if (!target || target.disabled) return;
     pendingDayFocusRef.current = false;
@@ -1723,11 +1802,7 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
     }
 
     setFocusedDay(normalized);
-    if (!isSameMonth(normalized, viewMonth)) {
-      setViewMonth(
-        new Date(normalized.getFullYear(), normalized.getMonth(), 1)
-      );
-    }
+    revealDay(normalized);
   };
 
   const stepMonth = isMonthPanel ? 12 : 1;
@@ -1808,7 +1883,12 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
           {weeks.map((week) => {
             const weekSpan =
               mode === "range"
-                ? getWeekRangeSpan(week, rangeValue.from, rangeValue.to)
+                ? getWeekRangeSpan(
+                    week,
+                    viewMonth,
+                    rangeValue.from,
+                    rangeValue.to
+                  )
                 : null;
             return (
               <div
@@ -1821,19 +1901,23 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
                 ) : null}
                 {week.map((day) => {
                   const outside = !isSameMonth(day, viewMonth);
+                  // Spill-over dates belong to the neighboring month's range.
+                  const rangeOwned = mode === "range" && !outside;
                   const rangePos: RangeSelectionPosition =
                     mode === "range"
-                      ? getRangeSelectionPosition(
-                          day,
-                          rangeValue.from,
-                          rangeValue.to
-                        )
+                      ? !rangeOwned
+                        ? "none"
+                        : getRangeSelectionPosition(
+                            day,
+                            rangeValue.from,
+                            rangeValue.to
+                          )
                       : singleValue && isSameDay(day, singleValue)
                         ? "single"
                         : "none";
                   const selected = rangePos !== "none";
                   const inRange =
-                    mode === "range" &&
+                    rangeOwned &&
                     isDateInRange(day, rangeValue.from, rangeValue.to);
                   const isToday = isSameDay(day, today);
                   const dayDisabled = isDateDisabled(day, minDate, maxDate);
@@ -1848,7 +1932,12 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
                       type="button"
                       role="gridcell"
                       data-day={dayKey}
-                      tabIndex={focused || (!focusedDay && isToday) ? 0 : -1}
+                      tabIndex={
+                        (focused || (!focusedDay && isToday)) &&
+                        !(rangeColumn && outside)
+                          ? 0
+                          : -1
+                      }
                       className="aviala-datepicker-day aviala-focus-ring"
                       data-outside={outside ? "true" : undefined}
                       data-selected={selected ? "true" : undefined}
@@ -1980,6 +2069,7 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
             className="aviala-datepicker-calendar__view"
             data-view-role="exit"
             data-view={viewCrossfade.outgoing}
+            inert
             aria-hidden
           >
             {renderContentView(viewCrossfade.outgoing)}
@@ -2010,11 +2100,7 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
     kind === "time" ? <DatePickerTimePanel /> : renderDatePanel();
 
   return (
-    <div
-      className={cn("aviala-datepicker-calendar", className)}
-      role="group"
-      aria-label={locale.calendar}
-    >
+    <>
       <div className="aviala-datepicker-calendar__panel-viewport">
         {panelSlide ? (
           <div
@@ -2023,6 +2109,7 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
             data-panel-role="exit"
             data-slide={panelSlide.direction}
             data-panel={panelSlide.outgoing}
+            inert
             aria-hidden
           >
             {renderPanel(panelSlide.outgoing)}
@@ -2046,6 +2133,72 @@ export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
       </div>
 
       <DatePickerPanelFooter />
+    </>
+  );
+}
+
+export function DatePickerCalendar({ className }: DatePickerCalendarProps) {
+  const locale = useLocaleMessages("DatePicker");
+  const context = useDatePickerContext();
+  const pendingDayFocusRef = useRef(false);
+  const isRange = context.mode === "range";
+  const endViewMonth = useMemo(
+    () => addMonths(context.viewMonth, 1),
+    [context.viewMonth]
+  );
+
+  const startContext = useMemo(
+    () => ({ ...context, rangeColumn: "start" as const }),
+    [context]
+  );
+  // The end column's month is an offset of the shared start month.
+  const endContext = useMemo(
+    () => ({
+      ...context,
+      rangeColumn: "end" as const,
+      viewMonth: endViewMonth,
+      setViewMonth: (month: Date) => context.setViewMonth(addMonths(month, -1)),
+      activePanel: context.endActivePanel,
+      setActivePanel: context.setEndActivePanel,
+      timeValue: context.endTimeValue,
+      setTimeValue: context.setEndTimeValue,
+    }),
+    [context, endViewMonth]
+  );
+
+  return (
+    <div
+      className={cn("aviala-datepicker-calendar", className)}
+      data-columns={isRange ? "2" : undefined}
+      role="group"
+      aria-label={locale.calendar}
+    >
+      {isRange ? (
+        <>
+          <DatePickerProvider value={startContext}>
+            <div
+              className="aviala-datepicker-calendar__column"
+              data-column="start"
+            >
+              <DatePickerCalendarColumn
+                pendingDayFocusRef={pendingDayFocusRef}
+              />
+            </div>
+          </DatePickerProvider>
+          <DatePickerProvider value={endContext}>
+            <div
+              className="aviala-datepicker-calendar__column"
+              data-column="end"
+            >
+              <DatePickerCalendarColumn
+                pendingDayFocusRef={pendingDayFocusRef}
+              />
+            </div>
+          </DatePickerProvider>
+        </>
+      ) : (
+        <DatePickerCalendarColumn pendingDayFocusRef={pendingDayFocusRef} />
+      )}
     </div>
   );
 }

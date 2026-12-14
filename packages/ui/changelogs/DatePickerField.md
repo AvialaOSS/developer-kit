@@ -8,6 +8,8 @@
 
 ### Changed
 
+- 区间选择默认采用双列日历，右列始终为左列的下一个月，两列的箭头与年月滚轮联动切换；单日期模式保持单列。
+- 双列分别显示起始/结束日期及时间页脚，未显式设置 `timeValue` 时可分别调整两端时间；跨月区间仅在所属月份绘制，避免相邻月份重复高亮。
 - 日历菜单表面改用统一三层浮层阴影（`--date-picker-select-menu-effect-shadow-ambient/near/border-*`），移除 1px 外边框；显式 `--datepicker-panel-shadow` 覆盖仍优先。
 - 范围模式触发器对齐 Figma `496:47575`：拆分为起始段、方向箭头与结束段三段式结构，保留完整激活边框，并在当前激活的起始/结束段下方以 `--date-picker-input-color-range-indicator-active` 与 `--date-picker-input-size-range-indicator-height` 渲染 2px 底部指示条。
 
