@@ -1,5 +1,20 @@
 # @aviala-design/spiral
 
+## 4.0.0-next.2
+
+### Minor Changes
+
+- 4fe4df4: Add Cascader trigger `appearance` (outline / no-background) with gradient outline borders, plus `CascaderItem` `variant="dangerous"`, `layout="people"` (avatar + subtitle) and a MoreFunction slot, backed by 24 new `cascaderInput` / `cascaderMenuItem` component tokens. Cascader menu items now share Select's interaction model: 250ms transitions, keyboard-only highlight, no spatial focus ring on rows, and no pointer events on disabled rows. Drop the unimplemented `"search"` value from `CascaderItemFunction`; use `CascaderSearch` at the top of the menu instead.
+- 258af92: Use linked, consecutive month columns for DatePicker range selection, matching the Figma layout with per-endpoint date/time footers and a shared month window. Preserve the single-date layout and explicit time overrides, and paint cross-month ranges only in their owning month.
+
+### Patch Changes
+
+- e589847: Keep ThemeProvider usable in sandboxed frames when browser storage is unavailable.
+- Updated dependencies [4fe4df4]
+- Updated dependencies [258af92]
+- Updated dependencies [f3c4374]
+  - @aviala-design/tokens@3.0.0-next.2
+
 ## 4.0.0-next.1
 
 ### Patch Changes

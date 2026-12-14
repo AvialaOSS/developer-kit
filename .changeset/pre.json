@@ -10,9 +10,13 @@
   },
   "changesets": [
     "base-input-appearance-strokes",
+    "cascader-outline-and-menu-items",
+    "date-picker-range-dual-columns",
     "picker-outside-press-focus",
+    "portable-defined-theme",
     "preset-color-system",
     "run-a-v4-refinements",
+    "sandbox-theme-storage",
     "spiral-v4-ui-sdk-next",
     "tooltip-open-state-flicker"
   ]
