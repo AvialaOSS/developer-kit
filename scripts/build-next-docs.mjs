@@ -21,6 +21,77 @@ const uiPkg = readJson("packages/ui/package.json");
 const tokensPkg = readJson("packages/tokens/package.json");
 const catalog = readJson("packages/ui/dist/component-catalog.json");
 const props = readJson("packages/ui/dist/props.json");
+const aldProject = readJson(
+  "packages/tokens/source/theme-engine/ald.project.json"
+);
+
+function tokenCssName(token) {
+  return (
+    token.cssName ??
+    "--" +
+      token.path
+        .join("-")
+        .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+        .replace(/[\s_]+/g, "-")
+        .replace(/-+/g, "-")
+        .toLowerCase()
+  );
+}
+
+function describeTokenValue(value, tokensById) {
+  if (!value || typeof value !== "object") return value ?? null;
+  if (value.kind === "alias") {
+    const target = tokensById.get(value.targetId);
+    return {
+      kind: "alias",
+      targetId: value.targetId,
+      targetPath: target ? target.path.join("/") : null,
+    };
+  }
+  if (value.kind === "literal") return { kind: "literal", value: value.value };
+  return { kind: value.kind };
+}
+
+function buildTokenIndex() {
+  const collectionsById = new Map(
+    (aldProject.collections ?? []).map((c) => [c.id, c])
+  );
+  const tokensById = new Map((aldProject.tokens ?? []).map((t) => [t.id, t]));
+  const componentNames = new Set();
+  const tokens = [];
+  for (const token of aldProject.tokens ?? []) {
+    if (token.layer !== "component") continue;
+    if (token.path?.[0]) componentNames.add(token.path[0]);
+    const collection = collectionsById.get(token.collectionId);
+    tokens.push({
+      id: token.id,
+      path: token.path.join("/"),
+      cssName: tokenCssName(token),
+      type: token.type,
+      ...(token.unit === undefined ? {} : { unit: token.unit }),
+      collection: collection?.name ?? token.collectionId,
+      value: describeTokenValue(
+        token.valuesByMode?.[collection?.defaultModeId],
+        tokensById
+      ),
+    });
+  }
+  return {
+    schemaVersion: 1,
+    projectId: aldProject.id,
+    draftRevision: aldProject.draftRevision ?? 0,
+    tokensVersion: tokensPkg.version,
+    collections: (aldProject.collections ?? []).map((c) => ({
+      id: c.id,
+      name: c.name,
+      axis: c.axis,
+      modes: (c.modes ?? []).map((m) => m.name),
+      defaultModeId: c.defaultModeId,
+    })),
+    components: [...componentNames].sort(),
+    tokens,
+  };
+}
 
 const escapeHtml = (value) =>
   String(value ?? "")
@@ -71,6 +142,7 @@ export function App() {
 | @aviala-design/spiral/styles.css | All CSS: tokens, effects, ALD theme, utilities | — |
 | @aviala-design/spiral/component-catalog.json | Machine-readable component index | — |
 | @aviala-design/spiral/props.json | Machine-readable props reference | — |
+| ${SITE}/token-index.json | Compact ALD component-token index (for ThemeCat / designers) | — |
 
 ## v3 -> v4 breaking changes
 
@@ -78,7 +150,7 @@ export function App() {
 - React >=19 required (was >=18).
 - @aviala-design/tokens@next: CSS variables renamed --special-effort-* -> --special-effect-*; effects split into basicEffect / specialEffect.
 - initKeyboardFocus() is auto-initialized by ThemeProvider; do not call it manually.
-- Custom themes: defineTheme({ package, base }) returns a frozen registry entry; pass it via <ThemeProvider themes={[entry]}> (optionally defaultThemeId).
+- Custom themes: defineTheme({ package, base }) returns a frozen registry entry; pass it via <ThemeProvider themes={[entry]}> (optionally defaultThemeId). ThemeCat 0.2.0 packages can also be passed directly via <ThemeProvider theme={omniWeb}>.
 - Preset color palettes are now 12-step ramps.
 - Upload list rendering split into UploadList / UploadListItem.
 - SegmentatorGroup adds appearance="normal" ("themed" | "normal", default "themed").
@@ -101,6 +173,9 @@ ${SITE}/component-catalog.json
 
 Props (name, type, defaultValue, required, description) per component and part:
 ${SITE}/props.json
+
+Compact ALD component-token index (for ThemeCat sync without cloning Devkit):
+${SITE}/token-index.json
 
 Both files also ship inside the npm package:
 node_modules/@aviala-design/spiral/dist/component-catalog.json
@@ -409,6 +484,7 @@ function buildIndexHtml() {
           <a href="./llms.txt">llms.txt</a>
           <a href="./component-catalog.json">component-catalog.json</a>
           <a href="./props.json">props.json</a>
+          <a href="./token-index.json">token-index.json</a>
           <a href="https://www.npmjs.com/package/@aviala-design/spiral/v/next">npm</a>
           <a href="https://github.com/AvialaOSS/developer-kit/tree/next">GitHub</a>
         </nav>
@@ -511,6 +587,7 @@ const ocean = defineTheme({ package: themePackage, base: baseRelease });
             <a href="${SITE}/component-catalog.json">${SITE}/component-catalog.json</a>
           </li>
           <li><a href="${SITE}/props.json">${SITE}/props.json</a></li>
+          <li><a href="${SITE}/token-index.json">${SITE}/token-index.json</a></li>
         </ul>
       </section>
 
@@ -721,6 +798,7 @@ const ocean = defineTheme({ package: themePackage, base: baseRelease });
 `;
 }
 
+const tokenIndex = buildTokenIndex();
 mkdirSync(outDir, { recursive: true });
 copyFileSync(
   path.join(repoRoot, "packages/ui/dist/component-catalog.json"),
@@ -730,11 +808,15 @@ copyFileSync(
   path.join(repoRoot, "packages/ui/dist/props.json"),
   path.join(outDir, "props.json")
 );
+writeFileSync(
+  path.join(outDir, "token-index.json"),
+  JSON.stringify(tokenIndex)
+);
 writeFileSync(path.join(outDir, ".nojekyll"), "");
 writeFileSync(path.join(outDir, "llms.txt"), buildLlmsTxt());
 writeFileSync(path.join(outDir, "index.html"), buildIndexHtml());
 
 console.log(
   `Built next docs → ${path.relative(repoRoot, outDir)} ` +
-    `(${catalog.components.length} components, spiral ${uiPkg.version}, tokens ${tokensPkg.version}).`
+    `(${catalog.components.length} components, ${tokenIndex.tokens.length} component tokens, spiral ${uiPkg.version}, tokens ${tokensPkg.version}).`
 );
