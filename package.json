@@ -10,6 +10,8 @@
     "format:check": "prettier --check .",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
+    "check:hygiene": "node scripts/check-hygiene.mjs",
+    "skills:install": "node scripts/install-skills.mjs",
     "icons:export": "node scripts/figma-export/export-icons.mjs",
     "icons:export:dry": "node scripts/figma-export/export-icons.mjs --dry-run",
     "icons:build": "pnpm --filter @aviala-design/icons run build:icons",

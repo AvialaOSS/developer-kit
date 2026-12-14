@@ -7,7 +7,7 @@ description: >-
 audience: maintainer
 ---
 
-# Spiral Tokens CSS
+# Spiral Tokens Css
 
 This skill is maintained in the shared source directory.
 Read `skills/spiral-tokens-css/SKILL.md` for the full instructions, then follow them.
