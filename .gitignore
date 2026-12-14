@@ -28,4 +28,6 @@ packages/tokens/src/**/*.js.map
 .workbuddy/
 .qoder/
 _tmp_*
+artifacts/
+.spiral-handoffs/
 
