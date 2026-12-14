@@ -185,7 +185,7 @@ pnpm --filter @spiral/docs dev
 pnpm install --frozen-lockfile
 pnpm build
 node scripts/build-next-docs.mjs --out docs-next-dist
-pnpm check:hygiene -- --require-dist
+pnpm check:hygiene --require-dist
 pnpm --filter @aviala-design/spiral smoke:styles
 pnpm typecheck
 pnpm lint
@@ -236,7 +236,7 @@ node scripts/figma-export/export-icons.mjs --no-clean   # 保留旧 raw SVG（�
 | 同步 ALD | `pnpm sync:ald \|\| true`                                                  |
 | 构建     | `pnpm build`（icons 从已提交的 `packages/icons/src` 构建，**不调 Figma**） |
 | 静态文档 | `node scripts/build-next-docs.mjs --out docs-next-dist`                    |
-| 卫生门禁 | `pnpm check:hygiene -- --require-dist`                                     |
+| 卫生门禁 | `pnpm check:hygiene --require-dist`                                        |
 | 样式冒烟 | `pnpm --filter @aviala-design/spiral smoke:styles`                         |
 | 类型检查 | `pnpm typecheck`                                                           |
 | Lint     | `pnpm lint`（零 error 门禁，warning 见 [LINTING.md](./LINTING.md)）        |

@@ -304,8 +304,9 @@ export function runAllChecks(repoRoot = DEFAULT_ROOT, options = {}) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  const cleanedArgv = argv[0] === "--" ? argv.slice(1) : argv;
   const { values } = parseArgs({
-    args: argv,
+    args: cleanedArgv,
     options: {
       "require-dist": { type: "boolean" },
       json: { type: "boolean" },

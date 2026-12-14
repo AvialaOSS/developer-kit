@@ -133,7 +133,7 @@ When editing skills, always edit the file in `skills/` — keep `.cursor/skills/
 
 - Form components (`Form`, `FormField`, …) are exported from `@aviala-design/spiral/form` (`packages/ui/src/form.ts`) — **not** the main entry (`packages/ui/src/index.ts`).
 - Never re-export a form component from `packages/ui/src/index.ts`, and never import `react-hook-form` from any module pulled in by the main entry.
-- Enforced by `pnpm check:hygiene -- --require-dist` after build (`dist/index.js` and `dist/index.cjs` must contain zero references to `react-hook-form`).
+- Enforced by `pnpm check:hygiene --require-dist` after build (`dist/index.js` and `dist/index.cjs` must contain zero references to `react-hook-form`).
 
 ### Slider runs on `@ui-sdk/core`
 
@@ -154,7 +154,7 @@ Run after any change to component classes, semantic CSS, icons, skills, or docs:
 ```bash
 pnpm check:hygiene
 # After pnpm build (also verifies dist/index.{js,cjs} form isolation):
-pnpm check:hygiene -- --require-dist
+pnpm check:hygiene --require-dist
 ```
 
 It checks:
